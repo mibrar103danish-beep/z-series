@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://mibrar103danish-beep.github.io/z-series/sitemap.xml
