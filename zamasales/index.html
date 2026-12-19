@@ -984,7 +984,7 @@ function pickImageFile(target){fileTarget=target;
 window.onFilePicked=function(text){if(fileTarget==='csv')importCsv(text);else window.onBackupImported(text);};
 window.onImagePicked=function(dataUrl){if(fileTarget==='logo'){S.profile.logo=dataUrl;save();msg('Logo saved');render();}
  else if(fileTarget==='purphoto'){purPhoto=dataUrl;render();}
- else if(fileTarget==='billocr'){purPhoto=dataUrl;view='purchase';runBillOcr(dataUrl);}};
+ else if(fileTarget==='billocr'){purPhoto=dataUrl;view='purchase';const ap=billAppend;billAppend=false;runBillOcr(dataUrl,ap);}};
 window.onBackupImported=function(text){try{const d=JSON.parse(text);
  if(!d||!Array.isArray(d.medicines))throw new Error('Yeh ZamaSales backup nahi lagta');
  if(!confirm('Restore karne se maujooda data replace ho jayega. Continue?'))return;
@@ -1121,13 +1121,15 @@ function aiLocalAnswer(raw){const q=raw.toLowerCase();const r=C.report(S);const 
   return 'Wa alaikum assalam! Main ZamaSales AI Assistant hoon. Pooch lein: aaj ki sales, kisi medicine ka stock, low stock, expiry, balance — ya app use karna seekh lein.';
  return null;}
 
-const BILL_OCR_SRC='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
-const BILL_OCR_OPTS={};
+const BILL_OCR_SOURCES=[
+ {src:'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js',opts:{workerPath:'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js',corePath:'https://cdn.jsdelivr.net/npm/tesseract.js-core@v5',langPath:'https://tessdata.projectnaptha.com/4.0.0',gzip:true,cacheMethod:'write'}},
+ {src:'https://unpkg.com/tesseract.js@5.1.1/dist/tesseract.min.js',opts:{workerPath:'https://unpkg.com/tesseract.js@5.1.1/dist/worker.min.js',corePath:'https://unpkg.com/tesseract.js-core@v5',langPath:'https://tessdata.projectnaptha.com/4.0.0',gzip:true,cacheMethod:'write'}},
+ {src:'https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.1.1/tesseract.min.js',opts:{workerPath:'https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.1.1/worker.min.js',corePath:'https://cdn.jsdelivr.net/npm/tesseract.js-core@v5',langPath:'https://tessdata.projectnaptha.com/4.0.0',gzip:true,cacheMethod:'write'}}];
 /* ===== Bill Photo Automatic Entry (OCR) v1.5.3 =====
    Photo/scan supplier bill -> auto-rotate + enhance -> OCR -> parsed items
    -> REVIEW screen. Nothing is saved until user checks/corrects and taps Save.
    Handles sideways long thermal receipts: Name | STP(rate) | Qty | Disc% | Net */
-let billReview=null,billOcrBusy=false,billOcrStatus='';
+let billReview=null,billOcrBusy=false,billOcrStatus='',billAppend=false;
 function billNumTok(t){
  t=String(t).replace(/^[|()[\]{}<>"'~^]+|[|()[\]{}<>"'~^.,]+$/g,'');
  if(!t||!/^[\dOoIil|.,:%xX]+$/.test(t))return null;
@@ -1355,21 +1357,102 @@ function billMakeCanvas(img,box,deg,maxSide,sharp){
    for(let p=0;p<d.length;p+=4)for(let k=0;k<3;k++){let g=(d[p+k]-lo)*f;d[p+k]=g<0?0:g>255?255:g;}}
   x.putImageData(id,0,0);}catch(e){}
  return c;}
-async function runBillOcr(dataUrl){
+
+function billErr(e){let m='';try{m=(e&&(e.message||e.error||e.type))||(typeof e==='string'?e:'');}catch(_){}
+ m=String(m||'').trim();if(!m||m==='undefined'||m==='null')m='OCR engine load nahi ho saka';
+ return m.slice(0,180);}
+async function billLoadWorker(){
+ if(window._billWorker)return window._billWorker;
+ let lastErr=null;
+ for(const source of BILL_OCR_SOURCES){
+  try{
+   billOcrStatus='📷 OCR tayyar kar raha hoon…';const el0=document.getElementById('billOcrStatus');if(el0)el0.textContent=billOcrStatus;
+   await new Promise((res,rej)=>{const sc=document.createElement('script');sc.src=source.src;
+    const to=setTimeout(()=>rej(new Error('OCR load timeout — internet check karke dobara scan karein')),45000);
+    sc.onload=()=>{clearTimeout(to);res();};sc.onerror=()=>{clearTimeout(to);rej(new Error('OCR file load nahi hui'));};
+    document.head.appendChild(sc);});
+   if(!window.Tesseract||!Tesseract.createWorker)throw new Error('OCR engine nahi mila');
+   const worker=await Promise.race([
+    Tesseract.createWorker('eng',1,Object.assign({},source.opts,{
+     logger:m=>{if(m.status==='recognizing text'){billOcrStatus='📷 Bill parh raha hoon… '+Math.round((m.progress||0)*100)+'%';
+      const el=document.getElementById('billOcrStatus');if(el)el.textContent=billOcrStatus;}},
+     errorHandler:e=>{window._billWorkerErr=billErr(e);}})),
+    new Promise((_,rej)=>setTimeout(()=>rej(new Error('OCR shuru honay mein dair — dobara scan karein')),90000))]);
+   await worker.setParameters({tessedit_pageseg_mode:'6',preserve_interword_spaces:'1',user_defined_dpi:'300'});
+   window._billWorker=worker;return worker;
+  }catch(e){lastErr=e;try{if(window._billWorker)await window._billWorker.terminate();}catch(_){}
+   window._billWorker=null;try{delete window.Tesseract;}catch(_){window.Tesseract=undefined;}}
+ }
+ throw new Error(billErr(lastErr));}
+function billItemKey(it){return String(it.name||'').toLowerCase().replace(/[^a-z0-9]/g,'')+'|'+String(it.strength||'').toLowerCase();}
+function billNameSim(a,b){a=String(a||'').toLowerCase().replace(/[^a-z0-9]/g,'');b=String(b||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+ if(!a||!b)return 0;if(a===b)return 1;
+ const dp=Array.from({length:b.length+1},(_,i)=>i);
+ for(let i=1;i<=a.length;i++){let prev=dp[0];dp[0]=i;
+  for(let j=1;j<=b.length;j++){const t=dp[j];dp[j]=Math.min(dp[j]+1,dp[j-1]+1,prev+(a[i-1]===b[j-1]?0:1));prev=t;}}
+ return 1-dp[b.length]/Math.max(a.length,b.length);}
+function billBetterItem(a,b){const sc=x=>{const exp=(+x.rate||0)*(+x.qty||0)*(1-(+x.disc||0)/100);
+  const err=exp>0?Math.abs(exp-(+x.net||0))/Math.max(1,+x.net||0):1;
+  return (x.lowconf?0:4)+(x.category&&x.category!=='General'?2:0)+Math.min(2,String(x.name||'').length/8)+(err<=0.02?3:err<=0.1?1:-3);};
+ return sc(b)>sc(a)?b:a;}
+function billSameItem(x,it){
+ const sx=String(x.strength||''),si=String(it.strength||'');
+ if(sx&&si&&sx!==si)return false;
+ if((+x.qty||0)!==(+it.qty||0))return false;
+ const sim=billNameSim(x.name,it.name);
+ const netEq=Math.abs((+x.net||0)-(+it.net||0))<=Math.max(2,(+it.net||0)*0.03);
+ const rateEq=Math.abs((+x.rate||0)-(+it.rate||0))<=Math.max(1,(+it.rate||0)*0.03);
+ if(sim>=0.75)return true;
+ if(netEq&&rateEq&&sim>=0.35)return true;
+ if(netEq&&sx&&sx===si&&sim>=0.5)return true;
+ return false;}
+function billMergeParsed(base,extra){
+ if(!base)return extra;if(!extra)return base;
+ for(const it of extra.items||[]){
+  const idx=base.items.findIndex(x=>billSameItem(x,it));
+  if(idx>=0)base.items[idx]=billBetterItem(base.items[idx],it);
+  else base.items.push(it);}
+ if(!base.supplier&&extra.supplier)base.supplier=extra.supplier;
+ if(!base.invoiceNo&&extra.invoiceNo)base.invoiceNo=extra.invoiceNo;
+ if(!base.date&&extra.date)base.date=extra.date;
+ base.total=Math.max(base.total||0,extra.total||0);
+ base.expectedItems=Math.max(base.expectedItems||0,extra.expectedItems||0);
+ base.tax=base.tax||extra.tax||0;
+ base.raw=((base.raw||'')+'\n---\n'+(extra.raw||'')).slice(-30000);
+ return base;}
+function billComplete(p){if(!p||!p.items.length)return false;
+ const net=p.items.reduce((a,i)=>a+(+i.net||0),0);
+ const totalOk=p.total&&Math.abs(net-p.total)<=Math.max(10,p.total*0.015);
+ if(p.expectedItems&&p.items.length>=p.expectedItems&&(!p.total||totalOk))return true;
+ if(totalOk&&(!p.expectedItems||p.items.length>=p.expectedItems-1))return true;
+ return false;}
+function billThreshold(c){try{
+ const x=c.getContext('2d'),w=c.width,h=c.height;
+ const bc=document.createElement('canvas');bc.width=w;bc.height=h;
+ const bx=bc.getContext('2d');try{bx.filter='blur('+Math.max(6,Math.round(w/60))+'px)';}catch(e){}
+ bx.drawImage(c,0,0);
+ const id=x.getImageData(0,0,w,h),bd=bx.getImageData(0,0,w,h).data,d=id.data;
+ for(let p=0;p<d.length;p+=4){
+  const lum=0.299*d[p]+0.587*d[p+1]+0.114*d[p+2];
+  const bg=0.299*bd[p]+0.587*bd[p+1]+0.114*bd[p+2];
+  const v=lum>bg-14?255:0;d[p]=d[p+1]=d[p+2]=v;d[p+3]=255;}
+ x.putImageData(id,0,0);}catch(e){}
+ return c;}
+function billSegmentCanvas(src,y0,y1,thresh){
+ const sh=Math.max(1,Math.round(y1-y0)),scale=Math.min(1900/src.width,2.2);
+ const c=document.createElement('canvas');c.width=Math.round(src.width*scale);c.height=Math.round(sh*scale);
+ const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+ x.drawImage(src,0,y0,src.width,sh,0,0,c.width,c.height);
+ return thresh?billThreshold(c):c;}
+
+async function runBillOcr(dataUrl,append){
  billOcrBusy=true;billOcrStatus='📷 Bill seedha karke parh raha hoon…';render();
+ const prev=(append&&billReview)?billReview:null;
  try{
-  if(!window.Tesseract){await new Promise((res,rej)=>{const sc=document.createElement('script');
-   sc.src=BILL_OCR_SRC;sc.onload=res;sc.onerror=()=>rej(new Error('OCR load nahi hua'));document.head.appendChild(sc);});}
-  if(!window._billWorker){
-   window._billWorker=await Tesseract.createWorker('eng',1,Object.assign({},BILL_OCR_OPTS,{
-    logger:m=>{if(m.status==='recognizing text'){billOcrStatus='📷 Bill parh raha hoon… '+Math.round((m.progress||0)*100)+'%';
-     const el=document.getElementById('billOcrStatus');if(el)el.textContent=billOcrStatus;}}}));
-   await window._billWorker.setParameters({tessedit_pageseg_mode:'6',preserve_interword_spaces:'1',user_defined_dpi:'300'});}
-  const worker=window._billWorker;
+  const worker=await billLoadWorker();
   const img=await billLoadImage(dataUrl);
   const box=billCropBox(img);
   const cw=box?box.w:img.naturalWidth,ch=box?box.h:img.naturalHeight;
-  // sideways receipt: top on right -> rotate -90 first; portrait: upright first
   const degs=cw>ch?[-90,90,0]:[0,-90,90];
   let best=null;
   for(const deg of degs){
@@ -1378,29 +1461,43 @@ async function runBillOcr(dataUrl){
    const parsed=parseBillText(data.text||'');
    const score=billScore(parsed,data.text||'');
    if(!best||score>best.score)best={deg,score,parsed,text:data.text||''};
-   if(score>=50)break; // clearly the right way up
+   if(score>=50)break;
   }
-  // final pass at higher resolution in the winning orientation
-  billOcrStatus='📷 Bill parh raha hoon… items nikaal raha hoon';render();
-  const full=billMakeCanvas(img,box,best.deg,2200);
-  const {data}=await worker.recognize(full);
-  const parsed=parseBillText(data.text||'');
-  let winner=billScore(parsed,data.text||'')>=best.score?{parsed,score:billScore(parsed,data.text||'')}:best;
-  const weak=winner.parsed.items.length<Math.max(3,(winner.parsed.expectedItems||12))
-   ||winner.parsed.items.filter(i=>i.lowconf).length>=3;
-  if(weak){ // saaya/fold wali photo: zyada contrast wala ek aur pass, behtar result chuno
-   billOcrStatus='📷 Bill parh raha hoon… saaf karke dobara check kar raha hoon';render();
-   const sharpC=billMakeCanvas(img,box,best.deg,2200,true);
-   const r2=await worker.recognize(sharpC);
-   const p2=parseBillText(r2.data.text||'');
-   if(billScore(p2,r2.data.text||'')>winner.score)winner={parsed:p2,score:billScore(p2,r2.data.text||'')};}
-  billReview=winner.parsed;
-  const n=billReview.items.length,exp=billReview.expectedItems;
-  billOcrStatus=n
-   ?'✅ '+n+' items mile'+(exp&&exp!==n?' (bill par '+exp+' items likhe hain — jo reh gaya woh neeche + Item se add kar lein)':'')
-    +'. Neeche check karke theek karein, phir Save dabayein. ⚠ walay items lazmi check karein.'
-   :'⚠ Bill se items saaf nahi parhe gaye. Bill ko seedha rakh kar, qareeb se saaf photo dobara lein ya items haath se add karein.';
- }catch(e){billReview=null;billOcrStatus='❌ OCR nahi chala: '+e.message+' — items haath se add kar lein.';}
+  let merged=best.parsed;
+  const full=billMakeCanvas(img,box,best.deg,2600);
+  const pass=async(canvas,label)=>{
+   billOcrStatus='📷 '+label+' — ab tak '+merged.items.length+' items mile…';render();
+   const {data}=await worker.recognize(canvas);
+   merged=billMergeParsed(merged,parseBillText(data.text||''));};
+  await pass(full,'Bill parh raha hoon');
+  if(!billComplete(merged))await pass(billThreshold(billMakeCanvas(img,box,best.deg,2600)),'Saaya saaf karke dobara parh raha hoon');
+  // Long bill / 50+ items: overlapping segments so small rows are read big.
+  const exp=merged.expectedItems||0;
+  let nSeg=exp>24?Math.ceil(exp/12):(full.height/full.width>1.5?3:2);
+  nSeg=Math.max(2,Math.min(10,nSeg));
+  const segRanges=[];const segH=full.height/nSeg,ov=segH*0.18;
+  for(let i=0;i<nSeg;i++)segRanges.push([Math.max(0,i*segH-ov),Math.min(full.height,(i+1)*segH+ov)]);
+  if(!billComplete(merged)){
+   for(let i=0;i<segRanges.length&&!billComplete(merged);i++)
+    await pass(billSegmentCanvas(full,segRanges[i][0],segRanges[i][1],false),'Bill ka hissa '+(i+1)+'/'+nSeg+' parh raha hoon');}
+  if(!billComplete(merged)){
+   for(let i=0;i<segRanges.length&&!billComplete(merged);i++)
+    await pass(billSegmentCanvas(full,segRanges[i][0],segRanges[i][1],true),'Hissa '+(i+1)+'/'+nSeg+' saaf karke parh raha hoon');}
+  if(prev){const before=prev.items.length;
+   prev.expectedItems=0;merged=billMergeParsed(prev,merged);
+   billReview=merged;
+   billOcrStatus='✅ Doosri photo se items add ho gaye — kul '+merged.items.length+' items (pehle '+before+'). Neeche check karke Save dabayein.';
+  }else{
+   billReview=merged;
+   const n=merged.items.length,e2=merged.expectedItems;
+   billOcrStatus=n
+    ?'✅ '+n+' items mile'+(e2&&e2!==n?' (bill par '+e2+' items likhe hain — jo reh gaya woh neeche + Item ya doosri photo se add kar lein)':'')
+     +'. Neeche check karke theek karein, phir Save dabayein. ⚠ walay items lazmi check karein.'
+    :'⚠ Bill se items saaf nahi parhe gaye. Bill ko seedha rakh kar, qareeb se saaf photo dobara lein ya items haath se add karein.';}
+ }catch(e){try{if(window._billWorker)await window._billWorker.terminate();}catch(_){}
+  window._billWorker=null;
+  billReview=prev||null;
+  billOcrStatus='❌ OCR nahi chala: '+billErr(e)+' — dobara scan dabayein ya items haath se add kar lein.';}
  billOcrBusy=false;render();}
 function billReviewHtml(){
  if(billOcrBusy||billOcrStatus)return '<div class="card" style="background:#fffbeb;border:2px solid #f59e0b"><p id="billOcrStatus"><b>'+esc(billOcrStatus)+'</b></p></div>'+(billReview?billReviewForm():'');
@@ -1446,6 +1543,7 @@ function billReviewForm(){const b=billReview;if(!b)return '';
   +'</table></div>'
   :'<p class="muted">Koi item nahi mila.</p>')
  +'<button class="btn btn2" onclick="billReview.items.push({name:\'\',strength:\'\',form:\'\',category:\'General\',qty:1,rate:0,disc:0,net:0,batch:\'\',expiry:\'\',include:true});render()">+ Item haath se add karein</button>'
+ +'<button class="btn btn2" onclick="billAppend=true;pickImageFile(\'billocr\')">📷 Ek Aur Bill Photo Add Karein (50+ items / doosra page)</button>'
  +'<div class="row"><div><label>Discount (bill se)</label><input value="'+rs(discTotal)+'" disabled></div>'
  +'<div><label>Tax</label><input id="br_tax" type="number" value="'+(b.tax||0)+'" onchange="billReview.tax=parseFloat(this.value)||0;render()"></div>'
  +'<div><label>Paid amount</label><input id="br_paid" type="number" value="0"></div></div>'
