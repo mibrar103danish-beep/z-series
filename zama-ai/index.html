@@ -112,17 +112,85 @@ body.light #callText{color:#334a7a}
 #histSearch{margin-bottom:10px}
 .histBtns{display:flex;gap:8px;flex-wrap:wrap}.histBtns button{flex:1;min-width:130px}
 button:active{transform:scale(.97)}button{transition:transform .12s ease,filter .12s ease}button:hover{filter:brightness(1.08)}
+
+/* ===== v2.0 premium ===== */
+:root{--radius:20px}
+header{gap:8px}
+.logo{position:relative;overflow:hidden}
+.logo:after{content:'';position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);animation:shine 3.4s ease-in-out infinite}
+@keyframes shine{0%,55%{transform:translateX(-120%)}90%,100%{transform:translateX(120%)}}
+#hero{display:none;text-align:center;padding:18px 18px 4px}
+#hero.on{display:block}
+#heroOrb{width:104px;height:104px;margin:4px auto 8px;cursor:pointer}
+#hero h2{margin:4px 0 2px;font-size:23px;letter-spacing:-.3px}
+#hero .sub{color:var(--mut);font-size:13.5px;line-height:1.55}
+.pills{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin:11px 0 4px}
+.pill{font-size:11.5px;font-weight:800;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:#c7d2fe}
+body.light .pill{color:#334a7a}
+.orb{position:relative;transition:box-shadow .4s ease,filter .4s ease}
+.orb:before,.orb:after{content:'';position:absolute;inset:-14px;border-radius:50%;border:2px solid rgba(103,232,249,.35);opacity:0}
+.orb.listening{animation:orbListen 1.15s ease-in-out infinite}
+.orb.listening:before{animation:ring 1.4s ease-out infinite}
+.orb.listening:after{animation:ring 1.4s .45s ease-out infinite}
+.orb.thinking{animation:orbThink 1.6s linear infinite;filter:hue-rotate(38deg) saturate(1.25)}
+.orb.speaking{animation:orbSpeak .62s ease-in-out infinite}
+.orb.speaking:before{animation:ring .95s ease-out infinite}
+.orb.error{animation:orbErr .45s ease 2;filter:hue-rotate(-72deg) saturate(1.5)}
+.orb.interrupted{animation:none;transform:scale(.94);filter:grayscale(.35)}
+@keyframes ring{0%{opacity:.85;transform:scale(.82)}100%{opacity:0;transform:scale(1.28)}}
+@keyframes orbListen{50%{transform:scale(1.07);box-shadow:0 0 78px rgba(52,211,153,.85),inset 0 0 38px rgba(255,255,255,.55)}}
+@keyframes orbThink{0%{transform:rotate(0) scale(1)}50%{transform:rotate(180deg) scale(1.05)}100%{transform:rotate(360deg) scale(1)}}
+@keyframes orbSpeak{50%{transform:scale(1.09) translateY(-3px);box-shadow:0 0 86px rgba(167,139,250,.9),inset 0 0 44px rgba(255,255,255,.6)}}
+@keyframes orbErr{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.wave{display:flex;gap:4px;justify-content:center;align-items:center;height:26px;margin:2px 0}
+.wave i{width:4px;height:7px;border-radius:4px;background:linear-gradient(180deg,#67e8f9,#a78bfa);transition:height .18s ease}
+.orb.listening~.wave i,.orb.speaking~.wave i{animation:wv .7s ease-in-out infinite}
+.wave i:nth-child(2){animation-delay:.09s}.wave i:nth-child(3){animation-delay:.18s}.wave i:nth-child(4){animation-delay:.27s}.wave i:nth-child(5){animation-delay:.36s}.wave i:nth-child(6){animation-delay:.45s}.wave i:nth-child(7){animation-delay:.54s}
+@keyframes wv{50%{height:24px}}
+#drawer{position:fixed;inset:0;z-index:30;display:none}
+#drawer.open{display:block}
+#drawerBg{position:absolute;inset:0;background:rgba(2,4,14,.62);backdrop-filter:blur(3px)}
+#drawerSheet{position:absolute;top:0;bottom:0;left:0;width:min(86vw,340px);background:linear-gradient(180deg,#101736,#080d22);border-right:1px solid var(--line);padding:calc(14px + env(safe-area-inset-top)) 14px 16px;overflow-y:auto;animation:slideIn .24s ease both;display:flex;flex-direction:column}
+body.light #drawerSheet{background:linear-gradient(180deg,#ffffff,#eef4ff)}
+@keyframes slideIn{from{transform:translateX(-105%)}to{transform:none}}
+#drawerSheet h2{margin:2px 0 10px;font-size:20px}
+.dsec{font-size:11px;font-weight:900;letter-spacing:1.1px;text-transform:uppercase;color:var(--mut);margin:15px 2px 6px}
+.dchat{display:flex;align-items:center;gap:7px;width:100%;text-align:left;background:transparent;border:0;color:inherit;padding:10px 8px;border-radius:12px;font-size:14.5px}
+.dchat:hover,.dchat.cur{background:rgba(103,232,249,.13)}
+.dchat .tt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dchat .ic{background:none;border:0;color:var(--mut);font-size:14px;padding:3px}
+#drawerSearch{width:100%;border:1.5px solid var(--line);border-radius:13px;padding:11px 13px;font-size:15px;background:rgba(255,255,255,.07);color:inherit;font-family:inherit}
+body.light #drawerSearch{background:#fff}
+.provGrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:8px 0}
+.prov{border:1.5px solid var(--line);background:var(--card);color:inherit;border-radius:16px;padding:12px;text-align:left;font-size:14px;font-weight:800}
+.prov small{display:block;font-weight:600;color:var(--mut);margin-top:3px;line-height:1.4}
+.prov.sel{border-color:#22d3ee;box-shadow:0 0 0 2px rgba(34,211,238,.35),0 8px 22px rgba(34,211,238,.18)}
+.switchRow{display:flex;align-items:center;gap:10px;margin:13px 0 2px;font-size:14px;font-weight:700}
+.switchRow input{width:22px;height:22px;flex:none;accent-color:#06b6d4}
+.sugg{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
+.sugg button{border:1px solid rgba(103,232,249,.45);background:rgba(34,211,238,.12);color:#a5f3fc;border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:750}
+body.light .sugg button{color:#0369a1}
+.msg{animation:msgIn .3s cubic-bezier(.2,.9,.3,1.2) both}
+#bar{padding-bottom:calc(9px + env(safe-area-inset-bottom))}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important;transition:none!important}}
 </style>
 </head>
 <body>
 <header>
   <div class="logo">E</div>
-  <div><h1>E<span class="ver">v1.4.0</span></h1><p id="modeLine">Chat karein — Urdu ya English</p></div>
+  <div><h1>E<span class="ver">v2.0.0</span></h1><p id="modeLine">Chat karein — Urdu ya English</p></div>
+  <button class="hbtn" onclick="openDrawer()" title="Chats / Menu">☰</button>
   <button class="hbtn" onclick="newChat()" title="New chat / Nayi chat">✎</button>
   <button class="hbtn" onclick="openHistory()" title="Chat History">🕘</button>
   <button class="hbtn" onclick="showView('More')" title="More">⋯</button>
 </header>
-<div id="viewChat" class="open"><div id="chips"></div>
+<div id="viewChat" class="open">
+<div id="hero"><div class="orb" id="heroOrb" onclick="startCall()" title="AI Call — tap karein"></div>
+<div class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<h2 id="heroGreet">Assalam-o-Alaikum! 👋</h2>
+<div class="sub" id="heroSub">Main <b>E</b> hoon — aapka personal AI assistant.<br>Bol kar ya likh kar baat karein, Urdu ya English.</div>
+<div class="pills"><span class="pill" id="pillNet">● Online</span><span class="pill" id="pillProv">AI: Auto</span><span class="pill" id="pillDate"></span></div></div>
+<div id="chips"></div>
 <div id="chat"></div>
 <div id="status"></div>
 <div id="bar">
@@ -173,6 +241,11 @@ button:active{transform:scale(.97)}button{transition:transform .12s ease,filter 
   <select id="vLen"><option value="60">60 second (Short/Reel)</option><option value="128">~2 minute</option><option value="300">5 minute</option></select>
   <label>Style</label>
   <select id="vStyle"><option>Wildlife documentary</option><option>Facts / maloomat</option><option>Story / kahani</option><option>Product / app demo</option></select>
+  <label>Video format</label>
+  <select id="vFormat"><option value="9:16" selected>9:16 Vertical (Short/Reel/TikTok)</option><option value="16:9">16:9 Horizontal (YouTube)</option><option value="1:1">1:1 Square (Post)</option></select>
+  <label>Background music</label>
+  <select id="vMusic"><option value="calm" selected>🎹 Calm piano jaisi</option><option value="nature">🌿 Nature / soft</option><option value="energy">⚡ Energy</option><option value="none">🔇 Music nahi</option></select>
+  <div class="note" style="margin:8px 0 2px">Sach: cinematic AI scenes (Veo/Runway) paid API mangte hain, is liye yahan <b>animated caption video + music</b> asal export hota hai aur script ke visual prompts Flow mein cinematic scenes ke liye hain. Koi jhooti generation nahi.</div>
   <label>Export video ki lambai</label>
   <select id="vExportLen"><option value="15">15 second</option><option value="30" selected>30 second</option><option value="60">60 second</option></select>
   <label>Apni caption lines (optional — har line ek scene)</label>
@@ -204,7 +277,8 @@ button:active{transform:scale(.97)}button{transition:transform .12s ease,filter 
     <button class="qbtn" onclick="showView('Tasks')">✅ Tasks</button>
     <button class="qbtn" onclick="openPanel('notesPanel')">📝 Notes / Reminder</button>
     <button class="qbtn" onclick="toggleTheme()">🌗 Light / Dark theme</button>
-    <button class="qbtn" onclick="openPanel('setPanel')">⚙️ Settings / API key</button>
+    <button class="qbtn" onclick="openPanel('setPanel')">🤖 AI Providers / Settings / API key</button>
+    <button class="qbtn" onclick="openDrawer()">💬 Meri Chats (Pinned / Archive)</button>
   </div>
   <div class="card" id="alarmCard"><h3>⏰ Alarm</h3>
   <div class="note" style="margin:0 0 10px">Chat mein kahein: <b>"Subah 6 baje alarm lagao"</b> ya <b>"Set alarm for 6 am"</b> — roz ke liye "roz subah 6 baje alarm".<br><b>APK mein</b> alarm app band honay par bhi notification aur awaaz ke saath bajega. <b>Web (browser) mein limit hai:</b> page/tab khula ho tab hi alarm chalega, tab band kar dein to nahi bajega — pakkay alarm ke liye APK istemal karein.</div>
@@ -223,6 +297,7 @@ button:active{transform:scale(.97)}button{transition:transform .12s ease,filter 
   </div>
   <button class="big" onclick="newChat()">✎ New Chat / Nayi Chat</button><div id="chatList" style="margin-top:11px"></div><div id="histList" style="margin-top:11px"></div></div>
   <div class="card"><h3>🧠 Memory (yaad rakhi baatein)</h3>
+  <input id="memSearch" placeholder="🔍 Memory dhondein / Search memory..." oninput="renderMem()" style="margin-bottom:8px">
   <input id="memText" placeholder="Maslan: Mera naam Muhammad Ibrar hai">
   <button class="big" onclick="addMemUI()">Yaad Rakho</button>
   <div id="memList" style="margin-top:11px"></div></div>
@@ -246,13 +321,25 @@ button:active{transform:scale(.97)}button{transition:transform .12s ease,filter 
 </nav>
 
 
+
+<div id="drawer"><div id="drawerBg" onclick="closeDrawer()"></div><div id="drawerSheet">
+<h2>E <span class="ver">v2.0.0</span></h2>
+<input id="drawerSearch" placeholder="🔍 Chats dhondein / Search chats..." oninput="renderDrawer()">
+<div id="drawerList"></div>
+<div style="margin-top:auto;padding-top:16px">
+<button class="big" onclick="closeDrawer();newChat()">✎ New Chat / Nayi Chat</button>
+<button class="ghost" onclick="closeDrawer();showView('Video')">🎬 Video Studio</button>
+<button class="ghost" onclick="closeDrawer();showView('More')">⋯ More — Tasks, Memory, Alarm</button>
+<button class="ghost" onclick="closeDrawer();openPanel('setPanel')">⚙️ Settings / AI Providers</button>
+</div></div></div>
 <div class="panel" id="callPanel"><div class="sheet">
   <h2>📞 AI Call</h2>
   <div class="orb" id="callOrb"></div>
+  <div class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
   <div id="callStatus">Call shuru ho rahi hai...</div><div id="callTimer">00:00</div>
   <div id="callText">Mic ki ijazat dein aur bolein. Jawab bol kar milega, phir main dobara sununga.</div>
   <div class="callBtns">
-    <button id="talkNow" onclick="talkNow()" title="Ab bolein">🎤</button>
+    <button id="talkNow" onclick="talkNow()" title="Ab bolein / Interrupt karein">🎤</button>
     <button id="endCall" onclick="endCall()" title="Call band karein">✖</button>
   </div>
   <div id="callBar"><input id="callInp" placeholder="Ya yahan likh kar bhejein / Type here..."><button onclick="sendCallText()">Bhejein ➤</button></div>
@@ -272,6 +359,20 @@ button:active{transform:scale(.97)}button{transition:transform .12s ease,filter 
 
 <div class="panel" id="setPanel"><div class="sheet">
   <h2>⚙️ Settings</h2>
+  
+  <label>🤖 AI Provider Manager — jawab kahan se aaye?</label>
+  <div class="provGrid" id="provGrid">
+    <button type="button" class="prov" data-prov="gemini" onclick="pickProvider('gemini')">✨ Google Gemini<small>Muft key • tez • Urdu/English acha</small></button>
+    <button type="button" class="prov" data-prov="groq" onclick="pickProvider('groq')">⚡ Groq<small>Muft key • sab se tez jawab</small></button>
+    <button type="button" class="prov" data-prov="openai" onclick="pickProvider('openai')">🧠 OpenAI<small>Apni paid key chahiye</small></button>
+    <button type="button" class="prov" data-prov="custom" onclick="pickProvider('custom')">🔧 Custom<small>OpenAI-compatible address</small></button>
+    <button type="button" class="prov" data-prov="free" onclick="pickProvider('free')">🌐 Online Free<small>Key nahi chahiye • kabhi slow/limit</small></button>
+    <button type="button" class="prov" data-prov="offline" onclick="pickProvider('offline')">📴 Offline<small>Internet nahi chahiye • tayyar jawab</small></button>
+  </div>
+  <div class="note" id="provStatus" style="margin-top:2px"></div>
+  <div class="switchRow"><input type="checkbox" id="fallbackOn"><span>Fallback on rakho — key wala jawab fail ho to Online Free se jawab lao</span></div>
+  <div class="switchRow"><input type="checkbox" id="confirmAuto"><span>Automation confirm — app kholne se pehle poochho (call/SMS hamesha aapke tap se hota hai)</span></div>
+  <div class="note"><b>🔗 Muse connection:</b> Muse AI se direct link <b>nahi hai</b> — Muse ki koi public API nahi jis se yeh app aapke Muse account ko control kar sake, aur koi jhoota connection nahi dikhaya gaya. Muse se kaam karwana ho to Muse app/WhatsApp mein Danish se kahein; yeh app Gemini/Groq/OpenAI ki apni key se chalti hai.</div>
   <label>Chat mode</label>
   <select id="mode">
     <option value="auto">Auto — pehle Online Free, na chale to Offline</option>
@@ -293,6 +394,7 @@ button:active{transform:scale(.97)}button{transition:transform .12s ease,filter 
 2) <b>Google Gemini</b> (muft): button dabayein → Create API key → copy/paste karein.<br>
 Phir upar Chat mode mein <b>"Meri apni API key"</b> chunein aur Save karein. Gemini ka model khud <b>gemini-3.5-flash-lite</b> lag jayega — agar woh na chale to app khud doosray models try kar legi, aap ko kuch badalna nahi.</div>
 <button class="ghost" onclick="apiPreset('groq')">⚡ Groq muft key banayein (link khulega)</button>
+<button class="ghost" onclick="apiPreset('openai')">🧠 OpenAI key banayein (paid, link khulega)</button>
 <button class="ghost" onclick="apiPreset('gemini')">✨ Google Gemini muft key banayein (link khulega)</button>
 <label>Apni API key yahan paste karein</label>
   <input id="apiKey" type="password" placeholder="sk-... (khali chor sakte hain)">
@@ -307,7 +409,7 @@ Phir upar Chat mode mein <b>"Meri apni API key"</b> chunein aur Save karein. Gem
   <div class="note"><b>💾 Chat save:</b> history khud permanently save hoti hai aur auto backup bhi banta rehta hai. Lekin browser data clear / app uninstall / phone badalne se ur sakti hai — backup file download karke mehfooz rakhein.</div>
   <label>Backup wapas layein / Restore</label><input type="file" id="backupIn" accept=".json" onchange="importBackup(this)">
   <button class="ghost" onclick="clearChat()">Chat Saaf Karein</button>
-  <div class="note"><b>Sach / limits:</b> Yeh Muse AI nahi hai. Offline mode mein tayyar jawab, hisaab, notes, reminder aur tools chalte hain. Online Free ek muft third-party service hai — kabhi slow ya band ho sakti hai, aur online mode mein aapka message internet par jata hai. Phone control, doosri apps kholna/band karna aur asal video banana is app mein nahi hai. Tasveer online muft service se banti hai, kabhi galat bhi ban sakti hai.</div>
+  <div class="note"><b>Sach / limits:</b> Yeh Muse AI nahi hai. Offline mode mein tayyar jawab, hisaab, notes, reminder aur tools chalte hain. Online Free ek muft third-party service hai — kabhi slow ya band ho sakti hai, aur online mode mein aapka message internet par jata hai. Cinematic AI video (Runway/Veo jaisi) paid service mangti hai — Video Studio mein animated caption video + script/scenes bante hain, wohi sach hai. Phone lock karna aur band app mein "Hi E" sunna Android aam app ko ijazat nahi deta. Tasveer online muft service se banti hai, kabhi galat bhi ban sakti hai.</div>
   <button class="ghost" onclick="closePanels()">Band Karein</button>
 </div></div>
 
@@ -338,7 +440,70 @@ async function idbGet(k){try{const db=await idbOpen();if(!db)return null;
     rq.onsuccess=()=>res(rq.result===undefined?null:rq.result);rq.onerror=()=>res(null);});
 }catch(e){return null}}
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
-let settings=Object.assign({mode:'auto',voiceOut:'0',lang:'auto',voiceRate:'0.98',theme:'dark',apiKey:'',apiUrl:'https://api.openai.com/v1/chat/completions',apiModel:'gpt-4o-mini'},store.get('settings',{}));
+let settings=Object.assign({mode:'auto',voiceOut:'0',lang:'auto',voiceRate:'0.98',theme:'dark',apiKey:'',apiUrl:'https://api.openai.com/v1/chat/completions',apiModel:'gpt-4o-mini',provider:'',keys:{},models:{},fallback:true,confirmAuto:false,usage:{}},store.get('settings',{}));
+/* v2.0 Provider Manager: purani key setting khud sahi provider mein chali jati hai */
+const PROVIDERS={
+ gemini:{name:'Google Gemini',url:'https://generativelanguage.googleapis.com/v1beta',model:'gemini-3.5-flash-lite',keyPage:'https://aistudio.google.com/apikey'},
+ groq:{name:'Groq',url:'https://api.groq.com/openai/v1/chat/completions',model:'llama-3.3-70b-versatile',keyPage:'https://console.groq.com/keys'},
+ openai:{name:'OpenAI',url:'https://api.openai.com/v1/chat/completions',model:'gpt-4o-mini',keyPage:'https://platform.openai.com/api-keys'},
+ custom:{name:'Custom',url:'',model:''},
+ free:{name:'Online Free',url:'',model:''},
+ offline:{name:'Offline',url:'',model:''}};
+function detectProvider(){
+  const u=settings.apiUrl||'';
+  if(/generativelanguage/.test(u))return 'gemini';
+  if(/groq\.com/.test(u))return 'groq';
+  if(/openai\.com/.test(u))return 'openai';
+  return settings.apiKey?'custom':'free';
+}
+if(!settings.provider)settings.provider=detectProvider();
+settings.keys=settings.keys||{};settings.models=settings.models||{};settings.usage=settings.usage||{};
+if(settings.apiKey&&!settings.keys[settings.provider])settings.keys[settings.provider]=settings.apiKey;
+if(settings.apiModel&&!settings.models[settings.provider])settings.models[settings.provider]=settings.apiModel;
+function applyProvider(){
+  const pr=PROVIDERS[settings.provider]||PROVIDERS.free;
+  if(settings.provider==='free'){settings.mode='online';}
+  else if(settings.provider==='offline'){settings.mode='offline';}
+  else{
+    settings.mode='key';
+    settings.apiKey=settings.keys[settings.provider]||'';
+    settings.apiUrl=settings.provider==='custom'?(settings.customUrl||settings.apiUrl||''):pr.url;
+    settings.apiModel=settings.models[settings.provider]||pr.model;
+  }
+}
+function providerLabel(){
+  if(settings.mode==='offline')return 'Offline';
+  if(settings.apiKey)return (PROVIDERS[settings.provider]||{}).name||'Apni API key';
+  return 'Online Free';
+}
+function bumpUsage(prov){settings.usage=settings.usage||{};settings.usage[prov]=(settings.usage[prov]||0)+1;store.set('settings',settings);}
+function pickProvider(prov){
+  // maujooda khano ki key/model pehle purane provider ke naam save karo
+  const old=settings.provider;
+  if(PROVIDERS[old]&&!['free','offline'].includes(old)){
+    const k=$('apiKey').value.trim();if(k)settings.keys[old]=k;
+    const m=$('apiModel').value.trim();if(m)settings.models[old]=m;
+    if(old==='custom')settings.customUrl=$('apiUrl').value.trim();
+  }
+  settings.provider=prov;applyProvider();
+  $('mode').value=settings.mode;
+  $('apiKey').value=settings.keys[prov]||'';
+  $('apiUrl').value=settings.apiUrl||'';
+  $('apiModel').value=settings.apiModel||'';
+  renderProvStatus();store.set('settings',settings);
+}
+function renderProvStatus(){
+  document.querySelectorAll('#provGrid .prov').forEach(b=>b.classList.toggle('sel',b.dataset.prov===settings.provider));
+  const el=$('provStatus');if(!el)return;
+  const pr=PROVIDERS[settings.provider]||{};
+  const hasKey=!!(settings.keys[settings.provider]);
+  const used=(settings.usage&&settings.usage[settings.provider])||0;
+  el.innerHTML='<b>'+(pr.name||settings.provider)+'</b> chuna hua hai. '
+    +(['free','offline'].includes(settings.provider)?'Key ki zaroorat nahi.'
+      :(hasKey?'✅ Key save hai (sirf is phone mein).':'⚠️ Key abhi nahi dali — neeche paste karke Save karein.'))
+    +' Is provider se ab tak <b>'+used+'</b> jawab aaye (sirf is phone ki ginti).'
+    +'<br>Muse: direct connection nahi hai (koi public API nahi) — jhoota status nahi dikhaya jata.';
+}
 let sessionLang=store.get('sessionLang','roman'); // 'en' | 'roman' | 'ur'
 if(!store.get('v130fix',false)){store.set('answerCache',{});settings.voiceOut='0';if(settings.lang==='ur-PK')settings.lang='auto';store.set('settings',settings);store.set('v130fix',true);}
 function applyTheme(){document.body.classList.toggle('light',settings.theme==='light');}
@@ -361,6 +526,12 @@ function detectLang(raw){
 }
 function langName(l){return l==='en'?'English':l==='ur'?'Urdu (اردو)':'Roman Urdu';}
 function L(lang,en,roman,ur){return lang==='en'?en:(lang==='ur'?(ur||roman):roman);}
+function personalityPrompt(lang){
+  return 'You are E, a warm, friendly, intelligent personal assistant. Talk naturally like a good friend and teacher, never like a robotic call centre. '
+   +'Keep answers short unless asked for detail. Ask one relevant follow-up question when it genuinely helps. '
+   +'Remember the conversation context. If the user is bored, offer interesting choices. If they want a video, help with idea, script, scenes and narration step by step. '
+   +'Never claim you are Muse or that you can control the phone, lock it, or listen while the app is closed. ';
+}
 function langInstruction(lang){
   if(lang==='en')return 'IMPORTANT: The user asked in English. Reply ENTIRELY in English only. Do not use Urdu or Roman Urdu words.';
   if(lang==='ur')return 'IMPORTANT: The user asked in Urdu script. Reply ENTIRELY in Urdu script (اردو) only.';
@@ -423,16 +594,22 @@ function deleteChat(id){
 }
 function renderChatList(q){
   const el=$('chatList');if(!el)return;
-  const rows=chats.slice().reverse().filter(c=>!q||c.title.toLowerCase().includes(q)
-    ||c.msgs.some(m=>m.t.toLowerCase().includes(q)));
-  el.innerHTML='<h3 style="margin:4px 0 8px">💬 Meri Chats ('+chats.length+')</h3>'
-    +(rows.length?rows.map(c=>'<div class="item"><div><b>'+esc(c.title)+'</b>'
+  const match=c=>!q||c.title.toLowerCase().includes(q)||c.msgs.some(m=>m.t.toLowerCase().includes(q));
+  const row=c=>'<div class="item"><div><b>'+(c.pinned?'📌 ':'')+esc(c.title)+'</b>'
       +(c.id===currentChatId?' <span class="small">● khuli hui</span>':'')
       +'<div class="small">'+c.msgs.length+' messages • '+fmtWhen(c.ts)+'</div></div>'
       +'<button class="del" style="background:rgba(34,211,238,.18);color:#a5f3fc" onclick="openChat('+c.id+')">Kholein</button>'
+      +'<button class="del" title="Pin" onclick="togglePinChat('+c.id+')">'+(c.pinned?'📌':'📍')+'</button>'
       +'<button class="del" style="background:rgba(167,139,250,.18);color:#ddd6fe" onclick="renameChat('+c.id+')">✎</button>'
-      +'<button class="del" onclick="deleteChat('+c.id+')">✕</button></div>').join('')
-    :'<div class="note">Koi chat nahi mili.</div>');
+      +'<button class="del" title="Archive" onclick="archiveChat('+c.id+')">'+(c.archived?'↩️':'🗄️')+'</button>'
+      +'<button class="del" onclick="deleteChat('+c.id+')">✕</button></div>';
+  const pinned=chats.filter(c=>c.pinned&&!c.archived&&match(c)).slice().reverse();
+  const normal=chats.filter(c=>!c.pinned&&!c.archived&&match(c)).slice().reverse();
+  const arch=chats.filter(c=>c.archived&&match(c)).slice().reverse();
+  el.innerHTML='<h3 style="margin:4px 0 8px">💬 Meri Chats ('+chats.length+')</h3>'
+    +(pinned.length?'<div class="dsec">📌 Pinned</div>'+pinned.map(row).join(''):'')
+    +(normal.length?normal.map(row).join(''):'<div class="note">Koi chat nahi mili.</div>')
+    +(arch.length?'<div class="dsec">🗄️ Archived</div>'+arch.map(row).join(''):'');
 }
 let listening=false, liveMode=false, recog=null, callActive=false, speakDoneTimer=null, lastLimitNotice=0;
 let contacts=store.get('contacts',{})||{}; let wakeMode=false;
@@ -447,8 +624,50 @@ if(isGemini()&&GEMINI_OLD.includes((settings.apiModel||'').trim())){
 
 const CHIPS=['Hi E, open TikTok','Subah 6 baje alarm lagao','How is the weather?','Tasveer banao: paharon par sunset'];
 CHIPS.forEach(c=>{const b=document.createElement('button');b.className='chip';b.textContent=c;b.onclick=()=>ask(c);$('chips').appendChild(b)});
-function updateChips(){const c=$('chips');if(c)c.style.display=history.length?'none':'flex';}
-function openHistory(){showView('More');setTimeout(()=>{const el=$('histCard');if(el)el.scrollIntoView({behavior:'smooth'});},80);}
+function updateChips(){const c=$('chips');const cur=(typeof curChat==='function')?curChat():null;const empty=!cur||!cur.msgs.length;if(c)c.style.display=empty?'flex':'none';if(typeof renderHero==='function')renderHero();}
+function openHistory(){openDrawer();}
+let orbStateNow='idle';
+function setOrb(state){
+  orbStateNow=state;
+  ['heroOrb','callOrb'].forEach(id=>{const el=$(id);if(el)el.className='orb'+(state==='idle'?'':' '+state);});
+  const home=document.querySelector('#viewHome .orb');if(home)home.className='orb'+(state==='idle'?'':' '+state);
+}
+function renderHero(){
+  const hero=$('hero');if(!hero)return;
+  const c=(typeof curChat==='function')?curChat():null;
+  const empty=!c||!c.msgs.length;
+  hero.classList.toggle('on',empty);
+  const h=new Date().getHours();
+  let nm='';try{const m=memory.find(x=>/naam|my name is/i.test(x));
+    if(m)nm=m.replace(/.*?(naam|name is)\s*/i,'').replace(/\s+hai$/i,'').trim();}catch(e){}
+  $('heroGreet').textContent=(h<12?'Subah bakhair! ☀️':h<17?'Assalam-o-Alaikum! 👋':h<21?'Sham bakhair! 🌙':'Assalam-o-Alaikum! 🌙')+(nm?' '+nm:'');
+  $('pillNet').textContent=navigator.onLine?'● Online':'○ Offline';
+  $('pillProv').textContent='AI: '+providerLabel();
+  $('pillDate').textContent=new Date().toLocaleDateString([],{weekday:'short',day:'numeric',month:'short'});
+}
+function openDrawer(){renderDrawer();$('drawer').classList.add('open');}
+function closeDrawer(){$('drawer').classList.remove('open');}
+function togglePinChat(id){const c=chats.find(x=>x.id===id);if(!c)return;c.pinned=!c.pinned;saveChats();renderDrawer();renderHistory();}
+function archiveChat(id){const c=chats.find(x=>x.id===id);if(!c)return;c.archived=!c.archived;saveChats();renderDrawer();renderHistory();}
+function drawerRow(c){
+  return '<div class="dchat'+(c.id===currentChatId?' cur':'')+'"><span>💬</span>'
+   +'<button class="tt" style="background:none;border:0;color:inherit;text-align:left;font-size:14.5px;padding:0" onclick="closeDrawer();openChat('+c.id+')">'+esc(c.title)+'</button>'
+   +'<button class="ic" title="'+(c.pinned?'Pin hatao':'Pin karo')+'" onclick="togglePinChat('+c.id+')">'+(c.pinned?'📌':'📍')+'</button>'
+   +'<button class="ic" title="Naam badlo" onclick="renameChat('+c.id+');renderDrawer()">✎</button>'
+   +'<button class="ic" title="'+(c.archived?'Archive se nikalo':'Archive karo')+'" onclick="archiveChat('+c.id+')">'+(c.archived?'↩️':'🗄️')+'</button>'
+   +'<button class="ic" title="Delete" onclick="deleteChat('+c.id+');renderDrawer()">✕</button></div>';
+}
+function renderDrawer(){
+  const el=$('drawerList');if(!el)return;
+  const q=(($('drawerSearch')||{}).value||'').trim().toLowerCase();
+  const match=c=>!q||c.title.toLowerCase().includes(q)||c.msgs.some(m=>m.t.toLowerCase().includes(q));
+  const pinned=chats.filter(c=>c.pinned&&!c.archived&&match(c)).slice().reverse();
+  const normal=chats.filter(c=>!c.pinned&&!c.archived&&match(c)).slice().reverse();
+  const arch=chats.filter(c=>c.archived&&match(c)).slice().reverse();
+  el.innerHTML=(pinned.length?'<div class="dsec">📌 Pinned</div>'+pinned.map(drawerRow).join(''):'')
+   +'<div class="dsec">Chats</div>'+(normal.length?normal.map(drawerRow).join(''):'<div class="note">Koi chat nahi mili.</div>')
+   +(arch.length?'<div class="dsec">🗄️ Archived</div>'+arch.map(drawerRow).join(''):'');
+}
 
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function addMsg(text,who,extra){
@@ -459,6 +678,7 @@ function addMsg(text,who,extra){
 }
 function setStatus(t){$('status').textContent=t||''}
 function stopSpeaking(){
+  if(typeof setOrb==='function'&&orbStateNow==='speaking')setOrb('interrupted');
   speakQueue=[];speakingNow=false;window._speakChunkDone=null;
   if(speakDoneTimer){clearTimeout(speakDoneTimer);speakDoneTimer=null;}
   if(window.Android&&Android.stopSpeaking){try{Android.stopSpeaking()}catch(e){}}
@@ -482,8 +702,8 @@ function speak(text,force,lang){
   const cleanAll=String(text).replace(/[*#_`>]/g,'').replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/gu,'').replace(/https?:\/\/\S+/g,'link').trim();
   if(!cleanAll)return;
   const useLang=lang||detectLang(cleanAll);
-  if(callActive){$('callStatus').textContent=L(useLang,'🤖 Speaking...','🤖 Bol raha hoon...','🤖 بول رہا ہوں...');$('callText').textContent=cleanAll.slice(0,600);
-    $('callOrb').className='orb speaking';}
+  setOrb('speaking');
+  if(callActive){$('callStatus').textContent=L(useLang,'🤖 Speaking... (🎤 tap to interrupt)','🤖 Bol raha hoon... (rokne ke liye 🎤 dabayein)','🤖 بول رہا ہوں...');$('callText').textContent=cleanAll.slice(0,600);}
   // Lambe jawab ko jumlon mein tor kar baari baari bolo (700 harf par kata nahi)
   const parts=cleanAll.match(/[^.!?\n]+[.!?]?/g)||[cleanAll];
   speakQueue=[];let buf='';
@@ -520,6 +740,7 @@ function speakNext(useLang){
 }
 function reply(text,extra,lang){
   const useLang=lang||sessionLang;
+  if(!liveMode)setOrb('idle');
   const d=addMsg(text,'ai',extra);
   const acts=document.createElement('div');acts.className='acts';
   const b=document.createElement('button');b.className='speakbtn';b.textContent=L(useLang,'🔊 Listen','🔊 Sunayein','🔊 سنیں');
@@ -646,6 +867,22 @@ function offlineBrain(raw,lang){
     raw=rest;
   }
   const t2=' '+raw.toLowerCase().trim()+' ';
+  // ---- friendly personality ----
+  if(/\b(bored|bore ho|boriyat|dil nahi lag)\b/.test(t2))
+    return say('Haha, let us fix that 😄 Want to talk about something interesting, hear a joke, learn a surprising fact, or should I help you plan a video? Just pick one.',
+      'Haha, chalein boriyat khatam karte hain 😄 Kuch dilchasp baat karein, joke sunau, hairan kun fact bataun, ya video ka plan banayein? Bas ek chun lein.',
+      'چلیں بوریت ختم کرتے ہیں 😄');
+  if(/\b(sad|udaas|pareshan|tension|thak gaya|thaki)\b/.test(t2))
+    return say('I am sorry you feel that way. I am here — want to talk about it, or shall I distract you with something light? A short walk and water also help.',
+      'Sun kar afsos hua. Main yahin hoon — baat karna chahein to sunta hoon, ya kuch halka phulka suna kar dil behla dun? Thodi sair aur paani bhi madad karta hai.');
+  if(/(video|documentary).*(banao|banana|make|create|chahiye)|make a video|video about/.test(t2)){
+    const topic=raw.replace(/.*?(video|documentary)\s*(about|par|on)?\s*/i,'').replace(/(banao|banana hai|make|create).*/i,'').trim();
+    return say('Sure! 🎬 Let us make it step by step: 1) research, 2) script, 3) scenes, 4) narration, 5) captions. Open Video Studio (⋯ More → Video Studio), write the topic'+(topic?' "'+topic+'"':'')+' and tap "Asal Video Banao" for an animated caption video, or "Script + Scenes" for Flow prompts. Want me to write the hook first? Tell me the topic.',
+      'Zaroor! 🎬 Step by step banate hain: 1) research, 2) script, 3) scenes, 4) narration, 5) captions. Video Studio kholein (⋯ More → Video Studio), topic'+(topic?' "'+topic+'"':'')+' likhein aur "Asal Video Banao" dabayein — animated caption video ban jayegi. Cinematic scenes ke liye "Script + Scenes" se Flow prompts milenge. Pehle hook likh dun? Topic bata dein.');
+  }
+  if(/plan my day|aaj ka plan|din ka plan|mera din plan/.test(t2))
+    return say('Let us plan today 📅 Tell me your 3 most important things and I will turn them into tasks with reminders. Or say: "Task add karo: ..." and "Subah 6 baje alarm lagao".',
+      'Aaj ka din plan karte hain 📅 Apni 3 sab se aham cheezein batayein, main unhein tasks aur reminders mein badal dunga. Ya kahein: "Task add karo: ..." aur "Subah 6 baje alarm lagao".');
   // ---- dost ka number yaad rakho ----
   let cm=raw.match(/^(.+?)\s+ka\s+(?:number|phone)\s+(?:yaad rakho|save karo|likho)[:\s]+([+\d][\d\s-]{6,})$/i)
       ||raw.match(/remember\s+(.+?)(?:'s)?\s+(?:number|phone)[:\s]+([+\d][\d\s-]{6,})$/i);
@@ -729,6 +966,8 @@ function offlineBrain(raw,lang){
   if(/\b(open|kholo|khol do|khol dein|chalao|launch|start karo)\b/i.test(raw)){
     const app=findApp(raw);
     if(app){
+      if(settings.confirmAuto&&typeof confirm==='function'&&!confirm(app.name+' kholun? / Open '+app.name+'?'))
+        return say('Okay, cancelled. I did not open '+app.name+'.','Theek hai, cancel kar diya. '+app.name+' nahi kholi.');
       setTimeout(()=>doOpenApp(app),700);
       const webNote=(window.Android&&Android.openApp)?''
         :say(' (On web it opens in the browser — the real app opens from the APK.)',' (Web par browser mein khulegi — asal app APK se khulti hai.)');
@@ -1083,7 +1322,7 @@ async function fetchWithTimeout(url,opts,ms){
 async function onlineFree(text,lang){
   const cacheKey=(lang||'roman')+':'+text.toLowerCase().trim().slice(0,200);
   if(answerCache[cacheKey])return answerCache[cacheKey];
-  const sys='You are E, a helpful AI assistant. User memory: '+(memory.join('; ')||'none')+'. '+langInstruction(lang||detectLang(text))+' Short helpful answer.';
+  const sys=personalityPrompt(lang)+'User memory: '+(memory.join('; ')||'none')+'. '+langInstruction(lang||detectLang(text))+' Short helpful answer.';
   const msgs=[{role:'system',content:sys}];
   history.slice(-6).forEach(h=>msgs.push({role:h.r==='u'?'user':'assistant',content:h.t}));
   msgs.push({role:'user',content:text});
@@ -1173,7 +1412,7 @@ function geminiContents(hist,text){
 }
 function cleanApiKey(k){return String(k||'').replace(/[\s"']/g,'');}
 async function onlineKey(text,lang){
-  const sys='You are E, a helpful AI assistant. User memory: '+(memory.join('; ')||'none')+'. '+langInstruction(lang||detectLang(text))+' Short helpful answers.';
+  const sys=personalityPrompt(lang)+'User memory: '+(memory.join('; ')||'none')+'. '+langInstruction(lang||detectLang(text))+' Short helpful answers.';
   const hist=history.slice(-8);
   if(isGemini()){
     // Gemini ka asal raasta: nayi AQ. keys yahin chalti hain (x-goog-api-key)
@@ -1346,7 +1585,7 @@ async function askNow(text){
     reply(L(lang,'This question is not in my offline answers. Change mode to "Auto / Online Free" in Settings and I will answer from the internet. Or ask "What can you do?"',
       'Yeh sawal mere offline jawabon mein nahi hai. Settings mein mode "Auto / Online Free" kar dein to internet se jawab la dunga. Ya "tum kya kar sakte ho" likh kar meri list dekh lein.',
       'یہ سوال میرے آف لائن جوابوں میں نہیں ہے۔'),null,lang);return;}
-  const typing=showTyping(lang);
+  const typing=showTyping(lang);setOrb('thinking');
   setStatus(L(lang,'Thinking... ⏳','Soch raha hoon... ⏳','سوچ رہا ہوں... ⏳'));
   if(callActive){$('callStatus').textContent=L(lang,'🤖 Thinking...','🤖 Soch raha hoon...');}
   try{
@@ -1356,11 +1595,22 @@ async function askNow(text){
       if(!settings.apiKey){typing.remove();setStatus('');
         reply(L(lang,'Paste your API key in Settings, or set mode to "Auto" for free online answers.',
           'Settings mein apni API key likhein, ya mode "Auto" kar dein — phir muft online jawab milega.'),null,lang);return;}
-      ans=await ensureLang(await onlineKey(text,lang),text,lang,q=>onlineKey(q,lang));
-    }else ans=await ensureLang(await onlineFree(text,lang),text,lang,q=>onlineFree(q,lang));
+      try{
+        ans=await ensureLang(await onlineKey(text,lang),text,lang,q=>onlineKey(q,lang));
+        bumpUsage(settings.provider);
+      }catch(keyErr){
+        if(settings.fallback!==false&&navigator.onLine){
+          try{ans=await ensureLang(await onlineFree(text,lang),text,lang,q=>onlineFree(q,lang));
+            ans+='\n\n'+L(lang,'(Note: your API key provider did not answer, so this came from Online Free fallback. Check Settings → AI Providers.)',
+              '(Note: aapki API key wali service ne jawab nahi diya, is liye yeh jawab Online Free fallback se aya hai. Settings → AI Providers check karein.)');
+            bumpUsage('free');
+          }catch(e2){throw keyErr;}
+        }else throw keyErr;
+      }
+    }else{ans=await ensureLang(await onlineFree(text,lang),text,lang,q=>onlineFree(q,lang));bumpUsage('free');}
     typing.remove();setStatus('');reply(ans,null,lang);
   }catch(e){
-    typing.remove();setStatus('');
+    typing.remove();setStatus('');setOrb('error');setTimeout(()=>{if(orbStateNow==='error')setOrb('idle');},1600);
     if(settings.mode==='key'||(settings.mode==='auto'&&settings.apiKey)){reply(friendlyApiError(e,lang),null,lang);return;}
     const now=Date.now();
     if(now-lastLimitNotice>120000){lastLimitNotice=now;
@@ -1406,7 +1656,7 @@ window.onVoiceResult=t=>{
     if(wakeMode)setTimeout(()=>{if(wakeMode&&!listening&&!callActive)startMic();},900);
     return;
   }
-  if(callActive)$('callOrb').className='orb';
+  if(callActive)setOrb('thinking');
   setStatus('');
   if(t&&String(t).trim()){
     if(callActive){const lg=detectLang(t);
@@ -1448,7 +1698,7 @@ window.onVoiceError=e=>{
   }
   voiceRetries=0;
   if(callActive){
-    $('callOrb').className='orb';
+    setOrb('error');
     $('callStatus').textContent=(code==='mic-denied'||code==='not-allowed')
       ?'Mic ki ijazat nahi mili':'Awaaz samajh nahi ayi';
     $('callText').textContent=(code==='mic-denied'||code==='not-allowed')
@@ -1462,7 +1712,7 @@ function startMic(){
   stopSpeaking();
   if(window.Android&&Android.startListening){
     listening=true;$('mic').classList.add('listening');
-    if(callActive){$('callStatus').textContent='🎤 Sun raha hoon... bolein';$('callOrb').className='orb listening';}
+    if(callActive){$('callStatus').textContent='🎤 Sun raha hoon... bolein';setOrb('listening');}
     setStatus('🎤 Sun raha hoon... bolein');
     try{Android.startListening(micLang())}catch(e){window.onVoiceError(e)}return;
   }
@@ -1478,7 +1728,7 @@ function startMic(){
   recog.onerror=e=>window.onVoiceError(e.error);
   recog.onend=()=>{if(listening){listening=false;$('mic').classList.remove('listening');}};
   listening=true;$('mic').classList.add('listening');
-  if(callActive){$('callStatus').textContent='🎤 Sun raha hoon... bolein';$('callOrb').className='orb listening';}
+  if(callActive){$('callStatus').textContent='🎤 Sun raha hoon... bolein';setOrb('listening');}
   setStatus('🎤 Sun raha hoon... bolein');
   try{recog.start()}catch(e){window.onVoiceError(e)}
 }
@@ -1614,14 +1864,17 @@ function openExternal(url){
   window.open(url,'_blank');
 }
 function apiPreset(which){
-  if(which==='groq'){
-    $('apiUrl').value='https://api.groq.com/openai/v1/chat/completions';
-    $('apiModel').value='llama-3.3-70b-versatile';$('mode').value='key';
+  if(which==='openai'){
+    pickProvider('openai');$('mode').value='key';
+    alert('OpenAI ki website khul rahi hai. Yeh paid service hai — card lagega. Key bana kar wapas yahan paste karein, phir Save karein. Muft chahiye to Gemini ya Groq chunein.');
+    openExternal('https://platform.openai.com/api-keys');
+  }else if(which==='groq'){
+    pickProvider('groq');
+    $('mode').value='key';
     alert('Groq ki website khul rahi hai. Sign in karke "Create API Key" dabayein, key copy karke wapas yahan paste karein, phir Save karein. Key app khud nahi bana sakti.');
     openExternal('https://console.groq.com/keys');
   }else{
-    $('apiUrl').value='https://generativelanguage.googleapis.com/v1beta';
-    $('apiModel').value='gemini-3.5-flash-lite';$('mode').value='key';
+    pickProvider('gemini');$('mode').value='key';
     alert('Google AI Studio khul raha hai. "Create API key" dabayein, key copy karke wapas yahan paste karein, phir Save karein. Key app khud nahi bana sakti.');
     openExternal('https://aistudio.google.com/apikey');
   }
@@ -1630,7 +1883,10 @@ function apiPreset(which){
 function openPanel(id){closePanels();$(id).classList.add('open');renderSaved();
   $('mode').value=settings.mode;$('voiceOut').value=settings.voiceOut;$('lang').value=settings.lang;
   $('voiceRate').value=settings.voiceRate||'0.98';$('theme').value=settings.theme||'dark';
-  $('apiKey').value=settings.apiKey||'';$('apiUrl').value=settings.apiUrl;$('apiModel').value=settings.apiModel;}
+  $('apiKey').value=settings.keys[settings.provider]||settings.apiKey||'';$('apiUrl').value=settings.apiUrl;$('apiModel').value=settings.apiModel;
+  if($('fallbackOn'))$('fallbackOn').checked=settings.fallback!==false;
+  if($('confirmAuto'))$('confirmAuto').checked=!!settings.confirmAuto;
+  renderProvStatus();}
 function closePanels(){document.querySelectorAll('.panel').forEach(p=>p.classList.remove('open'));}
 document.querySelectorAll('.panel').forEach(p=>p.addEventListener('click',e=>{if(e.target===p)closePanels();}));
 function saveSettings(){
@@ -1640,7 +1896,16 @@ function saveSettings(){
   // Key dal di hai aur mode Auto hai to jawab key wali service (Gemini/Groq) se hi aaye
   if(settings.apiKey&&settings.mode==='auto')settings.mode='key';
   if(isGemini()&&GEMINI_OLD.includes((settings.apiModel||'').trim()))settings.apiModel=GEMINI_MODELS[0];
-  store.set('settings',settings);applyTheme();closePanels();modeLine();
+  settings.provider=settings.provider||detectProvider();
+  settings.keys=settings.keys||{};settings.models=settings.models||{};settings.usage=settings.usage||{};
+  if(!['free','offline'].includes(settings.provider)){
+    if(settings.apiKey)settings.keys[settings.provider]=settings.apiKey;
+    if(settings.apiModel)settings.models[settings.provider]=settings.apiModel;
+    if(settings.provider==='custom')settings.customUrl=settings.apiUrl;
+  }
+  if($('fallbackOn'))settings.fallback=$('fallbackOn').checked;
+  if($('confirmAuto'))settings.confirmAuto=$('confirmAuto').checked;
+  store.set('settings',settings);applyTheme();closePanels();modeLine();renderHero();
   addMsg('✅ Settings save ho gayin. Mode: '+settings.mode+(settings.mode==='key'?' (jawab aapki API key wali service se ayega)':''),'ai');
 }
 async function testApiKey(){
@@ -1661,7 +1926,7 @@ async function testApiKey(){
   }
 }
 function backupData(){
-  return {app:'E',version:'1.4.0',exportedAt:new Date().toISOString(),
+  return {app:'E',version:'2.0.0',exportedAt:new Date().toISOString(),
     history:history,chats:chats,currentChatId:currentChatId,notes:notes,tasks:tasks,memory:memory,
     reminders:reminders.filter(r=>r.at>Date.now()),
     alarms:alarms.map(a=>({id:a.id,label:a.label,at:a.at,daily:!!a.daily})),
@@ -1770,11 +2035,11 @@ function importBackup(inp){
   r.readAsText(f);inp.value='';
 }
 function clearChat(){closePanels();clearHistory();}
-function modeLine(){$('modeLine').textContent='Chat karein — Urdu ya English';}
-window.handleBack=()=>{if(callActive){endCall();return true;}const open=document.querySelector('.panel.open');if(open){closePanels();return true;}return false;};
+function modeLine(){$('modeLine').textContent=(navigator.onLine?'● ':'○ ')+providerLabel()+' • Urdu / English';if(typeof renderHero==='function')renderHero();}
+window.handleBack=()=>{if($('drawer').classList.contains('open')){closeDrawer();return true;}if(callActive){endCall();return true;}const open=document.querySelector('.panel.open');if(open){closePanels();return true;}return false;};
 
 function welcome(){
-  addMsg('Assalam-o-Alaikum! 👋 Main E hoon.\n\nNeeche likhein ya 🎤 bol kar baat karein. 📞 AI Call bhi hai. Urdu mein poochein to Urdu jawab, English mein poochein to English jawab.\n\n💾 Chat khud save hoti hai — upar 🕘 se purani baatein dekhein. Baqi sab ⋯ More mein hai.','ai');
+  addMsg('Assalam-o-Alaikum! 👋 Main E hoon, aapka dost jaisa assistant. Neeche likhein, 🎤 bol kar baat karein, ya upar walay orb ko dabaa kar 📞 AI Call karein.\nUrdu mein poochein to Urdu jawab, English mein poochein to English jawab. Chat khud save hoti hai — ☰ se purani chats dekhein.','ai');
   updateChips();
 }
 
@@ -1794,13 +2059,13 @@ function netLine(){
   const on=navigator.onLine;
   $('netLine').innerHTML='<span class="dot'+(on?'':' off')+'"></span>'+(on?'Online hai — online jawab aur tasveer chal sakti hai':'Offline hai — offline features chalte rahenge');
 }
-window.addEventListener('online',netLine);window.addEventListener('offline',netLine);
+window.addEventListener('online',()=>{netLine();modeLine();});window.addEventListener('offline',()=>{netLine();modeLine();});
 function renderHome(){
   const h=new Date().getHours();
   const nameMem=memory.find(x=>/naam|my name is/i.test(x));
   const nm=nameMem?nameMem.replace(/.*?(naam|name is)\s*/i,'').replace(/\s+hai$/i,'').trim():'';
   $('greet').textContent=(h<12?'Subah bakhair! ☀️':h<17?'Assalam-o-Alaikum! 👋':'Sham bakhair! 🌙')+(nm?' '+nm:'');
-  netLine();$('homeMode').textContent='Mode: '+settings.mode+' • Zubaan: '+(settings.lang==='auto'?'Auto (English=English, Urdu=Urdu)':settings.lang)+' • v1.4.0';
+  netLine();$('homeMode').textContent='Mode: '+settings.mode+' • Zubaan: '+(settings.lang==='auto'?'Auto (English=English, Urdu=Urdu)':settings.lang)+' • v2.0.0';
   $('stNotes').textContent=notes.length;
   $('stTasks').textContent=tasks.filter(t=>!t.done).length;
   $('stRem').textContent=reminders.filter(r=>r.at>Date.now()).length;
@@ -1819,9 +2084,14 @@ function addTaskUI(){const v=$('taskText').value.trim();if(!v)return;tasks.unshi
 function toggleTask(i){tasks[i].done=!tasks[i].done;store.set('tasks',tasks);renderTasks();}
 function delTask(i){tasks.splice(i,1);store.set('tasks',tasks);renderTasks();}
 function renderMem(){
-  $('memList').innerHTML=memory.length?memory.map((m,i)=>'<div class="item"><div>🧠 '+esc(m)+'</div><button class="del" onclick="delMem('+i+')">✕</button></div>').join('')
-    :'<div class="note">Memory khali hai. Chat mein kahein: "Yaad rakho: mera naam ... hai"</div>';
+  const q=(($('memSearch')||{}).value||'').trim().toLowerCase();
+  const rows=memory.map((m,i)=>({m,i})).filter(x=>!q||x.m.toLowerCase().includes(q));
+  $('memList').innerHTML=rows.length?rows.map(x=>'<div class="item"><div>🧠 '+esc(x.m)+'</div>'
+    +'<button class="del" style="background:rgba(167,139,250,.18);color:#ddd6fe" title="Badlein" onclick="editMem('+x.i+')">✎</button>'
+    +'<button class="del" onclick="delMem('+x.i+')">✕</button></div>').join('')
+    :'<div class="note">'+(q?'Is lafz ki koi memory nahi mili.':'Memory khali hai. Chat mein kahein: "Yaad rakho: mera naam ... hai"')+'</div>';
 }
+function editMem(i){const v=prompt('Memory badlein:',memory[i]);if(v&&v.trim()){memory[i]=v.trim();store.set('memory',memory);renderMem();}}
 function addMemUI(){const v=$('memText').value.trim();if(!v)return;memory.unshift(v);store.set('memory',memory);$('memText').value='';renderMem();}
 function delMem(i){memory.splice(i,1);store.set('memory',memory);renderMem();}
 function addFileUI(inp){
@@ -1945,7 +2215,10 @@ async function makeVideo(){
   const topic=$('vTopic').value.trim()||'E';
   const style=$('vStyle').value, total=+$('vExportLen').value;
   const scenes=videoScenes(topic,style);
-  const canvas=document.createElement('canvas');canvas.width=720;canvas.height=1280;
+  const fmtSel=($('vFormat')?$('vFormat').value:'9:16');
+  const VW=fmtSel==='16:9'?1280:fmtSel==='1:1'?960:720;
+  const VH=fmtSel==='16:9'?720:fmtSel==='1:1'?960:1280;
+  const canvas=document.createElement('canvas');canvas.width=VW;canvas.height=VH;
   const x=canvas.getContext('2d');
   if(!canvas.captureStream||typeof MediaRecorder==='undefined'){
     $('videoStatus').textContent='Is device/browser mein video record nahi ho sakta. Chrome ya APK try karein.';return;}
@@ -1953,13 +2226,15 @@ async function makeVideo(){
   // Background music (WebAudio) video ke andar record hogi
   let audioCtx=null,musicNodes=[];
   const stream=canvas.captureStream(30);
+  const musicKind=($('vMusic')?$('vMusic').value:'calm');
   try{
+    if(musicKind==='none')throw new Error('nomusic');
     audioCtx=new (window.AudioContext||window.webkitAudioContext)();
     const dest=audioCtx.createMediaStreamDestination();
     const gain=audioCtx.createGain();gain.gain.value=0.05;gain.connect(dest);
-    [261.63,329.63,392,523.25].forEach((f,i)=>{
+    (musicKind==='energy'?[392,523.25,659.25,783.99]:musicKind==='nature'?[196,246.94,293.66,392]:[261.63,329.63,392,523.25]).forEach((f,i)=>{
       const o=audioCtx.createOscillator(),g=audioCtx.createGain();
-      o.type='sine';o.frequency.value=f;g.gain.value=0.5;
+      o.type=musicKind==='energy'?'triangle':'sine';o.frequency.value=f;g.gain.value=0.5;
       const lfo=audioCtx.createOscillator(),lg=audioCtx.createGain();
       lfo.frequency.value=0.13+i*0.05;lg.gain.value=0.28;
       lfo.connect(lg);lg.connect(g.gain);o.connect(g);g.connect(gain);
@@ -1977,34 +2252,34 @@ async function makeVideo(){
     const el=(now-t0)/1000, idx=Math.min(scenes.length-1,Math.floor(el/total*scenes.length));
     const seg=total/scenes.length, local=(el-idx*seg)/seg;
     const[h1,h2]=hues[idx%hues.length];
-    const g=x.createLinearGradient(0,0,720,1280);
+    const g=x.createLinearGradient(0,0,VW,VH);
     g.addColorStop(0,'hsl('+h1+',80%,'+(14+local*8)+'%)');
     g.addColorStop(1,'hsl('+h2+',85%,10%)');
-    x.fillStyle=g;x.fillRect(0,0,720,1280);
+    x.fillStyle=g;x.fillRect(0,0,VW,VH);
     // moving glow orbs (cinematic feel)
     for(let i=0;i<5;i++){
-      const ox=360+Math.sin(el*0.35+i*1.7)*260, oy=380+Math.cos(el*0.28+i*2.1)*300;
+      const ox=VW/2+Math.sin(el*0.35+i*1.7)*260, oy=380+Math.cos(el*0.28+i*2.1)*300;
       const rg=x.createRadialGradient(ox,oy,0,ox,oy,210);
       rg.addColorStop(0,'hsla('+((h1+i*36)%360)+',95%,70%,.5)');rg.addColorStop(1,'transparent');
       x.fillStyle=rg;x.beginPath();x.arc(ox,oy,210,0,7);x.fill();}
     // mountains silhouette
-    x.fillStyle='rgba(3,6,20,.82)';x.beginPath();x.moveTo(0,1280);
-    for(let px=0;px<=720;px+=40)x.lineTo(px,1010-Math.abs(Math.sin(px*0.011+idx))*190-Math.sin(px*0.03)*26);
-    x.lineTo(720,1280);x.fill();
+    x.fillStyle='rgba(3,6,20,.82)';x.beginPath();x.moveTo(0,VH);
+    for(let px=0;px<=VW;px+=40)x.lineTo(px,VH*0.79-Math.abs(Math.sin(px*0.011+idx))*190-Math.sin(px*0.03)*26);
+    x.lineTo(VW,VH);x.fill();
     // fade/slide caption
     const alpha=local<0.12?local/0.12:local>0.9?(1-local)/0.1:1;
     x.globalAlpha=Math.max(0,Math.min(1,alpha));
     x.textAlign='center';x.fillStyle='#a5f3fc';x.font='800 34px system-ui,sans-serif';
-    x.fillText('SCENE '+(idx+1)+' / '+scenes.length,360,250);
+    x.fillText('SCENE '+(idx+1)+' / '+scenes.length,VW/2,VH*0.20);
     x.fillStyle='#ffffff';x.shadowColor='rgba(0,0,0,.65)';x.shadowBlur=18;
     x.font='900 58px system-ui,sans-serif';
-    wrapText(x,scenes[idx],360,430+(1-alpha)*36,620,72,5);
+    wrapText(x,scenes[idx],VW/2,VH*0.36+(1-alpha)*36,VW-100,72,5);
     x.shadowBlur=0;x.font='700 32px system-ui,sans-serif';x.fillStyle='#ddd6fe';
-    wrapText(x,topic,360,1135,640,40,2);
+    wrapText(x,topic,VW/2,VH*0.89,VW-80,40,2);
     x.globalAlpha=1;
     // progress bar
-    x.fillStyle='rgba(255,255,255,.22)';x.fillRect(60,1215,600,10);
-    x.fillStyle='#22d3ee';x.fillRect(60,1215,600*Math.min(1,el/total),10);
+    x.fillStyle='rgba(255,255,255,.22)';x.fillRect(60,VH-65,VW-120,10);
+    x.fillStyle='#22d3ee';x.fillRect(60,VH-65,(VW-120)*Math.min(1,el/total),10);
     $('videoProg').value=Math.min(100,el/total*100);
     $('videoStatus').textContent='🎬 Video ban rahi hai... '+Math.ceil(el)+' / '+total+' second (screen band na karein)';
     if(el<total&&makingVideo&&!videoCancelled)requestAnimationFrame(draw);
@@ -2022,7 +2297,7 @@ async function makeVideo(){
   const blob=new Blob(chunks,{type});
   const name='zama-video-'+Date.now()+'.'+ext;
   const url=URL.createObjectURL(blob);
-  $('videoOut').innerHTML='<video class="preview" controls playsinline src="'+url+'"></video>'
+  $('videoOut').innerHTML='<video class="preview" style="aspect-ratio:'+VW+'/'+VH+';width:min(100%,'+(fmtSel==='16:9'?'560':'360')+'px)" controls playsinline src="'+url+'"></video>'
     +'<div class="small">Video tayyar hai ('+Math.round(blob.size/1024)+' KB, '+ext.toUpperCase()+'). Neeche button se save karein. Captions + background music andar hai.</div>'
     +'<button class="big" id="saveVidBtn">⬇️ Video Save / Download Karein</button>';
   $('saveVidBtn').onclick=async()=>{
@@ -2034,7 +2309,7 @@ async function makeVideo(){
   $('videoStatus').textContent='✅ Video ban gayi! Preview dekhein aur save karein.';
 }
 
-modeLine();renderSaved();renderHome();
+modeLine();renderSaved();renderHome();renderHero();setOrb('idle');
 $('callInp').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();sendCallText();}});
 rebuildChat();
 (async()=>{
