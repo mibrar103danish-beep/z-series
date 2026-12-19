@@ -1,0 +1,1275 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>ZamaSales — Medical Store App</title>
+<meta name="description" content="ZamaSales medical store / pharmacy app: fast sale, invoice, stock, expiry, khata, bill scan.">
+<meta name="theme-color" content="#065f3a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAIAAADdvvtQAAADLUlEQVR4nO3dvU1cQRhAUWNZELgjaMUSlEbgVlySAzIHSIjECHznj/U5Bew+zdz95q2eFq6u72+/wL/6uvsC+NwERCIgEgGRCIhEQCQCIhEQiYBIBEQiIBIBkQiIREAkAiIREImASAREIiASAZEIiERAJAIiERCJgEi+7b6Atzw9/tp9CUe4ebjbfQl/dXXaT5tF87bTYjolIN181CEl7Q9IOsX2jHYGJJ1RNma07VuYegbauJh7AlLPcLuWdPURJp3ZFh9nSyeQehZYvMjrAlLPMiuXelFA6lls2YKvCEg9W6xZdg9TSaYHZPxstGDx5waknu1mb8HEgNRziKkb4R6IZFZAxs9R5m2HCUQyJSDj50CTNsUEIhEQyfiAnF/HmrE1JhCJgEgERDI4IDdAhxu+QSYQiYBIBEQiIBIBkQiIREAkAiIREImASAREIiASAZEIiERAJAIiERCJgEiO/mcrC3z/+RBf4fePxwHX8WmZQCQCIhEQiYBIBEQiIBIBkQiIREAkAiIREImASAREcplP4/sz9hnvdZHP7U0gEgGRCIhEQCQCIhEQiYBIBEQiIBIBkQiIREAkAiIREImASAREIiASAZEIiERAJAIiucxfZbz/9w/+RmJkApEIiERAJAIiERCJgEgERCIgEgGRCIhEQCQCIhEQyWU+jX+///xZemcCkQiIREAkAiIREImASAREIiASAZEIiERAJAIiERCJgEgERCIgEgGRCIhkcEA3D3djX5Cxhm+QCUQiIBIBkYwPyG3QsWZsjQlEIiCSKQE5xQ40aVNMIJJZARlCR5m3HSYQycSADKFDTN2IuRNIQ9vN3oLpR5iGNlqw+O6BSFYEZAhtsWbZF00gDS22bMHXHWEaWmblUi+9B9LQAosX+er6/nbl+z17evy1/k0v3pbP555vYUbRcLuWdNvXeA0NtHEx9xxhrznOiu2fw/0BPZPRR21P59kpAb1Q0tsO6ebFcQG9JqZnp0Xz2tEBcT4PU0kERCIgEgGRCIhEQCQCIhEQiYBIBEQiIBIBkQiIREAkAiIREImASAREIiASAZEIiERAJAIiERCJgEj+AIuxheRBqE6OAAAAAElFTkSuQmCC" type="image/png">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAIAAADdvvtQAAADLUlEQVR4nO3dvU1cQRhAUWNZELgjaMUSlEbgVlySAzIHSIjECHznj/U5Bew+zdz95q2eFq6u72+/wL/6uvsC+NwERCIgEgGRCIhEQCQCIhEQiYBIBEQiIBIBkQiIREAkAiIREImASAREIiASAZEIiERAJAIiERCJgEi+7b6Atzw9/tp9CUe4ebjbfQl/dXXaT5tF87bTYjolIN181CEl7Q9IOsX2jHYGJJ1RNma07VuYegbauJh7AlLPcLuWdPURJp3ZFh9nSyeQehZYvMjrAlLPMiuXelFA6lls2YKvCEg9W6xZdg9TSaYHZPxstGDx5waknu1mb8HEgNRziKkb4R6IZFZAxs9R5m2HCUQyJSDj50CTNsUEIhEQyfiAnF/HmrE1JhCJgEgERDI4IDdAhxu+QSYQiYBIBEQiIBIBkQiIREAkAiIREImASAREIiASAZEIiERAJAIiERCJgEiO/mcrC3z/+RBf4fePxwHX8WmZQCQCIhEQiYBIBEQiIBIBkQiIREAkAiIREImASAREcplP4/sz9hnvdZHP7U0gEgGRCIhEQCQCIhEQiYBIBEQiIBIBkQiIREAkAiIREImASAREIiASAZEIiERAJAIiucxfZbz/9w/+RmJkApEIiERAJAIiERCJgEgERCIgEgGRCIhEQCQCIhEQyWU+jX+///xZemcCkQiIREAkAiIREImASAREIiASAZEIiERAJAIiERCJgEgERCIgEgGRCIhkcEA3D3djX5Cxhm+QCUQiIBIBkYwPyG3QsWZsjQlEIiCSKQE5xQ40aVNMIJJZARlCR5m3HSYQycSADKFDTN2IuRNIQ9vN3oLpR5iGNlqw+O6BSFYEZAhtsWbZF00gDS22bMHXHWEaWmblUi+9B9LQAosX+er6/nbl+z17evy1/k0v3pbP555vYUbRcLuWdNvXeA0NtHEx9xxhrznOiu2fw/0BPZPRR21P59kpAb1Q0tsO6ebFcQG9JqZnp0Xz2tEBcT4PU0kERCIgEgGRCIhEQCQCIhEQiYBIBEQiIBIBkQiIREAkAiIREImASAREIiASAZEIiERAJAIiERCJgEj+AIuxheRBqE6OAAAAAElFTkSuQmCC">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="ZamaSales">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Roboto,Arial,sans-serif;background:#eef3f0;color:#16241c;font-size:15px;padding-bottom:78px}
+header{background:linear-gradient(135deg,#0a7a4b,#065f3a);color:#fff;padding:12px 14px;position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+header .logo{width:44px;height:44px;border-radius:10px;background:#fff;color:#0a7a4b;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px;overflow:hidden;flex:0 0 auto}
+header .logo img{width:100%;height:100%;object-fit:cover}
+header h1{margin:0;font-size:19px;line-height:1.1}header small{opacity:.9;font-size:12px}
+.iconbtn{background:rgba(255,255,255,.16);color:#fff;border:0;border-radius:9px;padding:9px 11px;font-weight:800;font-size:16px}
+.sp{flex:1}.profilebtn{background:#fff;color:#065f3a;border:0;border-radius:20px;padding:8px 13px;font-weight:800}
+main{padding:13px;max-width:980px;margin:auto}
+.card{background:#fff;border:1px solid #dfe8e2;border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(20,50,35,.05)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+@media(max-width:560px){.grid3{grid-template-columns:1fr 1fr}}
+.bigbtn{border:0;border-radius:16px;padding:20px 12px;color:#fff;font-size:19px;font-weight:900;width:100%;box-shadow:0 4px 12px rgba(0,0,0,.15)}
+.bigbtn small{display:block;font-size:12px;font-weight:600;opacity:.92;margin-top:4px}
+.green{background:linear-gradient(135deg,#0da35f,#077a45)}.blue{background:linear-gradient(135deg,#1d7fe0,#0f5fb8)}
+.navcard{background:#fff;border:1px solid #dfe8e2;border-radius:14px;padding:16px 12px;text-align:left;font-size:16px;font-weight:800;color:#173b2a;width:100%}
+.navcard small{display:block;color:#6a7d72;font-weight:600;font-size:12px;margin-top:4px}
+.stat b{font-size:21px;display:block;color:#077a45}.stat span{color:#63766b;font-size:12px;font-weight:700}
+label{display:block;font-size:12px;font-weight:800;color:#52665b;margin:10px 0 3px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #c4d2c9;border-radius:9px;font-size:15px;background:#fff}
+input.search{font-size:17px;padding:14px;border:2px solid #0a7a4b;border-radius:13px}
+.btn{background:#0a7a4b;color:#fff;border:0;border-radius:10px;padding:13px 16px;font-weight:800;width:100%;margin-top:12px;font-size:15px}
+.btn2{background:#e7f2ec;color:#065f3a}.btnblue{background:#146fc4}.btnred{background:#b3261e}.btnamber{background:#e08a00}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}.row .auto{flex:0 0 auto}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:8px 4px;border-bottom:1px solid #e5ece8;text-align:left;vertical-align:top}
+.r{text-align:right}.warn{color:#b3261e;font-weight:800}.ok{color:#077a45;font-weight:800}.muted{color:#687a70;font-size:13px}
+.chips{display:flex;gap:7px;overflow-x:auto;padding:9px 0}.chip{flex:0 0 auto;border:1px solid #bcd4c6;background:#fff;color:#335244;border-radius:20px;padding:8px 14px;font-weight:800}
+.chip.on{background:#0a7a4b;color:#fff;border-color:#0a7a4b}
+.medcard{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;background:#fff;border:1px solid #dfe8e2;border-radius:13px;padding:13px;margin-top:9px;font-size:15px}
+.medcard:active{background:#e9f5ee}.price{color:#077a45;font-weight:900;font-size:17px}
+.pill{display:inline-block;background:#e7f2ec;border-radius:20px;padding:2px 9px;font-size:12px;font-weight:800;margin:2px 2px 0 0}
+.pill.red{background:#fde8e6;color:#b3261e}.pill.amber{background:#fff1d6;color:#8a5a00}
+.uchip{border:1px solid #bcd4c6;background:#fff;border-radius:8px;padding:6px 10px;font-weight:900}
+.uchip.on{background:#0a7a4b;color:#fff}
+#bottomnav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #d8e2dc;display:flex;z-index:20;box-shadow:0 -2px 10px rgba(0,0,0,.08)}
+#bottomnav button{flex:1;border:0;background:none;padding:10px 2px 12px;font-size:12px;font-weight:800;color:#5b6f63}
+#bottomnav button.on{color:#077a45;border-top:3px solid #0a7a4b}
+#bottomnav .ic{display:block;font-size:20px}
+#drawer{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:40;display:none}
+#drawer .panel{background:#fff;width:82%;max-width:330px;height:100%;overflow:auto;padding:0 0 30px}
+#drawer .dhead{background:linear-gradient(135deg,#0a7a4b,#065f3a);color:#fff;padding:20px 16px}
+#drawer button.item{display:block;width:100%;text-align:left;border:0;background:#fff;padding:15px 18px;font-size:16px;font-weight:700;border-bottom:1px solid #eef2f0;color:#1c3528}
+#cartbar{position:fixed;left:13px;right:13px;bottom:82px;background:#065f3a;color:#fff;border:0;border-radius:14px;padding:16px;font-size:17px;font-weight:900;z-index:19;box-shadow:0 6px 18px rgba(0,0,0,.28);display:none;width:calc(100% - 26px)}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:50;display:none;align-items:flex-start}
+.sheet .box{background:#fff;width:100%;height:100%;max-height:100%;overflow:auto;border-radius:0;padding:18px;padding-bottom:110px}
+#msg{position:fixed;left:14px;right:14px;bottom:92px;background:#14201a;color:#fff;padding:13px;border-radius:10px;display:none;z-index:60}
+h2{margin:2px 0 10px;font-size:19px}h3{margin:15px 0 6px;font-size:15px}
+mark{background:#ffe58a;padding:0 1px;border-radius:2px}
+.qtybtn{width:42px;height:42px;font-size:20px;border:1px solid #c4d2c9;background:#fff;border-radius:9px;font-weight:900}
+.seg{display:flex;background:#e7f2ec;border-radius:11px;padding:3px;gap:3px}.seg button{flex:1;border:0;background:none;padding:10px 4px;border-radius:8px;font-weight:800;color:#335244}
+.seg button.on{background:#0a7a4b;color:#fff}
+
+/* v1.4.1 responsive fix: no horizontal overflow, bottom nav always visible */
+html,body{width:100%;max-width:100%;overflow-x:hidden}
+body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+*,*::before,*::after{min-width:0}
+main{width:100%;max-width:980px}
+header{max-width:100vw}header h1,header small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header>div{min-width:0}.profilebtn{flex:0 0 auto}
+.card,.medcard,.navcard{max-width:100%;overflow:hidden;overflow-wrap:anywhere;word-break:break-word}
+.grid2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.grid3{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}
+@media(max-width:560px){.grid3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.row>*{min-width:0}
+table{table-layout:fixed;max-width:100%}td,th{overflow-wrap:anywhere;word-break:break-word}
+.chips{max-width:100%;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+input,select,textarea,button{max-width:100%}
+img{max-width:100%}
+#bottomnav{position:fixed;left:0;right:0;bottom:0;width:100%;max-width:100vw;z-index:45;padding-bottom:env(safe-area-inset-bottom,0px)}
+#bottomnav button{flex:1 1 0;min-width:0;padding:8px 1px 10px;font-size:11px;white-space:nowrap;overflow:hidden}
+#cartbar{bottom:calc(84px + env(safe-area-inset-bottom,0px));width:auto}
+#msg{bottom:calc(94px + env(safe-area-inset-bottom,0px))}
+.sheet .box{width:100%;max-width:100vw;overflow-x:hidden;padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
+#drawer .panel{max-width:86vw}
+@media print{header,#bottomnav,#cartbar,#msg,.noprint{display:none!important}body{background:#fff;padding:0}main{padding:0}}
+</style></head><body>
+<header>
+<button class="iconbtn" onclick="drawer(true)">☰</button>
+<div class="logo" id="logo">Z</div>
+<div><h1 id="biz">ZamaSales</h1><small id="storageLbl">● Local Device Storage</small></div>
+<div class="sp"></div>
+<button class="profilebtn" onclick="go('settings')">Store Profile</button>
+</header>
+<div id="drawer" onclick="if(event.target===this)drawer(false)"><div class="panel" id="drawerPanel"></div></div>
+<main id="app"></main>
+<button id="cartbar" onclick="openCheckout()"></button>
+<div class="sheet" id="sheet"><div class="box" id="sheetBox"></div></div>
+<div id="msg"></div>
+<script>// ZamaSales core logic v1.1 — shared by APK and Node tests. No fake cloud.
+(function(root){
+'use strict';
+const uid=p=>p+'_'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const today=()=>new Date().toISOString().slice(0,10);
+const r2=n=>Math.round((+n||0)*100)/100;
+const clamp=(n,lo,hi)=>Math.min(hi,Math.max(lo,+n||0));
+function fixInvoice(inv){inv.subtotal=r2(Math.max(0,inv.subtotal));inv.discount=r2(clamp(inv.discount,0,inv.subtotal));inv.tax=r2(Math.max(0,inv.tax));inv.total=r2(Math.max(0,inv.subtotal-inv.discount+inv.tax));inv.paid=r2(clamp(inv.paid,0,inv.total));inv.balance=inv.cancelled?0:r2(Math.max(0,inv.total-inv.paid));if(inv.cost!=null)inv.grossProfit=r2(inv.total-inv.tax-inv.cost);return inv;}
+function emptyState(){return {medicines:[],batches:[],purchases:[],sales:[],returns:[],purchaseReturns:[],payments:[],customers:[],suppliers:[],expenses:[],movements:[],counters:{purchase:0,sale:0,return:0,purchaseReturn:0},settings:{business:'ZamaSales',taxRate:0,supabaseUrl:'',supabaseAnonKey:''}};}
+function migrate(s){const e=emptyState();s=s||{};
+ for(const k of Object.keys(e))if(s[k]==null)s[k]=e[k];
+ for(const k of Object.keys(e.counters))if(s.counters[k]==null)s.counters[k]=0;
+ for(const k of Object.keys(e.settings))if(s.settings[k]==null)s.settings[k]=e.settings[k];
+ if(['SaleHisaab','Zama Sales','Zama Pharmacy ERP'].includes(s.settings.business))s.settings.business='ZamaSales';
+ s.medicines.forEach(m=>{m.units=m.units||{Piece:1};m.minStock=Math.max(0,+m.minStock||0);m.retailPrice=r2(Math.max(0,m.retailPrice));m.wholesalePrice=r2(Math.max(0,m.wholesalePrice));m.purchasePrice=r2(Math.max(0,m.purchasePrice));});
+ (s.sales||[]).forEach(fixInvoice);(s.purchases||[]).forEach(fixInvoice);
+ return s;}
+function addMedicine(s,m){if(!m.name||!String(m.name).trim())throw new Error('Medicine name is required');
+ m.id=m.id||uid('med');m.units=m.units||{Piece:1};m.minStock=+m.minStock||0;
+ m.retailPrice=r2(Math.max(0,m.retailPrice));m.wholesalePrice=r2(Math.max(0,m.wholesalePrice));m.purchasePrice=r2(Math.max(0,m.purchasePrice));
+ s.medicines.push(m);return m;}
+function updateMedicine(s,id,patch){const m=s.medicines.find(x=>x.id===id);if(!m)throw new Error('Medicine not found');
+ Object.assign(m,patch);m.retailPrice=r2(Math.max(0,m.retailPrice));m.wholesalePrice=r2(Math.max(0,m.wholesalePrice));m.purchasePrice=r2(Math.max(0,m.purchasePrice));m.minStock=Math.max(0,+m.minStock||0);return m;}
+function deleteMedicine(s,id){
+ if(s.batches.some(b=>b.medicineId===id&&b.qty>0))throw new Error('Cannot delete: stock exists. Adjust stock to zero first.');
+ if(s.sales.some(i=>i.items.some(l=>l.medicineId===id))||s.purchases.some(i=>i.items.some(l=>l.medicineId===id)))
+  throw new Error('Cannot delete: invoice history exists for this medicine.');
+ s.medicines=s.medicines.filter(m=>m.id!==id);return true;}
+function findParty(s,list,name,phone,address){name=String(name||'').trim()||(list==='customers'?'Walk-in Customer':'Unknown Supplier');
+ let p=s[list].find(x=>x.name.toLowerCase()===name.toLowerCase());
+ if(!p){p={id:uid(list.slice(0,3)),name,phone:phone||'',address:address||'',creditLimit:0};s[list].push(p);}
+ else{if(phone)p.phone=phone;if(address)p.address=address;}return p;}
+function toBase(med,qty,unit){const f=(med.units&&med.units[unit])||1;return Math.round((+qty)*f*1000)/1000;}
+function stockOf(s,medId,unexpiredOnly){const t=today();return r2(s.batches.filter(b=>b.medicineId===medId&&(!unexpiredOnly||b.expiry>=t)).reduce((a,b)=>a+b.qty,0));}
+function move(s,type,medId,batchId,qty,ref,reason){s.movements.push({id:uid('mov'),date:new Date().toISOString(),type,medicineId:medId,batchId,qty,ref,reason:reason||''});}
+function searchMedicines(s,query,limit){
+ const q=String(query||'').trim().toLowerCase();if(!q)return[];
+ const scored=[];
+ for(const m of s.medicines){
+  const name=(m.name||'').toLowerCase(),gen=(m.generic||'').toLowerCase(),brand=(m.brand||'').toLowerCase(),
+        bar=(m.barcode||'').toLowerCase(),sku=(m.sku||'').toLowerCase(),mfr=(m.manufacturer||'').toLowerCase();
+  let score=-1;
+  if(bar&&bar===q)score=0; else if(name.startsWith(q))score=1;
+  else if(gen.startsWith(q)||brand.startsWith(q))score=2;
+  else if(name.includes(q))score=3;
+  else if(gen.includes(q)||brand.includes(q)||sku.includes(q)||bar.includes(q)||mfr.includes(q))score=4;
+  if(score>=0)scored.push({m,score});}
+ scored.sort((a,b)=>a.score-b.score||a.m.name.localeCompare(b.m.name));
+ return scored.slice(0,limit||30).map(x=>x.m);}
+function purchase(s,{supplier,phone,address,invoiceNo,date,items,discount=0,tax=0,paid=0,payment='Cash'}){
+ if(!items||!items.length)throw new Error('Purchase needs at least one item');
+ const lines=items.map(it=>{const med=s.medicines.find(m=>m.id===it.medicineId);if(!med)throw new Error('Medicine not found');
+  const baseQty=toBase(med,it.qty,it.unit||'Piece');if(baseQty<=0)throw new Error('Quantity must be positive');
+  if(it.expiry&&it.expiry<today())throw new Error('Expiry date is in the past for '+med.name);
+  return {med,it,baseQty};});
+ const sup=findParty(s,'suppliers',supplier,phone,address);
+ s.counters.purchase++;const inv={id:uid('pur'),number:invoiceNo||('PUR-'+String(s.counters.purchase).padStart(4,'0')),
+  date:date||today(),supplierId:sup.id,supplier:sup.name,items:[],discount:Math.max(0,+discount||0),tax:Math.max(0,+tax||0),paid:Math.max(0,+paid||0),payment};
+ let sub=0;
+ for(const {med,it,baseQty} of lines){
+  const batch={id:uid('bat'),medicineId:med.id,batchNo:it.batchNo||'—',expiry:it.expiry||'2099-12-31',
+   purchasePrice:r2(Math.max(0,it.purchasePrice)),retailPrice:r2(Math.max(0,it.retailPrice!=null?it.retailPrice:med.retailPrice)),qty:baseQty,supplierId:sup.id,received:inv.date};
+  s.batches.push(batch);move(s,'purchase',med.id,batch.id,baseQty,inv.number);
+  if(it.retailPrice!=null&&+it.retailPrice>0)med.retailPrice=+it.retailPrice;
+  const line={medicineId:med.id,name:med.name,qty:baseQty,unit:it.unit||'Piece',enteredQty:+it.qty,
+   purchasePrice:batch.purchasePrice,batchId:batch.id,batchNo:batch.batchNo,expiry:batch.expiry,amount:r2(baseQty*batch.purchasePrice)};
+  sub+=line.amount;inv.items.push(line);}
+ inv.subtotal=r2(Math.max(0,sub));fixInvoice(inv);
+ s.purchases.push(inv);return inv;}
+function sale(s,{customer,phone,address,type='retail',items,discount=0,tax=0,paid=0,date,payment='Cash',allowFree=false}){
+ if(!items||!items.length)throw new Error('Sale needs at least one item');
+ const t=date||today();
+ const agg=new Map();
+ for(const it of items){const k=it.medicineId+'|'+(it.unit||'Piece')+'|'+(it.price==null?'':it.price)+'|'+(+it.discount||0);
+  if(agg.has(k))agg.get(k).qty+=+it.qty;else agg.set(k,{...it,qty:+it.qty});}
+ const plan=[];const reserved={};
+ for(const it of agg.values()){const med=s.medicines.find(m=>m.id===it.medicineId);if(!med)throw new Error('Medicine not found');
+  const need=toBase(med,it.qty,it.unit||'Piece');if(need<=0)throw new Error('Quantity must be positive');
+  const avail=s.batches.filter(b=>b.medicineId===med.id&&b.qty>0&&b.expiry>=t)
+   .sort((a,b)=>a.expiry.localeCompare(b.expiry)||String(a.received).localeCompare(String(b.received)));
+  const totalAvail=avail.reduce((a,b)=>a+b.qty,0)-(reserved[med.id]||0);
+  if(totalAvail<need){const expired=s.batches.filter(b=>b.medicineId===med.id&&b.qty>0&&b.expiry<t).reduce((a,b)=>a+b.qty,0);
+   throw new Error('Insufficient unexpired stock for '+med.name+': need '+need+', available '+Math.max(0,totalAvail)+(expired?' ('+expired+' expired, cannot sell)':''));}
+  let rem=need;const alloc=[];
+  for(const b of avail){if(rem<=0)break;const free=b.qty-(reserved[b.id]||0);if(free<=0)continue;
+   const take=Math.min(free,rem);alloc.push({batch:b,qty:take});reserved[b.id]=(reserved[b.id]||0)+take;rem-=take;}
+  reserved[med.id]=(reserved[med.id]||0)+need;
+  let price=it.price!=null?r2(Math.max(0,it.price)):(type==='wholesale'?(med.wholesalePrice||med.retailPrice):(med.retailPrice||med.wholesalePrice));
+  if(!(price>0)){const fb=alloc.map(a=>r2(Math.max(0,a.batch.retailPrice))).find(x=>x>0);if(fb)price=fb;}
+  if(!(price>0)&&!allowFree&&!it.free)throw new Error(med.name+' ki sale price 0 hai. Pehle Inventory mein medicine ki Retail price set karein, ya checkout mein Free sale confirm karein.');
+  plan.push({med,it,need,alloc,price:r2(price||0)});}
+ const cust=findParty(s,'customers',customer,phone,address);
+ s.counters.sale++;const inv={id:uid('sal'),number:'INV-'+String(s.counters.sale).padStart(4,'0'),
+  date:t,time:new Date().toISOString(),customerId:cust.id,customer:cust.name,type,items:[],
+  discount:Math.max(0,+discount||0),tax:Math.max(0,+tax||0),paid:Math.max(0,+paid||0),payment,cancelled:false,free:!!allowFree};
+ let sub=0,cost=0,itemDisc=0;
+ for(const p of plan){const price=p.price;
+  const allocations=p.alloc.map(a=>{a.batch.qty=r2(a.batch.qty-a.qty);move(s,'sale',p.med.id,a.batch.id,-a.qty,inv.number);
+   cost+=a.qty*a.batch.purchasePrice;
+   return {batchId:a.batch.id,batchNo:a.batch.batchNo,expiry:a.batch.expiry,qty:a.qty,costPrice:a.batch.purchasePrice};});
+  const gross=r2(p.need*price);const d=r2(clamp(p.it.discount,0,gross));itemDisc+=d;
+  const retail=r2(Math.max(0,p.med.retailPrice||0));
+  const allocCost=p.need?r2(p.alloc.reduce((a,x)=>a+x.qty*x.batch.purchasePrice,0)/p.need):0;
+  const line={medicineId:p.med.id,name:p.med.name,qty:p.need,unit:p.it.unit||'Piece',enteredQty:+p.it.qty,
+   price,retailPrice:retail,priceDiff:r2(price-retail),costPrice:allocCost,belowCost:price<allocCost,
+   discount:d,amount:r2(gross-d),allocations};
+  sub+=line.amount;inv.items.push(line);}
+ inv.subtotal=r2(Math.max(0,sub));inv.itemDiscount=r2(itemDisc);inv.cost=r2(cost);fixInvoice(inv);
+ s.sales.push(inv);return inv;}
+function returnedQty(s,saleNumber,medId){return s.returns.filter(r=>r.saleNumber===saleNumber)
+ .reduce((a,r)=>a+r.items.filter(i=>i.medicineId===medId).reduce((x,i)=>x+i.qty,0),0);}
+function saleReturn(s,{saleNumber,items,reason}){
+ const orig=s.sales.find(x=>x.number===saleNumber);if(!orig)throw new Error('Original invoice not found');
+ if(orig.cancelled)throw new Error('Invoice is cancelled');
+ for(const it of items){const line=orig.items.find(l=>l.medicineId===it.medicineId);
+  if(!line)throw new Error('Item not on invoice');
+  if(+it.qty<=0)throw new Error('Return quantity must be positive');
+  if(returnedQty(s,saleNumber,it.medicineId)+ +it.qty>line.qty)throw new Error('Return qty exceeds remaining sold qty for '+line.name);}
+ s.counters.return++;const ret={id:uid('ret'),number:'RET-'+String(s.counters.return).padStart(4,'0'),
+  date:today(),saleNumber,customer:orig.customer,items:[],total:0,cost:0,reason:reason||'Customer return'};
+ for(const it of items){const line=orig.items.find(l=>l.medicineId===it.medicineId);
+  let rem=+it.qty;let already=returnedQty(s,saleNumber,it.medicineId);
+  for(const a of line.allocations){if(rem<=0)break;
+   const skip=Math.min(a.qty,already);already-=skip;const can=a.qty-skip;if(can<=0)continue;
+   const take=Math.min(can,rem);const batch=s.batches.find(b=>b.id===a.batchId);
+   if(batch){batch.qty=r2(batch.qty+take);move(s,'sale-return',it.medicineId,batch.id,take,ret.number,ret.reason);}
+   ret.cost+=take*a.costPrice;rem-=take;}
+  const amt=r2((+it.qty)*(line.amount/line.qty));
+  ret.items.push({medicineId:it.medicineId,name:line.name,qty:+it.qty,price:line.price,amount:amt});ret.total+=amt;}
+ ret.total=r2(ret.total);ret.cost=r2(ret.cost);ret.grossProfit=r2(ret.total-ret.cost);
+ s.returns.push(ret);return ret;}
+function purchaseReturn(s,{batchId,qty,reason}){
+ const batch=s.batches.find(b=>b.id===batchId);if(!batch)throw new Error('Batch not found');
+ qty=+qty;if(qty<=0||qty>batch.qty)throw new Error('Return qty must be between 1 and batch stock '+batch.qty);
+ const med=s.medicines.find(m=>m.id===batch.medicineId)||{};
+ const sup=s.suppliers.find(x=>x.id===batch.supplierId)||{name:'Unknown Supplier'};
+ batch.qty=r2(batch.qty-qty);
+ s.counters.purchaseReturn++;const ret={id:uid('prt'),number:'PRT-'+String(s.counters.purchaseReturn).padStart(4,'0'),
+  date:today(),supplier:sup.name,supplierId:batch.supplierId,batchId,batchNo:batch.batchNo,
+  medicineId:batch.medicineId,name:med.name,qty,amount:r2(qty*batch.purchasePrice),reason:reason||'Purchase return'};
+ move(s,'purchase-return',batch.medicineId,batch.id,-qty,ret.number,ret.reason);
+ s.purchaseReturns.push(ret);return ret;}
+function adjustStock(s,{batchId,qty,reason}){
+ const batch=s.batches.find(b=>b.id===batchId);if(!batch)throw new Error('Batch not found');
+ if(!reason||!String(reason).trim())throw new Error('Adjustment reason is required');
+ qty=+qty;if(!qty)throw new Error('Adjustment quantity cannot be zero');
+ if(batch.qty+qty<0)throw new Error('Adjustment would make stock negative');
+ batch.qty=r2(batch.qty+qty);move(s,'adjustment',batch.medicineId,batch.id,qty,'ADJ',String(reason).trim());
+ return batch;}
+function cancelSale(s,number,reason){
+ const inv=s.sales.find(x=>x.number===number);if(!inv)throw new Error('Invoice not found');
+ if(inv.cancelled)throw new Error('Invoice already cancelled');
+ if(s.returns.some(r=>r.saleNumber===number))throw new Error('Cannot cancel: returns exist against this invoice');
+ for(const line of inv.items)for(const a of line.allocations){
+  const batch=s.batches.find(b=>b.id===a.batchId);
+  if(batch){batch.qty=r2(batch.qty+a.qty);move(s,'sale-cancel',line.medicineId,batch.id,a.qty,inv.number,reason||'Cancelled');}}
+ inv.cancelled=true;inv.cancelReason=reason||'Cancelled';inv.balance=0;return inv;}
+function recordPayment(s,{partyType,name,amount,method,date,note}){
+ amount=+amount;if(amount<=0)throw new Error('Payment amount must be positive');
+ const list=partyType==='supplier'?'suppliers':'customers';
+ const p=findParty(s,list,name);
+ const pay={id:uid('pay'),date:date||today(),partyType:partyType==='supplier'?'supplier':'customer',
+  partyId:p.id,name:p.name,amount,method:method||'Cash',note:note||''};
+ s.payments.push(pay);return pay;}
+function balances(s){const cust={},sup={};
+ s.sales.filter(i=>!i.cancelled).forEach(i=>cust[i.customer]=(cust[i.customer]||0)+i.balance);
+ s.returns.forEach(r=>{const o=s.sales.find(x=>x.number===r.saleNumber);if(o&&!o.cancelled)cust[o.customer]=(cust[o.customer]||0)-r.total;});
+ s.purchases.forEach(i=>sup[i.supplier]=(sup[i.supplier]||0)+i.balance);
+ s.purchaseReturns.forEach(r=>sup[r.supplier]=(sup[r.supplier]||0)-r.amount);
+ s.payments.forEach(p=>{if(p.partyType==='customer')cust[p.name]=(cust[p.name]||0)-p.amount;
+  else sup[p.name]=(sup[p.name]||0)-p.amount;});
+ for(const k in cust)cust[k]=r2(cust[k]);for(const k in sup)sup[k]=r2(sup[k]);
+ return {customers:cust,suppliers:sup};}
+function expiryBuckets(s){const t=today();const out={expired:[],d30:[],d60:[],d90:[]};
+ const lim=d=>new Date(Date.now()+d*864e5).toISOString().slice(0,10);
+ for(const b of s.batches){if(b.qty<=0)continue;
+  const row={name:(s.medicines.find(m=>m.id===b.medicineId)||{}).name,batchId:b.id,batchNo:b.batchNo,expiry:b.expiry,qty:b.qty};
+  if(b.expiry<t)out.expired.push(row);else if(b.expiry<=lim(30))out.d30.push(row);
+  else if(b.expiry<=lim(60))out.d60.push(row);else if(b.expiry<=lim(90))out.d90.push(row);}
+ return out;}
+function report(s){const t=today(),month=t.slice(0,7);
+ const live=s.sales.filter(i=>!i.cancelled);
+ const sum=(arr,f)=>r2(arr.reduce((a,i)=>a+f(i),0));
+ const salesToday=sum(live.filter(i=>i.date===t),i=>i.total);
+ const profitToday=r2(sum(live.filter(i=>i.date===t),i=>i.grossProfit)-sum(s.returns.filter(r=>r.date===t),r=>r.grossProfit));
+ const salesMonth=sum(live.filter(i=>i.date.startsWith(month)),i=>i.total);
+ const profitMonth=r2(sum(live.filter(i=>i.date.startsWith(month)),i=>i.grossProfit)-sum(s.returns.filter(r=>r.date.startsWith(month)),r=>r.grossProfit));
+ const invValue=sum(s.batches,b=>b.qty*b.purchasePrice);
+ const totalSales=r2(sum(live,i=>i.total)-sum(s.returns,r=>r.total));
+ const totalPurchases=r2(sum(s.purchases,i=>i.total)-sum(s.purchaseReturns,r=>r.amount));
+ const gross=r2(sum(live,i=>i.grossProfit)-sum(s.returns,r=>r.grossProfit));
+ const expenses=sum(s.expenses,e=>+e.amount||0);
+ const bal=balances(s);
+ const low=s.medicines.filter(m=>stockOf(s,m.id,true)<=m.minStock).map(m=>({name:m.name,stock:stockOf(s,m.id,true),min:m.minStock}));
+ const out=s.medicines.filter(m=>stockOf(s,m.id,true)<=0).map(m=>m.name);
+ const sold={};live.forEach(i=>i.items.forEach(l=>sold[l.name]=(sold[l.name]||0)+l.qty));
+ s.returns.forEach(r=>r.items.forEach(l=>sold[l.name]=(sold[l.name]||0)-l.qty));
+ const mostSold=Object.entries(sold).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([name,qty])=>({name,qty}));
+ const cashIn=r2(sum(live,i=>i.paid)+sum(s.payments.filter(p=>p.partyType==='customer'),p=>p.amount)-sum(s.returns,r=>r.total));
+ const cashOut=r2(sum(s.purchases,i=>i.paid)+sum(s.payments.filter(p=>p.partyType==='supplier'),p=>p.amount)+expenses);
+ return {salesToday,profitToday,salesMonth,profitMonth,invValue,totalSales,totalPurchases,
+  grossProfit:gross,expenses,netProfit:r2(gross-expenses),cashBalance:r2(cashIn-cashOut),
+  receivables:r2(Object.values(bal.customers).reduce((a,v)=>a+v,0)),
+  payables:r2(Object.values(bal.suppliers).reduce((a,v)=>a+v,0)),
+  low,outOfStock:out,mostSold,expiry:expiryBuckets(s),balances:bal};}
+const api={emptyState,migrate,addMedicine,updateMedicine,deleteMedicine,purchase,sale,saleReturn,
+ purchaseReturn,adjustStock,cancelSale,recordPayment,searchMedicines,stockOf,report,balances,expiryBuckets,today};
+if(typeof module!=='undefined')module.exports=api;root.SaleCore=api;
+})(typeof window!=='undefined'?window:globalThis);
+</script>
+<script>
+'use strict';
+const C=window.SaleCore, KEY='zama-sales-v1';
+let S; try{S=C.migrate(JSON.parse(localStorage.getItem(KEY))||C.emptyState());}catch(e){S=C.emptyState();}
+function ensure(){
+ S.clinic=S.clinic||{services:[],tokens:[],checkups:[],admitted:[],doctors:[]};S.clinicIncome=S.clinicIncome||[];
+ for(const k of ['services','tokens','checkups','admitted','doctors'])S.clinic[k]=S.clinic[k]||[];
+ S.profile=S.profile||{};
+ const p={nameEn:'',nameUr:'',tagline:'',address:'',phone1:'',phone2:'',license:'',returnPolicy:'',currency:'PKR',mode:'Medical Store',logo:''};
+ for(const k in p)if(S.profile[k]==null)S.profile[k]=p[k];
+ S.settings.pin=S.settings.pin||'';S.settings.aiEndpoint=S.settings.aiEndpoint||'';S.settings.aiKey=S.settings.aiKey||'';S.settings.aiModel=S.settings.aiModel||'';S.settings.printer=S.settings.printer||{size:'80mm',copies:1,autoPrint:false};
+ S.medicines.forEach(m=>{m.category=m.category||'General';m.rack=m.rack||'';m.nameUr=m.nameUr||'';});
+}
+ensure();
+let view='dashboard',navStack=[],medDraft=null,cart=[],purItems=[],invView=null,posCat='All',posQ='',invTab='All',invQ='',invCat='All',
+ repRange='Today',repFrom='',repTo='',hideAmt=false,coMode='walkin',coPay='Cash',coDiscPct=0,editMed=null,partyView=null,clinicTab='Tokens';
+const $=id=>document.getElementById(id);
+const esc=x=>String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cur=()=>S.profile.currency||'PKR';
+const rs=n=>hideAmt&&view==='reports'?'•••':cur()+' '+Number(n||0).toLocaleString('en-PK',{maximumFractionDigits:2});
+const dmy=d=>{if(!d)return'';const p=String(d).slice(0,10).split('-');return p.length===3?p[2]+'-'+p[1]+'-'+p[0]:d;};
+const today=()=>new Date().toISOString().slice(0,10);
+function save(){localStorage.setItem(KEY,JSON.stringify(S));}
+function msg(t){const m=$('msg');m.textContent=t;m.style.display='block';clearTimeout(m._t);m._t=setTimeout(()=>m.style.display='none',4000);}
+function val(id){return $(id)?$(id).value.trim():'';}function num(id){return parseFloat(val(id))||0;}
+function hl(text,q){text=esc(text);if(!q)return text;const i=text.toLowerCase().indexOf(q.toLowerCase());if(i<0)return text;return text.slice(0,i)+'<mark>'+text.slice(i,i+q.length)+'</mark>'+text.slice(i+q.length);}
+function medById(id){return S.medicines.find(m=>m.id===id);}
+function stock(id){return C.stockOf(S,id,true);}
+function fefoBatch(id){return S.batches.filter(b=>b.medicineId===id&&b.qty>0&&b.expiry>=today()).sort((a,b)=>a.expiry.localeCompare(b.expiry))[0];}
+function unitFactor(m,u){return (m.units&&m.units[u])||1;}
+function unitList(m){return Object.keys(m.units||{Piece:1});}
+function unitShort(u){return {Piece:'T',Strip:'S',Box:'B',Bottle:'Bt',Pack:'P',Injection:'I'}[u]||u[0];}
+function storeName(){return S.profile.nameEn||S.settings.business||'ZamaSales';}
+function header(){ $('biz').textContent=storeName();
+ $('logo').innerHTML=S.profile.logo?'<img src="'+S.profile.logo+'">':esc(storeName()[0]||'Z');
+ $('storageLbl').textContent='● Local Device Storage'+(S.profile.mode?' • '+S.profile.mode:'');}
+function drawer(open){const d=$('drawer');d.style.display=open?'block':'none';if(!open)return;
+ const items=[['pos','🛒 POS Sale'],['assistant','🤖 ZamaSales AI Assistant'],['clinic','🏥 Clinic & OPD Tokens'],['inventory','📦 Stock & Items'],['suppliers','🚚 Suppliers'],['khata','📒 Customer Khata'],['reports','📊 Sales Reports'],['license','🔐 License / Key Code'],['settings','🏪 Store Settings'],['link','🔗 Link Device'],['printer','🖨 Printer Settings'],['backup','💾 Backup'],['logout','🚪 Log Out']];
+ $('drawerPanel').innerHTML='<div class="dhead"><h2 style="color:#fff">'+esc(storeName())+'</h2><div>'+esc(S.profile.tagline||'ZamaSales Pharmacy POS')+'</div><small>Local Device Storage</small></div>'
+ +items.map(i=>'<button class="item" onclick="drawer(false);go(\''+i[0]+'\')">'+i[1]+'</button>').join('');}
+function go(v){if(v==='logout'){if(S.settings.pin){const p=prompt('Enter PIN to lock / unlock');if(p!==S.settings.pin){msg('Wrong PIN');return;}}msg('Locked. Reopen app to continue.');document.body.innerHTML='<div style="padding:60px 20px;text-align:center"><h2>ZamaSales Locked</h2><button onclick="location.reload()" style="padding:14px 28px;font-size:16px">Unlock</button></div>';return;}
+ if(view!==v)navStack.push(view);view=v;invView=null;partyView=null;render();window.scrollTo(0,0);}
+function bottomNav(){const tabs=[['pos','🛒','POS Sale'],['invoices','🧾','Invoices'],['inventory','📦','Inventory'],['suppliers','🚚','Suppliers']];
+ let el=$('bottomnav');if(!el){el=document.createElement('div');el.id='bottomnav';document.body.appendChild(el);}
+ el.innerHTML=tabs.map(t=>'<button class="'+(view===t[0]?'on':'')+'" onclick="go(\''+t[0]+'\')"><span class="ic">'+t[1]+'</span>'+t[2]+'</button>').join('');}
+function effPrice(m){if(!m)return 0;if(m.retailPrice>0)return m.retailPrice;if(m.wholesalePrice>0)return m.wholesalePrice;const b=S.batches.filter(x=>x.medicineId===m.id&&x.qty>0&&x.retailPrice>0).sort((a,b)=>a.expiry.localeCompare(b.expiry))[0];return b?b.retailPrice:0;}
+function retailUnit(m,unit){return Math.round((m?m.retailPrice||0:0)*unitFactor(m,unit)*100)/100;}
+function purchaseUnit(m,unit){return Math.round((m?m.purchasePrice||0:0)*unitFactor(m,unit)*100)/100;}
+function lineUnitPrice(l){const m=medById(l.medId);return l.price!=null?Math.max(0,+l.price||0):Math.round(unitFactor(m,l.unit)*effPrice(m)*100)/100;}
+function diffHtml(diff,label){if(!diff)return '';const c=diff<0?'#dc2626':'#16a34a';const sign=diff<0?'−':'+';
+ return '<span style="color:'+c+';font-weight:700">'+sign+rs(Math.abs(diff)).replace('PKR ','PKR ')+(label?' '+label:'')+'</span>';}
+function cartTotal(){return Math.round(cart.reduce((a,l)=>a+l.qty*lineUnitPrice(l),0)*100)/100;}
+function cartBar(){const b=$('cartbar');if(view==='pos'&&cart.length){b.style.display='block';b.textContent='🛒 Cart ('+cart.reduce((a,l)=>a+l.qty,0)+' items) — '+rs(cartTotal())+'  •  Checkout ›';}else b.style.display='none';}
+function saveMedDraft(){if(view!=='addmed')return;medDraft={};document.querySelectorAll('#app input,#app select').forEach(el=>{if(el.id)medDraft[el.id]=el.value;});}
+window.handleBack=function(){
+ const sheet=$('sheet');if(sheet&&sheet.style.display==='flex'){closeSheet();return true;}
+ const dr=$('drawer');if(dr&&dr.style.display==='block'){drawer(false);return true;}
+ if(invView){invView=null;render();return true;}
+ if(partyView){partyView=null;render();return true;}
+ if(view==='addmed'){saveMedDraft();view='inventory';render();window.scrollTo(0,0);return true;}
+ if(view!=='dashboard'){view=navStack.length?navStack.pop():'dashboard';render();window.scrollTo(0,0);return true;}
+ return false;};
+
+/* ===== ZamaSales License ===== */
+const _LS=[111,109,109,104,110,59,107,60,106,60,107,63,107,108,62,109,57,63,108,111,105,107,99,62,105,109,62,63,62,56,98,109,106,111,109,108,63,59,59,60,107,111,105,63,104,59,59,104].map(n=>String.fromCharCode(n^0x5A)).join('');
+function _sha256(ascii){function rr(v,a){return(v>>>a)|(v<<(32-a));}var mp=Math.pow,mw=mp(2,32),i,j,result='';var words=[],abl=ascii.length*8;
+var hash=_sha256.h=_sha256.h||[],k=_sha256.k=_sha256.k||[];var pc=k.length,isC={};
+for(var cand=2;pc<64;cand++){if(!isC[cand]){for(i=0;i<313;i+=cand)isC[i]=cand;hash[pc]=(mp(cand,.5)*mw)|0;k[pc++]=(mp(cand,1/3)*mw)|0;}}
+ascii+='\x80';while(ascii.length%64-56)ascii+='\x00';for(i=0;i<ascii.length;i++){j=ascii.charCodeAt(i);if(j>>8)return;words[i>>2]|=j<<((3-i)%4)*8;}
+words[words.length]=(abl/mw)|0;words[words.length]=abl;
+for(j=0;j<words.length;){var w=words.slice(j,j+=16),oh=hash;hash=hash.slice(0,8);
+for(i=0;i<64;i++){var w15=w[i-15],w2=w[i-2],a=hash[0],e=hash[4];
+var t1=hash[7]+(rr(e,6)^rr(e,11)^rr(e,25))+((e&hash[5])^((~e)&hash[6]))+k[i]
++(w[i]=(i<16)?w[i]:(w[i-16]+(rr(w15,7)^rr(w15,18)^(w15>>>3))+w[i-7]+(rr(w2,17)^rr(w2,19)^(w2>>>10)))|0);
+var t2=(rr(a,2)^rr(a,13)^rr(a,22))+((a&hash[1])^(a&hash[2])^(hash[1]&hash[2]));
+hash=[(t1+t2)|0].concat(hash);hash[4]=(hash[4]+t1)|0;}
+for(i=0;i<8;i++)hash[i]=(hash[i]+oh[i])|0;}
+for(i=0;i<8;i++){for(j=3;j+1;j--){var b=(hash[i]>>(j*8))&255;result+=((b<16)?0:'')+b.toString(16);}}
+return result;}
+function _hmac(key,msg){var bs=64;if(key.length>bs)key=_sha256(key).match(/../g).map(h=>String.fromCharCode(parseInt(h,16))).join('');
+key=key.padEnd(bs,'\x00');var ip='',op='';for(var i=0;i<bs;i++){ip+=String.fromCharCode(key.charCodeAt(i)^0x36);op+=String.fromCharCode(key.charCodeAt(i)^0x5c);}
+var inner=_sha256(ip+msg).match(/../g).map(h=>String.fromCharCode(parseInt(h,16))).join('');
+return _sha256(op+inner);}
+function licParse(key){const m=String(key||'').trim().toUpperCase().replace(/\s+/g,'').match(/^ZS-([A-Z0-9]{2,12})-(\d{4})(\d{2})(\d{2})-([0-9A-F-]{20,})$/);
+ if(!m)return null;const client=m[1],expiry=m[2]+'-'+m[3]+'-'+m[4],s=m[5].replace(/-/g,'');
+ const expect=_hmac(_LS,'ZamaSales|'+client+'|'+expiry).slice(0,20).toUpperCase();
+ return s===expect?{client,expiry}:null;}
+function licState(){S.license=S.license||null;
+ const hasData=(S.medicines&&S.medicines.length)||(S.sales&&S.sales.length)||(S.purchases&&S.purchases.length)||(S.profile&&S.profile.nameEn);
+ if(!S.license&&hasData){S.license={client:'OWNER',expiry:'2099-12-31',migrated:true};save();}
+ if(!S.license)return{status:'none'};
+ const t=today();if(!S.license.lastSeen||t>S.license.lastSeen){S.license.lastSeen=t;save();}
+ const eff=S.license.lastSeen>t?S.license.lastSeen:t;
+ const days=Math.round((new Date(S.license.expiry)-new Date(eff))/86400000);
+ return{status:days<0?'expired':(days<=3?'grace':'active'),days,client:S.license.client,expiry:S.license.expiry};}
+function licActivate(){const k=val('lic_key');const p=licParse(k);
+ if(!p){msg('❌ License key galat hai. Dobara check karke likhein.');return;}
+ S.license={client:p.client,expiry:p.expiry,lastSeen:today()};save();
+ if(p.expiry<today()){msg('⚠ Yeh key expire ho chuki hai ('+dmy(p.expiry)+'). Nayi key lein.');render();return;}
+ msg('✅ ZamaSales activate ho gayi! Expiry: '+dmy(p.expiry));view='dashboard';render();}
+function licTrial(){if(S.license&&S.license.trialUsed){msg('Trial pehle use ho chuka hai. License key lein.');return;}
+ const exp=new Date(Date.now()+7*86400000).toISOString().slice(0,10);
+ S.license={client:'TRIAL',expiry:exp,lastSeen:today(),trialUsed:true};save();
+ msg('✅ 7 din ka free trial shuru! Expiry: '+dmy(exp));render();}
+function vLicenseLock(st){const exp=st.status==='expired';
+ return '<div class="card" style="text-align:center;padding:28px 18px"><div style="font-size:52px">🔐</div>'
+ +'<h2>ZamaSales '+(exp?'License Expire Ho Gayi':'Activate Karein')+'</h2>'
+ +(exp?'<p style="color:#dc2626;font-weight:700">Aapki license '+dmy(st.expiry)+' ko expire ho gayi hai.</p><p>Aapka data bilkul mehfooz hai, kuch delete nahi hua.<br>Nayi license key ke liye owner se rabta karein, phir key neeche likh kar app dobara chala lein.</p>'
+      :'<p>App chalane ke liye license key likhein.<br>Key owner se milegi jab payment ho jaye.</p>')
+ +'<label style="text-align:left">License Key</label><input id="lic_key" placeholder="ZS-XXXX-YYYYMMDD-XXXXX-XXXXX-XXXXX-XXXXX" style="text-transform:uppercase">'
+ +'<button class="btn" onclick="licActivate()">✅ Activate / Renew Karein</button>'
+ +(!exp?'<button class="btn btn2" onclick="licTrial()">🎁 7 Din Free Trial Chalayein</button>':'')
+ +'<button class="btn btn2" onclick="exportBackup()">💾 Apna Data Backup Download Karein</button></div>';}
+function licBanner(st){const trial=st.client==='TRIAL';
+ if(!trial&&st.status!=='grace')return '';
+ return '<div class="card" style="background:#fef3c7;border:2px solid #f59e0b"><b>'+(trial?'🎁 Free Trial: '+st.days+' din baqi':'⚠ License '+(st.days===0?'aaj expire ho rahi hai':st.days+' din mein expire ho jayegi'))+' (Expiry: '+dmy(st.expiry)+')</b><br>'+(trial?'Trial khatam honay par app band ho jayegi. Payment ke baad mila key code yahan likhein:':'Band honay se bachne ke liye owner se nayi key le kar yahan likhein:')
+ +'<button class="btn" onclick="go(\'license\')">🔑 Enter Key Code</button></div>';}
+function licSettingsCard(){const st=licState();const trial=st.client==='TRIAL';
+ return '<div class="card" style="border:2px solid #16a34a"><h2>🔐 License / Activation</h2><p style="font-size:17px">Status: <b>'+(trial?'🎁 Free Trial Chal Raha Hai':st.status==='active'?'✅ Active':st.status==='grace'?'⚠ Khatam honay wali hai':st.status==='expired'?'❌ Expired':'❌ Activate nahi')+'</b>'
+ +(st.expiry?'<br>Client: '+esc(st.client)+'<br>Expiry: <b>'+dmy(st.expiry)+'</b>'+(st.days!=null&&st.days<3650?' — <b>'+st.days+' din baqi</b>':''):'')
+ +'</p><p>Payment ke baad owner se mila <b>key code</b> neeche likhein, phir button dabayein. App usi waqt activate / renew ho jayegi, data mehfooz rahega.</p>'
+ +'<label>🔑 Enter Key Code</label><input id="lic_key" placeholder="ZS-XXXX-YYYYMMDD-XXXXX-XXXXX-XXXXX-XXXXX" style="text-transform:uppercase;font-size:16px">'
+ +'<button class="btn" onclick="licActivate()">✅ Activate / Renew Karein</button></div>';}
+function vLicense(){return '<h2>🔐 License / Key Code</h2>'+licSettingsCard()
+ +'<div class="card"><h3>Key code kahan se milega?</h3><p>Free trial 7 din ka hai. Trial khatam honay se pehle ya baad mein payment karne par owner aapko key code bhejega. Woh code upar wale box mein likh kar <b>Activate / Renew Karein</b> dabayein.</p><p>Trial ya license khatam honay par app band ho jati hai, lekin aapka data delete nahi hota — nayi key likhte hi sab wapas chal jata hai.</p></div>';}
+
+function render(){header();const _st=licState();
+ if(_st.status==='none'||_st.status==='expired'){$('app').innerHTML=vLicenseLock(_st);const bn=$('bottomnav');if(bn)bn.innerHTML='';const cb=$('cartbar');if(cb)cb.style.display='none';return;}
+ bottomNav();cartBar();
+ const v={dashboard:vDash,pos:vPos,invoices:()=>invView?vInvDetail():vInvoices(),inventory:vInventory,suppliers:vSuppliers,
+ purchase:vPurchase,clinic:vClinic,khata:()=>vParties('customers'),reports:vReports,settings:vSettings,backup:vSettings,
+ printer:vPrinter,license:vLicense,link:vLink,expenses:vExpenses,assistant:vAssistant,addmed:vAddMed};
+ $('app').innerHTML=(view==='dashboard'?licBanner(_st):'')+(v[view]||vDash)();if(view==='addmed'){if(medDraft&&!editMed){Object.keys(medDraft).forEach(id=>{const el=$(id);if(el)el.value=medDraft[id];});}autoRates();}}
+function vDash(){const r=C.report(S);const recent=[...S.sales].reverse().slice(0,8);
+ return '<div class="grid2"><button class="bigbtn green" onclick="go(\'pos\')">＋ New Sale<small>POS billing — tap medicine, checkout</small></button>'
+ +'<button class="bigbtn blue" onclick="go(\'purchase\')">＋ New Purchase<small>Add supplier stock</small></button></div>'
+ +'<div class="grid3" style="margin-top:12px">'
+ +'<button class="navcard" onclick="go(\'clinic\')">🏥 Clinic & Tokens<small>OPD tokens, checkups, IPD</small></button>'
+ +'<button class="navcard" onclick="go(\'inventory\')">📦 Stock & Items<small>'+S.medicines.length+' medicines</small></button>'
+ +'<button class="navcard" onclick="go(\'reports\')">📊 Sales Reports<small>Profit & period reports</small></button>'
+ +'<button class="navcard" onclick="go(\'assistant\')">🤖 ZamaSales AI Assistant<small>Data sawal + app help</small></button></div>'
+ +'<div class="grid2" style="margin-top:12px">'
+ +'<div class="card stat"><span>Today\'s Sales</span><b>'+rs(r.salesToday)+'</b><span>Profit '+rs(r.profitToday)+'</span></div>'
+ +'<div class="card stat"><span>Total Medicines</span><b>'+S.medicines.length+'</b><span>Stock value '+rs(r.invValue)+'</span></div>'
+ +'<div class="card stat"><span>Low Stock</span><b class="'+(r.low.length?'warn':'')+'">'+r.low.length+'</b><span>'+esc(r.low.slice(0,3).map(x=>x.name).join(', ')||'All good')+'</span></div>'
+ +'<div class="card stat"><span>Suppliers</span><b>'+S.suppliers.length+'</b><span>Payable '+rs(r.payables)+'</span></div></div>'
+ +'<div class="card"><h2>Recent Sales Invoices</h2>'+(recent.length?'<table><tr><th>Invoice</th><th>Customer</th><th class="r">Total</th><th class="r">Balance</th></tr>'
+ +recent.map(i=>'<tr onclick="invView=\''+i.number+'\';view=\'invoices\';render()"><td>'+esc(i.number)+'<br><span class="muted">'+dmy(i.date)+'</span></td><td>'+esc(i.customer)+(i.cancelled?' <span class="warn">Cancelled</span>':'')+'</td><td class="r">'+rs(i.total)+'</td><td class="r">'+rs(i.balance)+'</td></tr>').join('')+'</table>'
+ :'<p class="muted">No sales yet. Add medicines in Inventory, purchase stock, then make a New Sale.</p>')+'</div>';}
+const CATS=['All','Tablets','Capsules','Syrup','Injections','General'];
+function catMatch(m,c){if(c==='All')return true;const x=(m.category||'').toLowerCase();
+ return x.includes(c.toLowerCase().replace(/s$/,''))||(c==='Tablets'&&x.includes('tablet'));}
+function posResults(){let list;
+ if(posQ.trim()){list=C.searchMedicines(S,posQ,60);
+   const q=posQ.toLowerCase();const extra=S.medicines.filter(m=>!list.includes(m)&&S.batches.some(b=>b.medicineId===m.id&&(b.batchNo||'').toLowerCase().includes(q)));
+   list=list.concat(extra);}
+ else list=[...S.medicines].sort((a,b)=>a.name.localeCompare(b.name));
+ return list.filter(m=>catMatch(m,posCat));}
+function vPos(){const list=posResults();
+ return '<h2>POS Sale</h2><div class="row"><input class="search" id="posQ" placeholder="Search medicine name / batch / barcode…" value="'+esc(posQ)+'" oninput="posQ=this.value;refreshPos()">'
+ +'<button class="btn auto" style="width:auto;margin:0;padding:14px 18px" onclick="scanCode(\'pos\')">📷 Scan</button></div>'
+ +'<p class="muted">Formula / generic search bhi chalta hai — type karte hi results. Card par tap = +1 unit.</p>'
+ +'<div class="chips">'+CATS.map(c=>'<button class="chip '+(posCat===c?'on':'')+'" onclick="posCat=\''+c+'\';render()">'+c+'</button>').join('')+'</div>'
+ +'<div id="posList">'+posListHtml(list)+'</div>'
+ +(cart.length?cartHtml():'<div class="card muted">Cart khaali hai — upar medicine tap karein.</div>');}
+function refreshPos(){const el=$('posList');if(el)el.innerHTML=posListHtml(posResults());}
+function posListHtml(list){if(!S.medicines.length)return '<div class="card">No medicines yet. <button class="btn" onclick="openAddMed()">＋ Add Medicine</button></div>';
+ if(!list.length)return '<div class="card muted">No matching medicine in your saved inventory.</div>';
+ return list.map(m=>{const b=fefoBatch(m.id);const st=stock(m.id);const inCart=cart.filter(l=>l.medId===m.id).reduce((a,l)=>a+l.qty,0);
+  return '<div class="medcard"><div style="flex:1" onclick="tapAdd(\''+m.id+'\')"><b>'+hl(m.name,posQ)+'</b>'+(m.nameUr?' <span class="muted">'+esc(m.nameUr)+'</span>':'')
+  +'<br><span class="muted">'+esc(m.generic||'')+(m.manufacturer?' • '+esc(m.manufacturer):'')+'</span>'
+  +'<br><span class="pill '+(st<=0?'red':st<=m.minStock?'amber':'')+'">Stock '+st+'</span>'
+  +(b?'<span class="pill">Batch '+esc(b.batchNo)+'</span><span class="pill">Exp '+dmy(b.expiry)+'</span>':'<span class="pill red">No unexpired batch</span>')
+  +(effPrice(m)>0?'':'<span class="pill red">Sale price set nahi</span>')+(m.rack?'<span class="pill">Rack '+esc(m.rack)+'</span>':'')+(inCart?'<span class="pill amber">In cart '+inCart+'</span>':'')
+  +'</div><div style="text-align:right"><div class="price">'+rs(m.retailPrice)+'</div><div class="muted">Purchase '+rs(m.purchasePrice)+'</div>'
+  +'<div style="margin-top:6px">'+unitList(m).map(u=>'<button class="uchip" title="'+u+'" onclick="tapAdd(\''+m.id+'\',\''+u+'\')">'+unitShort(u)+'</button>').join(' ')+'</div></div></div>';}).join('');}
+function tapAdd(id,unit){const m=medById(id);unit=unit||'Piece';
+ const need=unitFactor(m,unit);const inCartBase=cart.filter(l=>l.medId===id).reduce((a,l)=>a+l.qty*unitFactor(m,l.unit),0);
+ if(stock(id)<inCartBase+need){msg('Stock kam hai: '+m.name+' available '+stock(id));return;}
+ const line=cart.find(l=>l.medId===id&&l.unit===unit);
+ if(line)line.qty++;else cart.push({medId:id,unit,qty:1});
+ if(!(effPrice(m)>0))msg('⚠ '+m.name+' ki sale price 0 hai — Inventory mein price set karein, warna checkout ruk jayega');
+ render();const q=$('posQ');if(q&&posQ){q.focus();q.setSelectionRange(q.value.length,q.value.length);}}
+function cartHtml(){return '<div class="card"><h2>Cart</h2><table><tr><th>Medicine</th><th>Qty</th><th class="r">Sale Price</th><th class="r">Amount</th><th></th></tr>'
+ +cart.map((l,i)=>{const m=medById(l.medId);const up=lineUnitPrice(l);const amt=l.qty*up;
+  const retail=retailUnit(m,l.unit);const diff=Math.round((up-retail)*100)/100;
+  const pur=purchaseUnit(m,l.unit);const loss=pur>0&&up<pur;
+  return '<tr><td><b>'+esc(m.name)+'</b><br><span class="muted">'+l.unit+' • Retail '+rs(retail)+'</span>'
+  +(diff?'<br>'+diffHtml(diff,'retail se'):'')
+  +(loss?'<br><span style="color:#dc2626;font-weight:700">⚠ Purchase '+rs(pur)+' se kam — LOSS '+diffHtml(Math.round((up-pur)*100)/100)+'</span>':'')
+  +'</td>'
+  +'<td><button class="qtybtn" onclick="cartQty('+i+',-1)">−</button> <b>'+l.qty+'</b> <button class="qtybtn" onclick="cartQty('+i+',1)">＋</button></td>'
+  +'<td class="r"><input type="number" min="0" step="0.01" value="'+up+'" style="width:92px;text-align:right;padding:8px" onchange="cartPrice('+i+',this.value)"></td>'
+  +'<td class="r">'+rs(amt)+'</td><td><button class="uchip" onclick="cart.splice('+i+',1);render()">✕</button></td></tr>';}).join('')
+ +'</table><p class="r" style="font-size:18px"><b>Total '+rs(cartTotal())+'</b></p>'
+ +'<button class="btn" onclick="openCheckout()">Checkout ›</button></div>';}
+function cartPrice(i,v){cart[i].price=Math.max(0,parseFloat(v)||0);render();}
+function cartQty(i,d){const l=cart[i],m=medById(l.medId);
+ if(d>0){const inCartBase=cart.filter(x=>x.medId===l.medId).reduce((a,x)=>a+x.qty*unitFactor(m,x.unit),0);
+  if(stock(l.medId)<inCartBase+unitFactor(m,l.unit)){msg('Stock kam hai');return;}}
+ l.qty+=d;if(l.qty<=0)cart.splice(i,1);render();}
+function openCheckout(){if(!cart.length){msg('Cart khaali hai');return;}
+ const total=cartTotal(),disc=Math.round(total*coDiscPct)/100,grand=total-disc;
+ $('sheet').style.display='flex';
+ $('sheetBox').innerHTML='<h2>Checkout</h2>'
+ +'<div class="seg"><button class="'+(coMode==='walkin'?'on':'')+'" onclick="coMode=\'walkin\';openCheckout()">Walk-in</button>'
+ +'<button class="'+(coMode==='credit'?'on':'')+'" onclick="coMode=\'credit\';coPay=\'Khata\';openCheckout()">Credit / Khata</button></div>'
+ +(coMode==='credit'?'<label>Customer name *</label><input id="coCust" placeholder="Customer name"><label>Phone</label><input id="coPhone">':'<label>Customer (optional)</label><input id="coCust" placeholder="Walk-in Customer">')
+ +'<label>Discount</label><div class="chips">'+[0,5,10,15,20].map(p=>'<button class="chip '+(coDiscPct===p?'on':'')+'" onclick="coDiscPct='+p+';openCheckout()">'+p+'%</button>').join('')
+ +'</div><div class="row"><div><label>Discount amount</label><input id="coDisc" type="number" value="'+disc+'" oninput="coTotals()"></div>'
+ +'<div><label>Tax %</label><input id="coTax" type="number" value="'+(S.settings.taxRate||0)+'" oninput="coTotals()"></div></div>'
+ +'<label>Payment</label><div class="seg">'+['Cash','Card','Khata'].map(p=>'<button class="'+(coPay===p?'on':'')+'" onclick="coPay=\''+p+'\';openCheckout()">'+p+'</button>').join('')+'</div>'
+ +'<div class="row"><div><label>Cash received</label><input id="coCash" type="number" value="'+grand+'" oninput="coTotals()"></div>'
+ +'<div><label>Change</label><input id="coChange" readonly value="0"></div></div>'
+ +(cart.some(l=>!(lineUnitPrice(l)>0))?'<label style="color:#b91c1c"><input type="checkbox" id="coFree" style="width:auto"> ⚠ Kuch medicines ki price 0 hai — ye Free / Muft sale hai, confirm karta hoon</label>':'')
+ +'<p id="coSummary" style="font-size:17px"></p>'
+ +'<button class="btn" onclick="doCheckout(true)">🖨 Checkout & Print</button>'
+ +'<button class="btn btn2" onclick="doCheckout(false)">Checkout (no print)</button>'
+ +'<button class="btn btn2" onclick="closeSheet()">Cancel</button>';
+ coTotals();}
+function coTotals(){const total=Math.max(0,Math.round(cartTotal()*100)/100),disc=Math.min(total,Math.max(0,num('coDisc'))),taxRate=Math.min(100,Math.max(0,num('coTax'))),tax=Math.round(Math.max(0,total-disc)*taxRate)/100,grand=Math.max(0,Math.round((total-disc+tax)*100)/100);
+ const cash=Math.max(0,num('coCash'));if($('coChange'))$('coChange').value=Math.max(0,cash-grand).toFixed(2);
+ const diffLines=cart.map(l=>{const m=medById(l.medId);const diff=Math.round((lineUnitPrice(l)-retailUnit(m,l.unit))*100)/100;
+   const pur=purchaseUnit(m,l.unit);const loss=pur>0&&lineUnitPrice(l)<pur;
+   return (diff?esc(m.name)+': '+diffHtml(diff,'retail se')+'<br>':'')+(loss?'<span style="color:#dc2626;font-weight:700">⚠ '+esc(m.name)+' purchase se kam — LOSS</span><br>':'');}).join('');
+ if($('coSummary'))$('coSummary').innerHTML=diffLines+'Subtotal '+rs(total)+' • Discount −'+rs(disc)+' • Tax '+rs(tax)+'<br><b>Grand Total '+rs(grand)+'</b>'+(coPay==='Khata'?' <span class="warn">(Khata balance)</span>':'');
+ return {total,disc,tax,grand,cash};}
+function closeSheet(){$('sheet').style.display='none';}
+function doCheckout(print){try{const t=coTotals();const cust=val('coCust');
+ if(coMode==='credit'&&!cust)throw new Error('Credit sale ke liye customer name lazmi hai');
+ const paid=coPay==='Khata'?0:Math.max(0,Math.min(t.cash||t.grand,t.grand));
+ const inv=C.sale(S,{customer:cust||'Walk-in Customer',phone:val('coPhone'),items:cart.map(l=>{const m=medById(l.medId);return {medicineId:l.medId,qty:l.qty,unit:l.unit,price:Math.round(lineUnitPrice(l)/unitFactor(m,l.unit)*100)/100};}),
+  discount:t.disc,tax:t.tax,paid,payment:coPay==='Khata'?'Credit':coPay,allowFree:!!($('coFree')&&$('coFree').checked)});
+ cart=[];coDiscPct=0;save();closeSheet();invView=inv.number;view='invoices';render();
+ msg('Sale saved '+inv.number+' — '+rs(inv.total)+' — Profit '+rs(inv.grossProfit));
+ if(print)setTimeout(()=>printPage(),300);
+ }catch(e){msg(e.message);}}
+function printPage(){if(window.Android&&Android.printPage)Android.printPage();else window.print();}
+function scanCode(target){
+ if(window.Android&&Android.scanBarcode){window._scanTarget=target;Android.scanBarcode();}
+ else{const code=prompt('Barcode / QR code type karein (USB scanner se bhi type ho jayega):');
+  if(code)onScanned(code,target);}}
+window.onScanUnavailable=function(){const code=prompt('Barcode / QR code haath se likhein (USB scanner bhi chalega):');if(code)window.onScanned(code);};
+window.onScanned=function(code,target){target=target||window._scanTarget||'pos';
+ if(target==='pos'){posQ=code;view='pos';render();const list=posResults();
+  if(list.length===1)tapAdd(list[0].id);else msg(list.length?list.length+' matches mile':'Barcode inventory mein nahi mila');}
+ else if(target==='inventory'){invQ=code;view='inventory';render();}
+ else if(target==='addmed'){const el=$('m_barcode');if(el)el.value=code;}};
+function rangeDates(){const t=new Date(today()+'T00:00:00');const iso=d=>d.toISOString().slice(0,10);
+ const minus=n=>{const d=new Date(t);d.setDate(d.getDate()-n);return iso(d);};
+ switch(repRange){case 'Today':return[today(),today()];case 'Yesterday':return[minus(1),minus(1)];
+ case '7 Days':return[minus(6),today()];case '15 Days':return[minus(14),today()];
+ case '30 Days':return[minus(29),today()];case 'This Month':return[today().slice(0,7)+'-01',today()];
+ case 'Custom':return[repFrom||'0000-01-01',repTo||today()];default:return['0000-01-01',today()];}}
+function periodStats(){const [f,to]=rangeDates();const inR=d=>d>=f&&d<=to;
+ const sales=S.sales.filter(i=>!i.cancelled&&inR(i.date)),rets=S.returns.filter(r=>inR(r.date)),
+ purs=S.purchases.filter(i=>inR(i.date)),prets=S.purchaseReturns.filter(r=>inR(r.date));
+ const sum=(a,k)=>a.reduce((x,i)=>x+(+i[k]||0),0);
+ const saleAmt=sum(sales,'total')-sum(rets,'total'),cost=sum(sales,'cost')-sum(rets,'cost'),
+ profit=sum(sales,'grossProfit')-sum(rets,'grossProfit'),purAmt=sum(purs,'total')-sum(prets,'amount');
+ const days=Math.max(1,Math.round((new Date(to)-new Date(f))/864e5)+1);
+ return {f,to,sales,rets,purs,saleAmt,cost,profit,purAmt,margin:saleAmt?profit/saleAmt*100:0,avgDaily:saleAmt/days,days};}
+function rangeChips(){return '<div class="chips">'+['Today','Yesterday','7 Days','15 Days','30 Days','This Month','All','Custom']
+ .map(r=>'<button class="chip '+(repRange===r?'on':'')+'" onclick="repRange=\''+r+'\';render()">'+r+'</button>').join('')+'</div>'
+ +(repRange==='Custom'?'<div class="row"><div><label>From</label><input type="date" value="'+repFrom+'" onchange="repFrom=this.value;render()"></div>'
+ +'<div><label>To</label><input type="date" value="'+repTo+'" onchange="repTo=this.value;render()"></div></div>':'');}
+function vInvoices(){const st=periodStats();
+ return '<h2>Invoices & Sales Summary</h2>'+rangeChips()
+ +'<div class="grid2"><div class="card stat"><span>Period Sales</span><b>'+rs(st.saleAmt)+'</b></div>'
+ +'<div class="card stat"><span>Purchase Cost (sold)</span><b>'+rs(st.cost)+'</b></div>'
+ +'<div class="card stat"><span>Gross Profit</span><b>'+rs(st.profit)+'</b><span>Margin '+st.margin.toFixed(1)+'%</span></div>'
+ +'<div class="card stat"><span>Avg Daily Sales</span><b>'+rs(st.avgDaily)+'</b><span>'+st.days+' days</span></div></div>'
+ +'<button class="btn btn2" onclick="hideAmt=!hideAmt;render()">'+(hideAmt?'👁 Show amounts':'🙈 Hide amounts')+'</button>'
+ +'<div class="card"><h3>Sales Invoices</h3>'+(st.sales.length?'<table><tr><th>Invoice</th><th>Customer</th><th class="r">Total</th><th class="r">Profit</th></tr>'
+ +[...st.sales].reverse().map(i=>'<tr onclick="invView=\''+i.number+'\';render()"><td>'+esc(i.number)+'<br><span class="muted">'+dmy(i.date)+' '+esc(i.payment||'')+'</span></td><td>'+esc(i.customer)+'</td><td class="r">'+rs(i.total)+'</td><td class="r">'+rs(i.grossProfit)+'</td></tr>').join('')+'</table>':'<p class="muted">Is period mein koi sale nahi.</p>')+'</div>'
+ +'<div class="card"><h3>Purchase Invoices</h3>'+(st.purs.length?'<table><tr><th>Invoice</th><th>Supplier</th><th class="r">Total</th><th class="r">Balance</th></tr>'
+ +[...st.purs].reverse().map(i=>'<tr><td>'+esc(i.number)+'<br><span class="muted">'+dmy(i.date)+'</span></td><td>'+esc(i.supplier)+'</td><td class="r">'+rs(i.total)+'</td><td class="r">'+rs(i.balance)+'</td></tr>').join('')+'</table>':'<p class="muted">Is period mein koi purchase nahi.</p>')+'</div>';}
+function vReports(){const st=periodStats();const r=C.report(S);
+ const byDay={};st.sales.forEach(i=>{byDay[i.date]=byDay[i.date]||{s:0,p:0,n:0};byDay[i.date].s+=i.total;byDay[i.date].p+=i.grossProfit;byDay[i.date].n++;});
+ st.rets.forEach(x=>{byDay[x.date]=byDay[x.date]||{s:0,p:0,n:0};byDay[x.date].s-=x.total;byDay[x.date].p-=x.grossProfit;});
+ return '<h2>Sales Reports</h2>'+rangeChips()
+ +'<div class="grid2"><div class="card stat"><span>Period Sales</span><b>'+rs(st.saleAmt)+'</b></div>'
+ +'<div class="card stat"><span>Purchases (period)</span><b>'+rs(st.purAmt)+'</b></div>'
+ +'<div class="card stat"><span>Gross Profit</span><b>'+rs(st.profit)+'</b><span>Margin '+st.margin.toFixed(1)+'%</span></div>'
+ +'<div class="card stat"><span>Avg Daily</span><b>'+rs(st.avgDaily)+'</b></div>'
+ +'<div class="card stat"><span>Clinic Income (period)</span><b>'+rs(clinicIncomeBetween(st.f,st.to))+'</b><span>Tokens + checkups</span></div>'
+ +'<div class="card stat"><span>Expenses (total)</span><b>'+rs(r.expenses)+'</b></div>'
+ +'<div class="card stat"><span>Net Profit (total)</span><b>'+rs(r.netProfit)+'</b></div>'
+ +'<div class="card stat"><span>Customer Receivables</span><b>'+rs(r.receivables)+'</b></div>'
+ +'<div class="card stat"><span>Supplier Payables</span><b>'+rs(r.payables)+'</b></div></div>'
+ +'<button class="btn btn2" onclick="hideAmt=!hideAmt;render()">'+(hideAmt?'👁 Show amounts':'🙈 Hide amounts')+'</button>'
+ +'<div class="card"><h3>Daily Breakdown</h3>'+(Object.keys(byDay).length?'<table><tr><th>Date</th><th class="r">Invoices</th><th class="r">Sales</th><th class="r">Profit</th></tr>'
+ +Object.keys(byDay).sort().reverse().map(d=>'<tr><td>'+dmy(d)+'</td><td class="r">'+byDay[d].n+'</td><td class="r">'+rs(byDay[d].s)+'</td><td class="r">'+rs(byDay[d].p)+'</td></tr>').join('')+'</table>':'<p class="muted">No data in this period.</p>')+'</div>'
+ +'<div class="card"><h3>Most Sold</h3>'+(r.mostSold.length?r.mostSold.map(x=>'<div class="row"><span>'+esc(x.name)+'</span><b class="auto">'+x.qty+'</b></div>').join(''):'<p class="muted">No sales yet.</p>')
+ +'<h3>Low / Out of Stock</h3>'+(r.low.length?r.low.map(x=>'<div class="warn">'+esc(x.name)+' — '+x.stock+' (min '+x.min+')</div>').join(''):'<p class="ok">All good</p>')
+ +'<button class="btn" onclick="exportReportCsv()">⬇ Export Report CSV (Excel)</button>'
+ +'<button class="btn btn2" onclick="go(\'expenses\')">Expenses</button></div>';}
+function vInvDetail(){const inv=S.sales.find(i=>i.number===invView);if(!inv)return vInvoices();
+ return '<button class="btn btn2 noprint" onclick="invView=null;render()">‹ Back to Invoices</button>'
+ +'<div class="card" style="text-align:center"><h2>'+esc(storeName())+'</h2>'
+ +(S.profile.nameUr?'<div>'+esc(S.profile.nameUr)+'</div>':'')
+ +'<div class="muted">'+esc(S.profile.address||'')+(S.profile.phone1?' • '+esc(S.profile.phone1):'')+'</div>'
+ +(S.profile.license?'<div class="muted">Drug License: '+esc(S.profile.license)+'</div>':'')
+ +'<hr><div class="row"><span>Invoice <b>'+esc(inv.number)+'</b></span><span>'+dmy(inv.date)+'</span></div>'
+ +'<div class="row"><span>Customer: <b>'+esc(inv.customer)+'</b></span><span>'+esc(inv.payment||'')+'</span></div>'
+ +(inv.cancelled?'<p class="warn">CANCELLED</p>':'')
+ +'<table><tr><th>Medicine</th><th class="r">Qty</th><th class="r">Rate</th><th class="r">Amount</th></tr>'
+ +inv.items.map(l=>{const f=l.enteredQty?l.qty/l.enteredQty:1;const diff=l.priceDiff!=null?Math.round(l.priceDiff*f*100)/100:0;
+   return '<tr><td>'+esc(l.name)+'<br><span class="muted">'+esc((l.allocations[0]||{}).batchNo||'')+' Exp '+dmy((l.allocations[0]||{}).expiry)+'</span>'
+   +(l.retailPrice?'<br><span class="muted">Retail '+rs(Math.round(l.retailPrice*f*100)/100)+'</span>':'')
+   +(diff?'<br>'+diffHtml(diff,'retail se'):'')
+   +(l.belowCost?'<br><span style="color:#dc2626;font-weight:700">⚠ Purchase cost se kam — LOSS</span>':'')
+   +'</td><td class="r">'+l.enteredQty+' '+esc(l.unit)+'</td><td class="r">'+rs(l.enteredQty?(l.amount+(l.discount||0))/l.enteredQty:l.price)+'</td><td class="r">'+rs(l.amount)+'</td></tr>';}).join('')
+ +'</table><hr><div class="r">Subtotal '+rs(inv.subtotal)+'<br>Discount −'+rs(inv.discount)+'<br>Tax '+rs(inv.tax)
+ +'<br><b style="font-size:19px">Total '+rs(inv.total)+'</b><br>Paid '+rs(inv.paid)+'<br>Balance '+rs(inv.balance)+'</div>'
+ +(S.profile.returnPolicy?'<p class="muted">'+esc(S.profile.returnPolicy)+'</p>':'')
+ +'<p class="muted">Thank you — ZamaSales</p></div>'
+ +'<div class="noprint"><button class="btn" onclick="printPage()">🖨 Print / Save PDF</button>'
+ +'<button class="btn btn2" onclick="shareInvoice(\''+inv.number+'\')">WhatsApp Share</button>'
+ +(!inv.cancelled?'<button class="btn btn2" onclick="openReturn(\''+inv.number+'\')">Sales Return</button>'
+ +'<button class="btn btnred" onclick="if(confirm(\'Cancel invoice? Stock wapas aa jayega.\'))doCancel(\''+inv.number+'\')">Cancel Invoice</button>':'')+'</div>';}
+function shareInvoice(number){const inv=S.sales.find(i=>i.number===number);if(!inv)return;
+ const text=storeName()+'\nInvoice '+inv.number+' '+dmy(inv.date)+'\n'+inv.items.map(l=>l.name+' x'+l.enteredQty+' '+l.unit+' = '+rs(l.amount)).join('\n')
+ +'\nTotal '+rs(inv.total)+' Paid '+rs(inv.paid)+' Balance '+rs(inv.balance);
+ openExternal('https://wa.me/?text='+encodeURIComponent(text));}
+function openExternal(url){if(window.Android&&Android.openUrl)Android.openUrl(url);else window.open(url,'_blank');}
+function doCancel(number){try{C.cancelSale(S,number,'Cancelled by user');save();msg('Invoice cancelled, stock restored');render();}catch(e){msg(e.message);}}
+function openReturn(number){const inv=S.sales.find(i=>i.number===number);
+ $('sheet').style.display='flex';
+ $('sheetBox').innerHTML='<h2>Sales Return — '+esc(number)+'</h2>'
+ +inv.items.map((l,i)=>'<label>'+esc(l.name)+' (sold '+l.qty+' pieces)</label><input id="ret_'+i+'" type="number" value="0" min="0">').join('')
+ +'<label>Reason</label><input id="ret_reason" value="Customer return">'
+ +'<button class="btn" onclick="doReturn(\''+number+'\')">Save Return</button><button class="btn btn2" onclick="closeSheet()">Cancel</button>';}
+function doReturn(number){try{const inv=S.sales.find(i=>i.number===number);
+ const items=inv.items.map((l,i)=>({medicineId:l.medicineId,qty:num('ret_'+i)})).filter(x=>x.qty>0);
+ if(!items.length)throw new Error('Return quantity likhein');
+ const r=C.saleReturn(S,{saleNumber:number,items,reason:val('ret_reason')});
+ save();closeSheet();msg('Return '+r.number+' saved '+rs(r.total));render();}catch(e){msg(e.message);}}
+function vInventory(){const tabs=['All','Low Stock','Expiring','Returns'];
+ let list=[...S.medicines].sort((a,b)=>a.name.localeCompare(b.name));
+ if(invQ.trim())list=C.searchMedicines(S,invQ,200);
+ list=list.filter(m=>catMatch(m,invCat));
+ if(invTab==='Low Stock')list=list.filter(m=>stock(m.id)<=m.minStock);
+ if(invTab==='Expiring'){const lim=new Date(Date.now()+90*864e5).toISOString().slice(0,10);
+  list=list.filter(m=>S.batches.some(b=>b.medicineId===m.id&&b.qty>0&&b.expiry<=lim));}
+ const groups={};list.forEach(m=>{const c=m.category||'General';(groups[c]=groups[c]||[]).push(m);});
+ let body='';
+ if(invTab==='Returns'){body='<div class="card"><h3>Sales Returns</h3>'+(S.returns.length?[...S.returns].reverse().map(r=>'<div class="row"><span>'+esc(r.number)+' • '+esc(r.saleNumber)+'<br><span class="muted">'+dmy(r.date)+' '+esc(r.reason||'')+'</span></span><b class="auto">'+rs(r.total)+'</b></div>').join(''):'<p class="muted">No returns yet.</p>')
+  +'<h3>Purchase Returns</h3>'+(S.purchaseReturns.length?[...S.purchaseReturns].reverse().map(r=>'<div class="row"><span>'+esc(r.number)+' • '+esc(r.name)+'<br><span class="muted">'+dmy(r.date)+' '+esc(r.supplier)+'</span></span><b class="auto">'+rs(r.amount)+'</b></div>').join(''):'<p class="muted">No purchase returns yet.</p>')+'</div>';}
+ else if(!list.length)body='<div class="card muted">No medicines match. Add medicine ya CSV import karein.</div>';
+ else body=Object.keys(groups).sort().map(c=>'<h3>'+esc(c)+' ('+groups[c].length+')</h3>'+groups[c].map(m=>invCard(m)).join('')).join('');
+ return '<h2>Inventory / Stock & Items</h2>'
+ +'<div class="grid2"><button class="bigbtn green" style="padding:15px" onclick="openAddMed()">＋ Add Medicine</button>'
+ +'<button class="bigbtn blue" style="padding:15px" onclick="scanCode(\'inventory\')">📷 Scan QR / Box</button></div>'
+ +'<button class="btn btn2" onclick="exportStockCsv()">⬇ Wholesale Stock Sheet (CSV)</button>'
+ +'<div class="chips">'+tabs.map(t=>'<button class="chip '+(invTab===t?'on':'')+'" onclick="invTab=\''+t+'\';render()">'+t+'</button>').join('')+'</div>'
+ +'<input class="search" placeholder="Search name / generic / barcode…" value="'+esc(invQ)+'" oninput="invQ=this.value;render();const e=document.querySelector(\'input.search\');e.focus();e.setSelectionRange(e.value.length,e.value.length)">'
+ +'<div class="chips">'+CATS.map(c=>'<button class="chip '+(invCat===c?'on':'')+'" onclick="invCat=\''+c+'\';render()">'+c+'</button>').join('')+'</div>'
+ +body
+ +'<div class="card"><h3>Bulk Import / Export</h3><p class="muted">CSV columns: name,nameUr,generic,company,category,barcode,sku,rack,batch,expiry,qty,purchasePrice,retailPrice,wholesalePrice,minStock,stripsPerBox,tabsPerStrip</p>'
+ +'<button class="btn btn2" onclick="downloadSampleCsv()">Sample CSV</button>'
+ +'<button class="btn btn2" onclick="pickTextFile(\'csv\')">⬆ Import CSV</button>'
+ +'<button class="btn btn2" onclick="exportStockCsv()">⬇ Export Stock CSV</button></div>';}
+function invCard(m){const st=stock(m.id);const batches=S.batches.filter(b=>b.medicineId===m.id&&b.qty>0).sort((a,b)=>a.expiry.localeCompare(b.expiry));
+ return '<div class="medcard"><div style="flex:1"><b>'+hl(m.name,invQ)+'</b>'+(m.nameUr?' <span class="muted">'+esc(m.nameUr)+'</span>':'')
+ +'<br><span class="muted">'+esc(m.generic||'')+(m.manufacturer?' • '+esc(m.manufacturer):'')+'</span>'
+ +'<br><span class="pill '+(st<=0?'red':st<=m.minStock?'amber':'')+'">Stock '+st+'</span>'
+ +(m.rack?'<span class="pill">Rack '+esc(m.rack)+'</span>':'')
+ +batches.map(b=>'<span class="pill '+(b.expiry<today()?'red':'')+'">'+esc(b.batchNo)+' • '+b.qty+' • Exp '+dmy(b.expiry)+'</span>').join('')
+ +'<br><span class="muted">Purchase '+rs(m.purchasePrice)+' • Sale '+rs(m.retailPrice)+' • Wholesale '+rs(m.wholesalePrice)+'</span></div>'
+ +'<div><button class="uchip" onclick="openAddMed(\''+m.id+'\')">Edit</button><br><br>'
+ +'<button class="uchip" onclick="openAdjust(\''+m.id+'\')">Adjust</button></div></div>';}
+function openAdjust(medId){const m=medById(medId);const batches=S.batches.filter(b=>b.medicineId===medId&&b.qty>0);
+ if(!batches.length){msg('No batch stock to adjust');return;}
+ $('sheet').style.display='flex';
+ $('sheetBox').innerHTML='<h2>Stock Adjustment — '+esc(m.name)+'</h2>'
+ +'<label>Batch</label><select id="adj_batch">'+batches.map(b=>'<option value="'+b.id+'">'+esc(b.batchNo)+' • '+b.qty+' • Exp '+dmy(b.expiry)+'</option>').join('')+'</select>'
+ +'<label>Quantity (+ add / − remove)</label><input id="adj_qty" type="number">'
+ +'<label>Reason (damaged / expired / correction)</label><input id="adj_reason">'
+ +'<button class="btn" onclick="doAdjust()">Save Adjustment</button>'
+ +'<button class="btn btnamber" onclick="doPurchaseReturn()">Purchase Return (qty above)</button>'
+ +'<button class="btn btn2" onclick="closeSheet()">Cancel</button>';}
+function doAdjust(){try{C.adjustStock(S,{batchId:val('adj_batch'),qty:num('adj_qty'),reason:val('adj_reason')});
+ save();closeSheet();msg('Stock adjusted');render();}catch(e){msg(e.message);}}
+function doPurchaseReturn(){try{const r=C.purchaseReturn(S,{batchId:val('adj_batch'),qty:Math.abs(num('adj_qty')),reason:val('adj_reason')||'Purchase return'});
+ save();closeSheet();msg('Purchase return '+r.number+' '+rs(r.amount));render();}catch(e){msg(e.message);}}
+function openAddMed(id){try{editMed=id?medById(id):null;view='addmed';render();window.scrollTo(0,0);}catch(e){msg('Add Medicine khul nahi saka: '+e.message);}}
+function vAddMed(){const m=editMed||{};
+ const strips=m.units&&m.units.Strip?m.units.Strip:10, box=m.units&&m.units.Box&&m.units.Strip?Math.round(m.units.Box/m.units.Strip):10;
+ return '<div class="card"><h2>'+(editMed?'Edit':'Add New')+' Medicine</h2>'
+ +'<label>Category</label><select id="m_cat">'+['Tablets','Capsules','Syrup','Injections','General'].map(c=>'<option '+(m.category===c?'selected':'')+'>'+c+'</option>').join('')+'</select>'
+ +'<label>Medicine name (English) *</label><input id="m_name" value="'+esc(m.name||'')+'">'
+ +'<label>Medicine name (Urdu)</label><input id="m_nameUr" value="'+esc(m.nameUr||'')+'">'
+ +'<div class="row"><div><label>Generic / Formula</label><input id="m_generic" value="'+esc(m.generic||'')+'"></div>'
+ +'<div><label>Company</label><input id="m_company" value="'+esc(m.manufacturer||'')+'"></div></div>'
+ +'<div class="row"><div><label>Barcode</label><input id="m_barcode" value="'+esc(m.barcode||'')+'"></div>'
+ +'<div class="auto"><label>&nbsp;</label><button class="btn btn2" style="margin:0" onclick="scanCode(\'addmed\')">📷 Scan</button></div></div>'
+ +'<div class="row"><div><label>Item code / SKU</label><input id="m_sku" value="'+esc(m.sku||'')+'"></div>'
+ +'<div><label>Rack</label><input id="m_rack" value="'+esc(m.rack||'')+'"></div></div>'
+ +'<h3>Packaging</h3><div class="row"><div><label>Strips / Box</label><input id="m_spb" type="number" value="'+box+'" oninput="autoRates()"></div>'
+ +'<div><label>Tabs / Strip</label><input id="m_tps" type="number" value="'+strips+'" oninput="autoRates()"></div></div>'
+ +'<div class="row"><div><label>Box purchase rate</label><input id="m_boxPur" type="number" oninput="autoRates()"></div>'
+ +'<div><label>Box sale rate</label><input id="m_boxSale" type="number" oninput="autoRates()"></div></div>'
+ +'<div class="row"><div><label>Purchase price / piece</label><input id="m_pur" type="number" value="'+(m.purchasePrice||'')+'" oninput="autoRates()"></div>'
+ +'<div><label>Retail price / piece</label><input id="m_ret" type="number" value="'+(m.retailPrice||'')+'" oninput="autoRates()"></div>'
+ +'<div><label>Wholesale / piece</label><input id="m_who" type="number" value="'+(m.wholesalePrice||'')+'"></div></div>'
+ +'<p id="rateInfo" class="muted"></p>'
+ +'<div class="row"><div><label>Min stock alert</label><input id="m_min" type="number" value="'+(m.minStock||0)+'"></div>'
+ +'<div><label>Supplier</label><input id="m_sup" value="'+esc(m.supplier||'')+'"></div></div>'
+ +(editMed?'':'<h3>Opening Stock (optional)</h3><div class="row"><div><label>Batch no</label><input id="m_batch"></div>'
+ +'<div><label>Expiry</label><input id="m_expiry" type="date"></div><div><label>Qty (pieces)</label><input id="m_qty" type="number" value="0"></div></div>')
+ +'<button class="btn" onclick="saveMed()">Save Medicine</button>'
+ +(editMed?'<button class="btn btnred" onclick="delMed()">Delete Medicine</button>':'')
+ +'<button class="btn btn2" onclick="go(\'inventory\')">Cancel</button></div>';}
+function autoRates(){const spb=num('m_spb')||1,tps=num('m_tps')||1,perBox=spb*tps;
+ if(num('m_boxPur')>0)$('m_pur').value=(num('m_boxPur')/perBox).toFixed(2);
+ if(num('m_boxSale')>0)$('m_ret').value=(num('m_boxSale')/perBox).toFixed(2);
+ const pur=num('m_pur'),ret=num('m_ret');
+ if($('rateInfo'))$('rateInfo').textContent='Strip: purchase '+rs(pur*tps)+' sale '+rs(ret*tps)
+ +' • Box: purchase '+rs(pur*perBox)+' sale '+rs(ret*perBox)
+ +(pur>0?' • Profit '+((ret-pur)/pur*100).toFixed(1)+'%':'');}
+function saveMed(){try{const spb=num('m_spb')||1,tps=num('m_tps')||1;
+ const data={name:val('m_name'),nameUr:val('m_nameUr'),generic:val('m_generic'),manufacturer:val('m_company'),
+ category:val('m_cat'),barcode:val('m_barcode'),sku:val('m_sku'),rack:val('m_rack'),supplier:val('m_sup'),
+ purchasePrice:num('m_pur'),retailPrice:num('m_ret'),wholesalePrice:num('m_who'),minStock:num('m_min'),
+ units:{Piece:1,Strip:tps,Box:spb*tps}};
+ if(editMed){C.updateMedicine(S,editMed.id,data);}
+ else{const m=C.addMedicine(S,data);const qty=num('m_qty');
+  if(qty>0)C.purchase(S,{supplier:data.supplier||'Opening Stock',items:[{medicineId:m.id,qty,unit:'Piece',
+   batchNo:val('m_batch')||'OPEN',expiry:val('m_expiry')||'2099-12-31',purchasePrice:data.purchasePrice,retailPrice:data.retailPrice}],paid:qty*data.purchasePrice});}
+ medDraft=null;save();msg(data.retailPrice>0?'Medicine saved ✓ Inventory mein add ho gayi':'⚠ Medicine saved, lekin Retail price 0 hai — sale se pehle price set karein');view='inventory';render();window.scrollTo(0,0);}catch(e){msg(e.message);}}
+function delMed(){try{C.deleteMedicine(S,editMed.id);save();msg('Medicine deleted');view='inventory';render();}catch(e){msg(e.message);}}
+function vSuppliers(){const bal=C.balances(S).suppliers;
+ const totalPur=S.purchases.reduce((a,i)=>a+i.total,0),payable=Object.values(bal).reduce((a,v)=>a+v,0);
+ return '<h2>Suppliers & Purchase</h2>'
+ +'<div class="grid2"><div class="card stat"><span>Total Purchases</span><b>'+rs(totalPur)+'</b></div>'
+ +'<div class="card stat"><span>Supplier Payable</span><b>'+rs(payable)+'</b></div></div>'
+ +'<div class="grid2"><button class="bigbtn blue" style="padding:15px" onclick="go(\'purchase\')">＋ New Purchase</button>'
+ +'<button class="bigbtn green" style="padding:15px" onclick="openParty(\'suppliers\')">＋ New Supplier</button></div>'
+ +'<div class="card"><h3>Suppliers</h3>'+(S.suppliers.length?S.suppliers.map(p=>'<div class="row" onclick="partyView=\''+esc(p.name).replace(/'/g,"\\'")+'\';view=\'suppliers\';render()"><span><b>'+esc(p.name)+'</b><br><span class="muted">'+esc(p.phone||'')+' '+esc(p.address||'')+'</span></span><b class="auto '+(bal[p.name]>0?'warn':'ok')+'">'+rs(bal[p.name]||0)+'</b></div>').join(''):'<p class="muted">No suppliers yet.</p>')+'</div>'
+ +(partyView?partyLedger('suppliers',partyView):'')
+ +'<div class="card"><h3>Purchase Invoices</h3>'+(S.purchases.length?'<table><tr><th>Invoice</th><th>Supplier</th><th class="r">Total</th><th class="r">Paid</th><th class="r">Remaining</th></tr>'
+ +[...S.purchases].reverse().map(i=>'<tr><td>'+esc(i.number)+'<br><span class="muted">'+dmy(i.date)+(i.photo?' • 📎 bill photo':'')+'</span></td><td>'+esc(i.supplier)+'</td><td class="r">'+rs(i.total)+'</td><td class="r">'+rs(i.paid)+'</td><td class="r">'+rs(i.balance)+'</td></tr>').join('')+'</table>':'<p class="muted">No purchases yet.</p>')+'</div>';}
+function vParties(list){const isCust=list==='customers';const bal=C.balances(S)[list];
+ return '<h2>'+(isCust?'Customer Khata':'Suppliers')+'</h2>'
+ +'<button class="btn" onclick="openParty(\''+list+'\')">＋ New '+(isCust?'Customer':'Supplier')+'</button>'
+ +'<div class="card">'+(S[list].length?S[list].map(p=>'<div class="row" onclick="partyView=\''+esc(p.name).replace(/'/g,"\\'")+'\';render()"><span><b>'+esc(p.name)+'</b><br><span class="muted">'+esc(p.phone||'')+' '+esc(p.address||'')+(p.creditLimit?' • Limit '+rs(p.creditLimit):'')+'</span></span><b class="auto '+(bal[p.name]>0?'warn':'ok')+'">'+rs(bal[p.name]||0)+'</b></div>').join(''):'<p class="muted">No records yet.</p>')+'</div>'
+ +(partyView?partyLedger(list,partyView):'');}
+function partyLedger(list,name){const isCust=list==='customers';
+ const invs=(isCust?S.sales.filter(i=>i.customer===name&&!i.cancelled):S.purchases.filter(i=>i.supplier===name));
+ const pays=S.payments.filter(p=>p.name===name&&p.partyType===(isCust?'customer':'supplier'));
+ return '<div class="card"><h3>'+esc(name)+' — Ledger</h3>'
+ +(invs.length?invs.map(i=>'<div class="row"><span>'+esc(i.number)+' • '+dmy(i.date)+'</span><span class="auto">Total '+rs(i.total)+' • Bal '+rs(i.balance)+'</span></div>').join(''):'<p class="muted">No invoices.</p>')
+ +(pays.length?'<h3>Payments</h3>'+pays.map(p=>'<div class="row"><span>'+dmy(p.date)+' '+esc(p.method)+'</span><b class="auto">'+rs(p.amount)+'</b></div>').join(''):'')
+ +'<label>Record payment amount</label><input id="pay_amt" type="number">'
+ +'<button class="btn" onclick="recordPay(\''+list+'\',\''+esc(name).replace(/'/g,"\\'")+'\')">Record Payment</button></div>';}
+function recordPay(list,name){try{C.recordPayment(S,{partyType:list==='customers'?'customer':'supplier',name,amount:num('pay_amt')});
+ save();msg('Payment recorded');render();}catch(e){msg(e.message);}}
+function openParty(list){$('sheet').style.display='flex';
+ $('sheetBox').innerHTML='<h2>New '+(list==='customers'?'Customer':'Supplier')+'</h2>'
+ +'<label>Name *</label><input id="p_name"><label>Phone</label><input id="p_phone"><label>Address</label><input id="p_addr">'
+ +(list==='customers'?'<label>Credit limit</label><input id="p_limit" type="number" value="0">':'')
+ +'<button class="btn" onclick="saveParty(\''+list+'\')">Save</button><button class="btn btn2" onclick="closeSheet()">Cancel</button>';}
+function saveParty(list){const name=val('p_name');if(!name){msg('Name lazmi hai');return;}
+ if(S[list].some(p=>p.name.toLowerCase()===name.toLowerCase())){msg('Already exists');return;}
+ S[list].push({id:'p_'+Date.now().toString(36),name,phone:val('p_phone'),address:val('p_addr'),creditLimit:num('p_limit')});
+ save();closeSheet();msg('Saved '+name);render();}
+let purPhoto='';
+function vPurchase(){return '<h2>New Purchase</h2><div class="card">'
+ +'<label>Supplier name *</label><input id="pur_sup" list="supList" placeholder="Supplier"><datalist id="supList">'
+ +S.suppliers.map(p=>'<option value="'+esc(p.name)+'">').join('')+'</datalist>'
+ +'<div class="row"><div><label>Supplier invoice no</label><input id="pur_inv"></div>'
+ +'<div><label>Date</label><input id="pur_date" type="date" value="'+today()+'"></div></div>'
+ +'<label>Search medicine to add</label><input class="search" id="purQ" placeholder="Type P… Pan…" oninput="purSearch(this.value)">'
+ +'<div id="purResults"></div><div id="purItems">'+purItemsHtml()+'</div>'
+ +'<div class="row"><div><label>Discount</label><input id="pur_disc" type="number" value="0"></div>'
+ +'<div><label>Tax</label><input id="pur_tax" type="number" value="0"></div>'
+ +'<div><label>Paid amount</label><input id="pur_paid" type="number" value="0"></div></div>'
+ +'<button class="btn" style="background:#7c3aed" onclick="pickImageFile(\'billocr\')">📷 Bill Photo se Automatic Entry (Scan)</button>'
+ +'<p class="muted">Supplier bill ki saaf photo lein — items khud parh kar review screen par ayenge. Check karke Save dabane par hi stock barhega.</p>'
+ +billReviewHtml()
+ +'<button class="btn btn2" onclick="pickImageFile(\'purphoto\')">📎 Sirf Bill Photo Attach Karein'+(purPhoto?' ✓':'')+'</button>'
+ +(purPhoto?'<img src="'+purPhoto+'" style="max-width:100%;border-radius:10px;margin-top:8px">':'')
+ +'<button class="btn" onclick="doPurchase()">Save Purchase — Stock Increase</button></div>';}
+function purSearch(q){const el=$('purResults');if(!el)return;
+ const list=q.trim()?C.searchMedicines(S,q,20):[];
+ el.innerHTML=list.map(m=>'<button class="medcard" onclick="purAdd(\''+m.id+'\')"><span><b>'+hl(m.name,q)+'</b><br><span class="muted">Stock '+stock(m.id)+' • Purchase '+rs(m.purchasePrice)+'</span></span><span class="price">＋</span></button>').join('')
+ +(q.trim()&&!list.length?'<p class="muted">Not found — pehle Inventory mein Add Medicine karein.</p>':'');}
+function purAdd(id){const m=medById(id);
+ purItems.push({medId:id,qty:1,unit:'Box',rate:(m.purchasePrice||0)*unitFactor(m,'Box'),batch:'',expiry:''});
+ render();}
+function purItemsHtml(){if(!purItems.length)return '<p class="muted">Upar search karke medicines add karein.</p>';
+ return purItems.map((l,i)=>{const m=medById(l.medId);
+ return '<div class="card" style="background:#f6faf7"><b>'+esc(m.name)+'</b> <button class="uchip" style="float:right" onclick="purItems.splice('+i+',1);render()">✕</button>'
+ +'<div class="row"><div><label>Qty</label><input type="number" value="'+l.qty+'" onchange="purItems['+i+'].qty=parseFloat(this.value)||0"></div>'
+ +'<div><label>Unit</label><select onchange="purItems['+i+'].unit=this.value">'+unitList(m).map(u=>'<option '+(l.unit===u?'selected':'')+'>'+u+'</option>').join('')+'</select></div>'
+ +'<div><label>Rate / unit</label><input type="number" value="'+l.rate+'" onchange="purItems['+i+'].rate=parseFloat(this.value)||0"></div></div>'
+ +'<div class="row"><div><label>Batch no</label><input value="'+esc(l.batch)+'" onchange="purItems['+i+'].batch=this.value"></div>'
+ +'<div><label>Expiry</label><input type="date" value="'+l.expiry+'" onchange="purItems['+i+'].expiry=this.value"></div></div></div>';}).join('')
+ +'<p class="r"><b>Items total '+rs(purItems.reduce((a,l)=>a+l.qty*l.rate,0))+'</b></p>';}
+function doPurchase(){try{if(!val('pur_sup'))throw new Error('Supplier name lazmi hai');
+ const items=purItems.map(l=>{const m=medById(l.medId);const f=unitFactor(m,l.unit);
+  return {medicineId:l.medId,qty:l.qty,unit:l.unit,batchNo:l.batch||'—',expiry:l.expiry||'2099-12-31',
+  purchasePrice:l.rate/f,retailPrice:m.retailPrice};});
+ const inv=C.purchase(S,{supplier:val('pur_sup'),invoiceNo:val('pur_inv'),date:val('pur_date'),items,
+  discount:num('pur_disc'),tax:num('pur_tax'),paid:num('pur_paid')});
+ if(purPhoto)inv.photo=purPhoto;
+ purItems=[];purPhoto='';save();msg('Purchase '+inv.number+' saved — stock increased, balance '+rs(inv.balance));
+ view='suppliers';render();}catch(e){msg(e.message);}}
+function vClinic(){const cl=S.clinic;const tabs=['Tokens','Services','Checkups','IPD / Admitted','Doctors'];
+ let body='';
+ if(clinicTab==='Services'){body='<div class="card"><h3>Clinic Services</h3>'
+  +(cl.services.length?cl.services.map((s,i)=>'<div class="row"><span><b>'+esc(s.name)+'</b><br><span class="muted">Fee '+rs(s.fee)+(s.dispense?' • Dispense: '+esc(s.dispense):'')+'</span></span><button class="uchip auto" onclick="S.clinic.services.splice('+i+',1);save();render()">✕</button></div>').join(''):'<p class="muted">No services yet — apni services add karein.</p>')
+  +'<label>Service name</label><input id="svc_name"><div class="row"><div><label>Fee</label><input id="svc_fee" type="number"></div>'
+  +'<div><label>Dispense medicine (optional)</label><input id="svc_disp"></div></div>'
+  +'<button class="btn" onclick="addService()">＋ Add Service</button></div>';}
+ else if(clinicTab==='Doctors'){body='<div class="card"><h3>Doctors</h3>'
+  +(cl.doctors.length?cl.doctors.map((d,i)=>'<div class="row"><span><b>'+esc(d.name)+'</b><br><span class="muted">'+esc(d.specialty||'')+' '+esc(d.phone||'')+'</span></span><button class="uchip auto" onclick="S.clinic.doctors.splice('+i+',1);save();render()">✕</button></div>').join(''):'<p class="muted">No doctors yet.</p>')
+  +'<label>Doctor name</label><input id="doc_name"><div class="row"><div><label>Specialty</label><input id="doc_spec"></div><div><label>Phone</label><input id="doc_phone"></div></div>'
+  +'<button class="btn" onclick="addDoctor()">＋ Add Doctor</button></div>';}
+ else if(clinicTab==='Checkups'){body='<div class="card"><h3>Checkups</h3>'
+  +(cl.checkups.length?[...cl.checkups].reverse().map(c=>'<div class="row"><span><b>'+esc(c.patient)+'</b> • '+dmy(c.date)+'<br><span class="muted">'+esc(c.notes||'')+'</span></span><b class="auto">'+rs(c.fee)+'</b></div>').join(''):'<p class="muted">No checkups yet.</p>')
+  +'<label>Patient name</label><input id="chk_patient"><div class="row"><div><label>Fee</label><input id="chk_fee" type="number"></div><div><label>Notes</label><input id="chk_notes"></div></div>'
+  +'<button class="btn" onclick="addCheckup()">＋ Add Checkup</button></div>';}
+ else if(clinicTab==='IPD / Admitted'){body='<div class="card"><h3>IPD / Admitted Patients</h3>'
+  +(cl.admitted.length?cl.admitted.map((a,i)=>'<div class="row"><span><b>'+esc(a.patient)+'</b> • Bed '+esc(a.bed||'-')+'<br><span class="muted">Admitted '+dmy(a.date)+' '+esc(a.notes||'')+'</span></span>'
+   +(a.discharged?'<span class="pill auto">Discharged</span>':'<button class="uchip auto" onclick="S.clinic.admitted['+i+'].discharged=true;save();render()">Discharge</button>')+'</div>').join(''):'<p class="muted">No admitted patients.</p>')
+  +'<label>Patient name</label><input id="ipd_patient"><div class="row"><div><label>Bed</label><input id="ipd_bed"></div><div><label>Notes</label><input id="ipd_notes"></div></div>'
+  +'<button class="btn" onclick="addAdmitted()">＋ Admit Patient</button></div>';}
+ else{const todays=cl.tokens.filter(t=>t.date===today());
+  body='<div class="grid2"><div class="card stat"><span>Today\'s Tokens</span><b>'+todays.length+'</b></div>'
+  +'<div class="card stat"><span>Waiting</span><b>'+todays.filter(t=>t.status==='Waiting').length+'</b></div></div>'
+  +'<div class="card"><h3>New OPD Token</h3><label>Patient name *</label><input id="tok_patient">'
+  +'<div class="row"><div><label>Service</label><select id="tok_service"><option value="">General</option>'
+  +cl.services.map(s=>'<option value="'+esc(s.name)+'" data-fee="'+s.fee+'">'+esc(s.name)+' — '+rs(s.fee)+'</option>').join('')+'</select></div>'
+  +'<div><label>Doctor</label><select id="tok_doctor"><option value="">—</option>'+cl.doctors.map(d=>'<option>'+esc(d.name)+'</option>').join('')+'</select></div>'
+  +'<div><label>Fee</label><input id="tok_fee" type="number" value="0"></div></div>'
+  +'<button class="btn" onclick="addToken()">🎫 Issue Token</button></div>'
+  +'<div class="card"><h3>Today\'s Tokens</h3>'+(todays.length?todays.map(t=>{const i=cl.tokens.indexOf(t);
+   return '<div class="row"><span><b>#'+t.no+' '+esc(t.patient)+'</b><br><span class="muted">'+esc(t.service||'General')+(t.doctor?' • '+esc(t.doctor):'')+' • '+rs(t.fee)+'</span></span>'
+   +'<span class="pill auto '+(t.status==='Done'?'':'amber')+'">'+t.status+'</span>'
+   +(t.status!=='Done'?'<button class="uchip auto" onclick="collectToken('+i+')">Done & Collect</button>':'<span class="pill auto">Paid</span>')+'</div>';}).join('')
+   :'<p class="muted">Aaj koi token nahi.</p>')+'</div>';}
+ return '<h2>Clinic & OPD Tokens</h2><div class="chips">'+tabs.map(t=>'<button class="chip '+(clinicTab===t?'on':'')+'" onclick="clinicTab=\''+t+'\';render()">'+t+'</button>').join('')+'</div>'+body;}
+function collectToken(i){const t=S.clinic.tokens[i];if(!t||t.status==='Done')return;
+ t.status='Done';t.paid=true;
+ if(t.fee>0)S.clinicIncome.push({date:today(),amount:t.fee,source:'OPD Token #'+t.no,patient:t.patient});
+ const svc=S.clinic.services.find(x=>x.name===t.service);
+ let note='';
+ if(svc&&svc.dispense){const med=S.medicines.find(m=>m.name.toLowerCase()===svc.dispense.toLowerCase());
+  if(med&&stock(med.id)>0){try{const inv=C.sale(S,{customer:t.patient,items:[{medicineId:med.id,qty:1,unit:'Piece'}],paid:med.retailPrice,payment:'Cash'});
+   note=' Dispense invoice '+inv.number+' ('+med.name+' stock '+stock(med.id)+').';}catch(e){note=' Dispense failed: '+e.message;}}
+  else note=' Dispense medicine stock mein nahi mili.';}
+ save();msg('Token #'+t.no+' done, fee '+rs(t.fee)+' collected.'+note);render();}
+function clinicIncomeBetween(f,to){return (S.clinicIncome||[]).filter(x=>x.date>=f&&x.date<=to).reduce((a,x)=>a+x.amount,0);}
+function addService(){if(!val('svc_name')){msg('Service name lazmi');return;}
+ S.clinic.services.push({name:val('svc_name'),fee:num('svc_fee'),dispense:val('svc_disp')});save();msg('Service added');render();}
+function addDoctor(){if(!val('doc_name')){msg('Doctor name lazmi');return;}
+ S.clinic.doctors.push({name:val('doc_name'),specialty:val('doc_spec'),phone:val('doc_phone')});save();msg('Doctor added');render();}
+function addCheckup(){if(!val('chk_patient')){msg('Patient name lazmi');return;}
+ S.clinic.checkups.push({patient:val('chk_patient'),fee:num('chk_fee'),notes:val('chk_notes'),date:today()});S.clinicIncome.push({date:today(),amount:num('chk_fee'),source:'Checkup',patient:val('chk_patient')});save();msg('Checkup saved, fee recorded');render();}
+function addAdmitted(){if(!val('ipd_patient')){msg('Patient name lazmi');return;}
+ S.clinic.admitted.push({patient:val('ipd_patient'),bed:val('ipd_bed'),notes:val('ipd_notes'),date:today(),discharged:false});save();msg('Patient admitted');render();}
+function addToken(){if(!val('tok_patient')){msg('Patient name lazmi');return;}
+ const no=S.clinic.tokens.filter(t=>t.date===today()).length+1;
+ let fee=num('tok_fee');const sel=$('tok_service');
+ if(!fee&&sel&&sel.selectedOptions[0])fee=parseFloat(sel.selectedOptions[0].dataset.fee)||0;
+ S.clinic.tokens.push({no,patient:val('tok_patient'),service:val('tok_service'),doctor:val('tok_doctor'),fee,date:today(),status:'Waiting'});
+ save();msg('Token #'+no+' issued');render();}
+function vSettings(){const p=S.profile;
+ return '<h2>Store Profile / Settings</h2>'+licSettingsCard()+'<div class="card">'
+ +(p.logo?'<img src="'+p.logo+'" style="height:70px;border-radius:12px">':'')
+ +'<button class="btn btn2" onclick="pickImageFile(\'logo\')">🖼 Upload Store Logo</button>'
+ +'<label>Store name (English)</label><input id="pf_nameEn" value="'+esc(p.nameEn)+'" placeholder="ZamaSales">'
+ +'<label>Store name (Urdu)</label><input id="pf_nameUr" value="'+esc(p.nameUr)+'">'
+ +'<label>Tagline</label><input id="pf_tagline" value="'+esc(p.tagline)+'">'
+ +'<label>Address</label><input id="pf_address" value="'+esc(p.address)+'">'
+ +'<div class="row"><div><label>Phone 1</label><input id="pf_phone1" value="'+esc(p.phone1)+'"></div>'
+ +'<div><label>Phone 2</label><input id="pf_phone2" value="'+esc(p.phone2)+'"></div></div>'
+ +'<label>Drug license no</label><input id="pf_license" value="'+esc(p.license)+'">'
+ +'<label>Return policy (invoice par)</label><textarea id="pf_return">'+esc(p.returnPolicy)+'</textarea>'
+ +'<div class="row"><div><label>Currency</label><select id="pf_currency">'+['PKR','Rs.'].map(c=>'<option '+(p.currency===c?'selected':'')+'>'+c+'</option>').join('')+'</select></div>'
+ +'<div><label>Mode</label><select id="pf_mode">'+['Medical Store','Pharmacy'].map(c=>'<option '+(p.mode===c?'selected':'')+'>'+c+'</option>').join('')+'</select></div>'
+ +'<div><label>Default tax %</label><input id="pf_tax" type="number" value="'+(S.settings.taxRate||0)+'"></div></div>'
+ +'<label>App PIN (khali = no PIN)</label><input id="pf_pin" type="password" value="'+esc(S.settings.pin||'')+'">'
+ +'<button class="btn" onclick="saveProfile()">Save Store Profile</button></div>'
+ +'<div class="card"><h3>Universal Backup</h3><p class="muted">Poora data ek file mein — WhatsApp par bhej kar mehfooz rakhein.</p>'
+ +'<button class="btn" onclick="exportBackup(\'json\')">⬇ Backup JSON</button>'
+ +'<button class="btn btn2" onclick="exportBackup(\'txt\')">⬇ Backup TXT</button>'
+ +'<button class="btn btn2" onclick="shareBackup()">WhatsApp Share Backup</button>'
+ +'<button class="btn btn2" onclick="pickTextFile(\'backup\')">⬆ Restore Backup</button></div>'
+ +'<div class="card"><h3>Cloud (Supabase)</h3><p class="muted">Abhi connect nahi hai — data isi phone par hai. Staff logins project banne par activate honge.</p>'
+ +'<label>Supabase URL</label><input id="set_surl" value="'+esc(S.settings.supabaseUrl||'')+'">'
+ +'<label>Anon key</label><input id="set_skey" value="'+esc(S.settings.supabaseAnonKey||'')+'">'
+ +'<button class="btn btn2" onclick="S.settings.supabaseUrl=val(\'set_surl\');S.settings.supabaseAnonKey=val(\'set_skey\');save();msg(\'Cloud settings saved on this phone\')">Save Cloud Settings</button></div>'
+ +'<div class="card"><h3>🤖 ZamaSales AI Assistant — Online Mode (optional)</h3>'
+ +'<p class="muted">Offline mode hamesha chalta hai aur data sawal isi phone par jawab miltay hain, koi data bahar nahi jata. Online AI ke liye apna OpenAI-compatible endpoint aur apni key likhein — key sirf isi phone par save hoti hai, app mein koi key pehle se nahi hai.</p>'
+ +'<label>AI endpoint (masalan https://api.openai.com/v1)</label><input id="ai_endpoint" value="'+esc(S.settings.aiEndpoint||'')+'">'
+ +'<label>API key (sirf isi device par)</label><input id="ai_key" type="password" value="'+esc(S.settings.aiKey||'')+'">'
+ +'<label>Model (optional)</label><input id="ai_model" value="'+esc(S.settings.aiModel||'')+'" placeholder="gpt-4o-mini">'
+ +'<button class="btn btn2" onclick="S.settings.aiEndpoint=val(\'ai_endpoint\');S.settings.aiKey=val(\'ai_key\');S.settings.aiModel=val(\'ai_model\');save();msg(\'AI settings saved on this device\');render()">Save AI Settings</button>'
+ +'<p class="muted">Mode abhi: <b>'+(aiMode()==='online'?'🌐 Online':'📴 Offline')+'</b></p></div>'
+ +'<div class="card"><h3 class="warn">Danger Zone</h3>'
+ +'<button class="btn btnred" onclick="resetApp()">Reset App Data</button></div>';}
+function saveProfile(){const p=S.profile;
+ p.nameEn=val('pf_nameEn');p.nameUr=val('pf_nameUr');p.tagline=val('pf_tagline');p.address=val('pf_address');
+ p.phone1=val('pf_phone1');p.phone2=val('pf_phone2');p.license=val('pf_license');p.returnPolicy=val('pf_return');
+ p.currency=val('pf_currency');p.mode=val('pf_mode');
+ S.settings.business=p.nameEn||'ZamaSales';S.settings.taxRate=num('pf_tax');S.settings.pin=val('pf_pin');
+ save();msg('Store profile saved');render();}
+function resetApp(){if(S.settings.pin){const p=prompt('Reset ke liye PIN likhein');if(p!==S.settings.pin){msg('Wrong PIN — reset cancelled');return;}}
+ if(!confirm('SAARA data delete ho jayega. Pehle backup le liya?'))return;
+ if(prompt('Confirm karne ke liye RESET likhein')!=='RESET'){msg('Reset cancelled');return;}
+ localStorage.removeItem(KEY);location.reload();}
+function vPrinter(){const pr=S.settings.printer;
+ return '<h2>Printer Settings</h2><div class="card">'
+ +'<label>Paper size</label><select id="pr_size">'+['58mm','80mm','A4'].map(s=>'<option '+(pr.size===s?'selected':'')+'>'+s+'</option>').join('')+'</select>'
+ +'<label>Copies</label><input id="pr_copies" type="number" value="'+pr.copies+'">'
+ +'<label><input type="checkbox" id="pr_auto" style="width:auto" '+(pr.autoPrint?'checked':'')+'> Checkout par auto print</label>'
+ +'<button class="btn" onclick="S.settings.printer={size:val(\'pr_size\'),copies:num(\'pr_copies\')||1,autoPrint:$(\'pr_auto\').checked};save();msg(\'Printer settings saved\')">Save</button>'
+ +'<button class="btn btn2" onclick="printPage()">🖨 Test Print</button>'
+ +'<p class="muted">Bluetooth thermal printer Android print dialog se select hota hai (printer pehle phone Settings mein pair karein).</p></div>';}
+function vLink(){return '<h2>Link Device</h2><div class="card">'
+ +'<p>Abhi data <b>Local Device Storage</b> par hai — doosra device link nahi hai.</p>'
+ +'<p class="muted">Staff logins aur multi-device sync Supabase connect honay par ayenge (schema tayyar hai). Tab tak backup file WhatsApp se doosre phone par bhej kar Restore kar sakte hain — ek waqt mein ek hi phone par entry karein taake data overwrite na ho.</p>'
+ +'<button class="btn" onclick="shareBackup()">WhatsApp par Backup Bhejein</button>'
+ +'<button class="btn btn2" onclick="go(\'settings\')">Store Settings</button></div>';}
+function vExpenses(){return '<h2>Expenses</h2><div class="card">'
+ +'<label>Expense title</label><input id="exp_title"><div class="row"><div><label>Amount</label><input id="exp_amt" type="number"></div>'
+ +'<div><label>Date</label><input id="exp_date" type="date" value="'+today()+'"></div></div>'
+ +'<button class="btn" onclick="addExpense()">＋ Add Expense</button></div>'
+ +'<div class="card">'+(S.expenses.length?[...S.expenses].reverse().map(e=>'<div class="row"><span>'+esc(e.title)+'<br><span class="muted">'+dmy(e.date)+'</span></span><b class="auto">'+rs(e.amount)+'</b></div>').join(''):'<p class="muted">No expenses yet.</p>')+'</div>';}
+function addExpense(){if(!val('exp_title')||num('exp_amt')<=0){msg('Title aur amount lazmi');return;}
+ S.expenses.push({id:'exp_'+Date.now().toString(36),title:val('exp_title'),amount:num('exp_amt'),date:val('exp_date')||today()});
+ save();msg('Expense saved');render();}
+function saveTextFile(name,text){if(window.Android&&Android.saveFile)Android.saveFile(name,text);
+ else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/plain'}));a.download=name;a.click();}}
+function csvCell(x){x=String(x==null?'':x);return /[",\n]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x;}
+function exportStockCsv(){const head=['name','nameUr','generic','company','category','barcode','sku','rack','batch','expiry','qty','purchasePrice','retailPrice','wholesalePrice','minStock','stripsPerBox','tabsPerStrip'];
+ const rows=[head.join(',')];
+ S.medicines.forEach(m=>{const batches=S.batches.filter(b=>b.medicineId===m.id&&b.qty>0);
+  const tps=(m.units&&m.units.Strip)||1,spb=m.units&&m.units.Box?Math.round(m.units.Box/tps):1;
+  const base=[m.name,m.nameUr||'',m.generic||'',m.manufacturer||'',m.category||'',m.barcode||'',m.sku||'',m.rack||''];
+  if(batches.length)batches.forEach(b=>rows.push(base.concat([b.batchNo,b.expiry,b.qty,b.purchasePrice,m.retailPrice,m.wholesalePrice,m.minStock,spb,tps]).map(csvCell).join(',')));
+  else rows.push(base.concat(['','',0,m.purchasePrice,m.retailPrice,m.wholesalePrice,m.minStock,spb,tps]).map(csvCell).join(','));});
+ saveTextFile('zamasales-stock-sheet.csv',rows.join('\n'));msg('Stock sheet saved to Downloads');}
+function downloadSampleCsv(){saveTextFile('zamasales-sample-import.csv',
+ 'name,nameUr,generic,company,category,barcode,sku,rack,batch,expiry,qty,purchasePrice,retailPrice,wholesalePrice,minStock,stripsPerBox,tabsPerStrip\n'
+ +'Example Medicine,,Example Generic,Example Company,Tablets,1234567890123,EX-1,A1,B-001,2027-12-31,100,9,11,10,20,10,10\n');}
+function exportReportCsv(){const st=periodStats();
+ const rows=[['ZamaSales Report',repRange,st.f,st.to],['Period Sales',st.saleAmt],['Purchase Cost',st.cost],
+ ['Gross Profit',st.profit],['Margin %',st.margin.toFixed(1)],['Avg Daily Sales',st.avgDaily.toFixed(2)],[],
+ ['Invoice','Date','Customer','Total','Cost','Profit','Paid','Balance']];
+ st.sales.forEach(i=>rows.push([i.number,i.date,i.customer,i.total,i.cost,i.grossProfit,i.paid,i.balance]));
+ saveTextFile('zamasales-report.csv',rows.map(r=>r.map(csvCell).join(',')).join('\n'));msg('Report saved');}
+function exportBackup(kind){const text=JSON.stringify(S,null,1);
+ saveTextFile('zamasales-backup-'+today()+'.'+kind,text);msg('Backup saved to Downloads');}
+function shareBackup(){const text='ZamaSales Backup '+today()+'\n'+JSON.stringify(S);
+ if(text.length>60000){msg('Backup bara hai — JSON file download karke WhatsApp par attach karein');exportBackup('json');return;}
+ openExternal('https://wa.me/?text='+encodeURIComponent(text));}
+let fileTarget='';
+function pickTextFile(target){fileTarget=target;
+ if(window.Android&&Android.pickFile)Android.pickFile('text');
+ else{const inp=document.createElement('input');inp.type='file';
+  inp.onchange=()=>{const f=inp.files[0];if(!f)return;const r=new FileReader();
+   r.onload=()=>window.onFilePicked(String(r.result));r.readAsText(f);};inp.click();}}
+function pickImageFile(target){fileTarget=target;
+ if(window.Android&&Android.pickFile)Android.pickFile('image');
+ else{const inp=document.createElement('input');inp.type='file';inp.accept='image/*';
+  inp.onchange=()=>{const f=inp.files[0];if(!f)return;const r=new FileReader();
+   r.onload=()=>window.onImagePicked(String(r.result));r.readAsDataURL(f);};inp.click();}}
+window.onFilePicked=function(text){if(fileTarget==='csv')importCsv(text);else window.onBackupImported(text);};
+window.onImagePicked=function(dataUrl){if(fileTarget==='logo'){S.profile.logo=dataUrl;save();msg('Logo saved');render();}
+ else if(fileTarget==='purphoto'){purPhoto=dataUrl;render();}
+ else if(fileTarget==='billocr'){purPhoto=dataUrl;view='purchase';runBillOcr(dataUrl);}};
+window.onBackupImported=function(text){try{const d=JSON.parse(text);
+ if(!d||!Array.isArray(d.medicines))throw new Error('Yeh ZamaSales backup nahi lagta');
+ if(!confirm('Restore karne se maujooda data replace ho jayega. Continue?'))return;
+ S=C.migrate(d);ensure();save();msg('Backup restored');view='dashboard';render();
+ }catch(e){msg('Restore failed: '+e.message);}};
+function parseCsv(text){const rows=[];let row=[],cell='',q=false;
+ for(let i=0;i<text.length;i++){const c=text[i];
+  if(q){if(c==='"'){if(text[i+1]==='"'){cell+='"';i++;}else q=false;}else cell+=c;}
+  else if(c==='"')q=true;else if(c===','){row.push(cell);cell='';}
+  else if(c==='\n'){row.push(cell);rows.push(row);row=[];cell='';}
+  else if(c!=='\r')cell+=c;}
+ if(cell||row.length){row.push(cell);rows.push(row);}
+ return rows.filter(r=>r.some(c=>c.trim()));}
+function importCsv(text){try{const rows=parseCsv(text);if(rows.length<2)throw new Error('CSV khaali hai');
+ const head=rows[0].map(h=>h.trim());const ix=n=>head.indexOf(n);let added=0,updated=0;
+ for(const r of rows.slice(1)){const get=n=>ix(n)>=0?String(r[ix(n)]||'').trim():'';
+  const name=get('name');if(!name)continue;
+  const tps=parseFloat(get('tabsPerStrip'))||10,spb=parseFloat(get('stripsPerBox'))||10;
+  const data={name,nameUr:get('nameUr'),generic:get('generic'),manufacturer:get('company'),
+   category:get('category')||'General',barcode:get('barcode'),sku:get('sku'),rack:get('rack'),
+   purchasePrice:parseFloat(get('purchasePrice'))||0,retailPrice:parseFloat(get('retailPrice'))||0,
+   wholesalePrice:parseFloat(get('wholesalePrice'))||0,minStock:parseFloat(get('minStock'))||0,
+   units:{Piece:1,Strip:tps,Box:spb*tps}};
+  let m=S.medicines.find(x=>x.name.toLowerCase()===name.toLowerCase());
+  if(m){C.updateMedicine(S,m.id,data);updated++;}else{m=C.addMedicine(S,data);added++;}
+  const qty=parseFloat(get('qty'))||0;
+  if(qty>0)C.purchase(S,{supplier:'CSV Import',items:[{medicineId:m.id,qty,unit:'Piece',
+   batchNo:get('batch')||'CSV',expiry:get('expiry')||'2099-12-31',purchasePrice:data.purchasePrice,retailPrice:data.retailPrice}],
+   paid:qty*data.purchasePrice});}
+ save();msg('CSV import: '+added+' added, '+updated+' updated');render();
+ }catch(e){msg('CSV import failed: '+e.message);}}
+let chatLog=[];
+function aiMode(){return (S.settings.aiEndpoint&&S.settings.aiKey)?'online':'offline';}
+function vAssistant(){const mode=aiMode();
+ return '<h2>🤖 ZamaSales AI Assistant</h2>'
+ +'<div class="card"><span class="pill '+(mode==='online'?'':'amber')+'">'+(mode==='online'?'🌐 Online Mode':'📴 Offline Mode')+'</span>'
+ +'<p class="muted">'+(mode==='online'
+  ?'Online AI connected hai (owner ki apni key). Data sawal phir bhi pehle isi phone ke asal data se check hotay hain.'
+  :'Offline mode: tamam jawab isi phone ke asal data se miltay hain, koi data bahar nahi jata. Online AI ke liye Store Settings mein apna endpoint + key likhein.')+'</p>'
+ +'<div class="chips">'+['Aaj ki sales kitni hai?','Low stock konsa hai?','Expiry alerts batao','Sale kaise karun?','Medicine kaise add karun?','Invoice kaise banta hai?','Backup kaise lun?']
+  .map(q=>'<button class="chip" onclick="askAI(\''+q.replace(/'/g,"\\'")+'\')">'+q+'</button>').join('')+'</div>'
+ +'<div id="chatBox">'+(chatLog.length?chatLog.map(m=>'<div style="margin:8px 0;text-align:'+(m.who==='user'?'right':'left')+'">'
+  +'<span style="display:inline-block;max-width:88%;padding:10px 13px;border-radius:14px;white-space:pre-wrap;text-align:left;'
+  +(m.who==='user'?'background:#0a7a4b;color:#fff':'background:#eef4f0;color:#16241c')+'">'+esc(m.text)+'</span></div>').join('')
+  :'<p class="muted">Salam! Main ZamaSales AI Assistant hoon. App use karna seekhna ho ya apne data ka sawal ho — Roman Urdu ya English mein pooch lein. Masalan: “Panadol ka stock kitna hai?”</p>')+'</div>'
+ +'<div class="row"><input id="aiQ" placeholder="Apna sawal likhein… / Ask anything…" onkeydown="if(event.key===\'Enter\')askAI()">'
+ +'<button class="btn auto" style="width:auto;margin:0;padding:12px 20px" onclick="askAI()">Send</button></div></div>';}
+function askAI(q){q=(q||val('aiQ')||'').trim();if(!q)return;
+ chatLog.push({who:'user',text:q});view='assistant';render();
+ const local=aiLocalAnswer(q);
+ if(local){chatLog.push({who:'bot',text:local});render();return;}
+ if(aiMode()==='online'){chatLog.push({who:'bot',text:'Online AI se pooch raha hoon…'});render();
+  aiOnline(q).then(ans=>{chatLog[chatLog.length-1]={who:'bot',text:ans};render();})
+  .catch(e=>{chatLog[chatLog.length-1]={who:'bot',text:'Online AI jawab nahi de saka ('+e.message+'). Offline mode mein data/help sawal phir bhi chaltay hain.'};render();});
+  return;}
+ chatLog.push({who:'bot',text:'Yeh sawal offline mode mein mere paas nahi hai. Main yeh bata sakta hoon:\n• Aaj/mahine ki sales aur profit\n• Kisi medicine ka stock (masalan “Panadol stock”)\n• Low stock, expiry alerts\n• Customer/supplier balance\n• Recent invoices\n• App use karna: sale, medicine add, purchase, invoice, backup, clinic token\n\nOnline AI chahiye to Store Settings mein apna AI endpoint + key likh dein.'});
+ render();}
+async function aiOnline(q){const url=S.settings.aiEndpoint.replace(/\/$/,'');
+ const endpoint=/chat\/completions$/.test(url)?url:url+'/chat/completions';
+ const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+S.settings.aiKey},
+  body:JSON.stringify({model:S.settings.aiModel||'gpt-4o-mini',messages:[
+   {role:'system',content:'You are ZamaSales AI Assistant inside a pharmacy POS app named ZamaSales. Answer briefly in the same language as the user (Roman Urdu or English). Never invent the user business data.'},
+   {role:'user',content:q}]})});
+ if(!r.ok)throw new Error('HTTP '+r.status);
+ const d=await r.json();
+ const ans=d.choices&&d.choices[0]&&d.choices[0].message&&d.choices[0].message.content;
+ if(!ans)throw new Error('Empty response');
+ return ans;}
+function aiLocalAnswer(raw){const q=raw.toLowerCase();const r=C.report(S);const bal=C.balances(S);
+ const has=(...ws)=>ws.some(w=>q.includes(w));
+ // --- Help / how-to ---
+ if(has('sale kaise','sell','bech','pos kaise','how to sell','sale add'))
+  return 'Sale karne ka tareeqa:\n1. Neeche POS Sale dabayein.\n2. Search mein medicine ka naam likhein (P, phir Pan…) ya card par tap karein — har tap par +1 add hota hai.\n3. T/S/B chips se Tablet/Strip/Box chunein.\n4. Neeche green Cart bar dabayein.\n5. Walk-in ya Credit chunein, discount, Cash/Card/Khata, cash received likhein — change khud aa jayega.\n6. Checkout & Print dabayein. Invoice ban jayega aur stock khud kam ho jayega.';
+ if(has('medicine add','dawai add','add medicine','nayi medicine','medicine kaise'))
+  return 'Medicine add karna:\n1. Inventory tab kholein.\n2. ＋ Add Medicine dabayein.\n3. Category, English/Urdu naam, generic, company, rack, barcode likhein.\n4. Packaging mein Strips/Box aur Tabs/Strip likhein, Box purchase/sale rate likhne se strip aur piece rate khud ban jayega.\n5. Min stock aur opening stock (batch/expiry/qty) likh kar Save karein.';
+ if(has('purchase kaise','kharid','stock add','supplier se'))
+  return 'Purchase / stock lana:\n1. Dashboard se New Purchase (blue button) ya Suppliers tab.\n2. Supplier ka naam aur invoice number likhein.\n3. Search karke medicines add karein, qty/unit/rate/batch/expiry likhein.\n4. Bill photo attach kar sakte hain.\n5. Paid amount likh kar Save — stock barh jayega, baqi rakam supplier payable mein aa jayegi.';
+ if(has('invoice kaise','invoice banta','bill kaise','print'))
+  return 'Invoice khud banta hai jab aap POS se Checkout karte hain. Phir:\n• Invoices tab mein tamam invoices miltay hain, date filter ke saath.\n• Invoice khol kar Print / Save PDF ya WhatsApp Share kar sakte hain.\n• Ghalti ho to Sales Return ya Cancel Invoice (stock wapas aa jata hai, record delete nahi hota).';
+ if(has('backup','restore'))
+  return 'Backup: side menu (☰) → Backup ya Store Settings → Universal Backup. JSON/TXT file download karein ya WhatsApp par bhej dein. Restore ke liye wahi file select karein — maujooda data replace ho jayega, is liye pehle confirm poochta hai.';
+ if(has('token','clinic','opd'))
+  return 'Clinic token:\n1. Dashboard → Clinic & Tokens.\n2. Services tab mein pehle service + fee add karein.\n3. Tokens tab mein patient naam, service, doctor, fee likh kar Issue Token.\n4. Kaam ho jaye to Done & Collect — fee clinic income mein record hogi, aur service mein dispense medicine ho to uska invoice ban kar stock kat jayega.';
+ if(has('khata','credit sale','udhar'))
+  return 'Customer Khata:\n• Credit sale ke liye POS checkout mein Credit / Khata chunein aur customer naam lazmi likhein.\n• Side menu → Customer Khata mein har customer ka balance aur ledger milta hai.\n• Wahan payment record karne se balance kam ho jata hai.';
+ if(has('report','profit report'))
+  return 'Reports: Dashboard → Sales Reports. Upar date chips hain (Today, 7/15/30 Days, This Month, Custom). Period sales, purchase cost, gross profit + margin, avg daily aur daily breakdown milta hai. Hide amounts se rakam chhupa sakte hain, CSV export bhi hai.';
+ if(has('scan','barcode'))
+  return 'Scan: POS ya Inventory mein 📷 Scan dabayein. Agar phone mein scanner app hai to camera khulega, warna barcode type kar dein — USB scanner se bhi type ho jata hai. Barcode medicine add karte waqt save karna zaroori hai.';
+ if(has('store profile','logo','license','settings'))
+  return 'Store Profile: upar right button ya side menu → Store Settings. Logo, English/Urdu naam, tagline, address, phone, drug license, return policy, currency, Medical Store/Pharmacy mode aur PIN yahan set hota hai. Yeh sab invoice par print hota hai.';
+ // --- Data questions (real local data only) ---
+ if(has('aaj ki sale','today sale','aaj sale','sales kitni','sale kitni'))
+  return 'Aaj ki sales: '+rs(r.salesToday)+'\nAaj ka profit: '+rs(r.profitToday)+'\nClinic income aaj: '+rs(clinicIncomeBetween(today(),today()));
+ if(has('mahine','month','monthly'))
+  return 'Is mahine ki sales: '+rs(r.salesMonth)+'\nIs mahine ka profit: '+rs(r.profitMonth);
+ if(has('profit','munafa'))
+  return 'Aaj ka profit: '+rs(r.profitToday)+'\nMahine ka profit: '+rs(r.profitMonth)+'\nTotal gross profit: '+rs(r.grossProfit)+'\nExpenses: '+rs(r.expenses)+'\nNet profit: '+rs(r.netProfit);
+ if(has('low stock','kam stock','khatam'))
+  return r.low.length?('Low stock medicines ('+r.low.length+'):\n'+r.low.map(x=>'• '+x.name+' — stock '+x.stock+' (min '+x.min+')').join('\n'))
+   :'Koi medicine low stock par nahi hai. 👍';
+ if(has('expiry','expire'))
+  {const e=r.expiry;const fmt=a=>a.length?a.map(x=>'• '+x.name+' batch '+x.batchNo+' — '+x.qty+' pcs, exp '+dmy(x.expiry)).join('\n'):'koi nahi';
+   return 'Expired:\n'+fmt(e.expired)+'\n\n30 din mein expire:\n'+fmt(e.d30)+'\n\n60 din mein:\n'+fmt(e.d60)+'\n\n90 din mein:\n'+fmt(e.d90);}
+ if(has('recent invoice','last invoice','akhri invoice','recent sale'))
+  {const recent=[...S.sales].reverse().slice(0,5);
+   return recent.length?('Recent invoices:\n'+recent.map(i=>'• '+i.number+' — '+i.customer+' — '+rs(i.total)+' ('+dmy(i.date)+')'+(i.cancelled?' Cancelled':'')).join('\n'))
+    :'Abhi tak koi sale invoice nahi bana.';}
+ if(has('receivable','customer balance','khata balance','lena hai'))
+  {const rows=Object.entries(bal.customers).filter(([,v])=>v>0);
+   return 'Customers se total lena hai: '+rs(r.receivables)+(rows.length?'\n'+rows.map(([n,v])=>'• '+n+': '+rs(v)).join('\n'):'');}
+ if(has('payable','supplier balance','dena hai'))
+  {const rows=Object.entries(bal.suppliers).filter(([,v])=>v>0);
+   return 'Suppliers ko total dena hai: '+rs(r.payables)+(rows.length?'\n'+rows.map(([n,v])=>'• '+n+': '+rs(v)).join('\n'):'');}
+ if(has('stock value','inventory value','total medicine','kitni medicine'))
+  return 'Total medicines: '+S.medicines.length+'\nStock ki qeemat (purchase cost par): '+rs(r.invValue)+'\nSuppliers: '+S.suppliers.length+', Customers: '+S.customers.length;
+ if(has('cash balance','cash kitna'))
+  return 'Cash balance (hisab ke mutabiq): '+rs(r.cashBalance);
+ // Medicine stock lookup by name in question
+ const med=S.medicines.find(m=>q.includes(m.name.toLowerCase()))
+  ||C.searchMedicines(S,raw.replace(/stock|kitna|hai|ka|ki|quantity|qty|\?/gi,'').trim(),1)[0];
+ if(med&&(has('stock','quantity','qty','kitna','price','rate','qeemat')||q.includes(med.name.toLowerCase())))
+  {const b=fefoBatch(med.id);
+   return med.name+(med.generic?' ('+med.generic+')':'')+'\nStock: '+stock(med.id)+' pieces'
+   +'\nSale price: '+rs(med.retailPrice)+' / piece, Purchase: '+rs(med.purchasePrice)
+   +(b?'\nPehla batch (FEFO): '+b.batchNo+', expiry '+dmy(b.expiry):'\nKoi unexpired batch nahi hai.')
+   +(med.rack?'\nRack: '+med.rack:'');}
+ // Party balance by name
+ const party=[...S.customers.map(p=>({n:p.name,v:bal.customers[p.name]||0,t:'Customer'})),
+              ...S.suppliers.map(p=>({n:p.name,v:bal.suppliers[p.name]||0,t:'Supplier'}))]
+  .find(p=>q.includes(p.n.toLowerCase()));
+ if(party)return party.t+' '+party.n+' ka balance: '+rs(party.v);
+ if(has('salam','hello','hi ','assalam'))
+  return 'Wa alaikum assalam! Main ZamaSales AI Assistant hoon. Pooch lein: aaj ki sales, kisi medicine ka stock, low stock, expiry, balance — ya app use karna seekh lein.';
+ return null;}
+
+/* ===== Bill Photo Automatic Entry (OCR) v1.5.0 =====
+   Photo/scan supplier bill -> OCR text -> parsed items -> REVIEW screen.
+   Nothing is saved until user checks/corrects and taps Save. */
+let billReview=null,billOcrBusy=false,billOcrStatus='';
+function parseBillText(text){
+ const out={supplier:'',invoiceNo:'',date:'',total:0,discount:0,tax:0,items:[],raw:text||''};
+ const lines=String(text||'').split(/\n+/).map(l=>l.replace(/\s+/g,' ').trim()).filter(Boolean);
+ const num=s=>parseFloat(String(s).replace(/,/g,''))||0;
+ for(const line of lines){
+  const low=line.toLowerCase();
+  let m;
+  if(!out.invoiceNo&&(m=line.match(/(?:invoice|inv|bill)\s*(?:no\.?|#|number)?\s*[:\-]?\s*([A-Z0-9][A-Z0-9\-\/]{2,})/i)) )out.invoiceNo=m[1];
+  if(!out.date&&(m=line.match(/(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})/))){
+   let d=+m[1],mo=+m[2];if(mo>12&&d<=12){const t=d;d=mo;mo=t;}
+   if(d>=1&&d<=31&&mo>=1&&mo<=12)out.date=m[3]+'-'+String(mo).padStart(2,'0')+'-'+String(d).padStart(2,'0');}
+  if(/(grand\s*total|net\s*(total|amount|payable)|total\s*(amount|payable)?)\b/.test(low)&&!/sub/.test(low)){
+   const ns=line.match(/[\d,]+(?:\.\d+)?/g);if(ns)out.total=num(ns[ns.length-1]);continue;}
+  if(/discount/.test(low)){const ns=line.match(/[\d,]+(?:\.\d+)?/g);if(ns)out.discount=num(ns[ns.length-1]);continue;}
+  if(/\b(tax|gst|vat)\b/.test(low)){const ns=line.match(/[\d,]+(?:\.\d+)?/g);if(ns)out.tax=num(ns[ns.length-1]);continue;}
+  if(/(sub\s*total|balance|paid|received|change|thank|phone|address|qty\s+rate|item\s+qty|description)/.test(low))continue;
+  // expiry / batch tokens inside the line
+  let expiry='',batch='';
+  let rest=line;
+  if(m=rest.match(/(?:exp(?:iry)?\.?\s*[:\-]?\s*)(\d{1,2})[\/\-.](\d{4})/i)){expiry=m[2]+'-'+String(+m[1]).padStart(2,'0')+'-28';rest=rest.replace(m[0],' ');}
+  else if(m=rest.match(/(?:exp(?:iry)?\.?\s*[:\-]?\s*)(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})/i)){expiry=m[3]+'-'+String(+m[2]).padStart(2,'0')+'-'+String(+m[1]).padStart(2,'0');rest=rest.replace(m[0],' ');}
+  if(m=rest.match(/(?:batch|b\.?\s*no\.?|lot)\s*[:\-#]?\s*([A-Z0-9][A-Z0-9\-]{2,})/i)){batch=m[1];rest=rest.replace(m[0],' ');}
+  rest=rest.replace(/\s+/g,' ').trim();
+  // Name Qty Rate Amount  |  Name Qty Rate  |  Name Amount
+  let mm=rest.match(/^(.+?)\s+(\d+(?:\.\d+)?)\s+([\d,]+(?:\.\d+)?)\s+([\d,]+(?:\.\d+)?)$/);
+  let name='',qty=0,rate=0;
+  if(mm){name=mm[1];qty=num(mm[2]);rate=num(mm[3]);const amt=num(mm[4]);
+   if(qty>0&&rate>0&&Math.abs(qty*rate-amt)>Math.max(2,amt*0.05)){ // maybe Name Rate Qty Amount
+    if(Math.abs(num(mm[3])*num(mm[2])-amt)<=Math.max(2,amt*0.05)){} // same product, keep
+    else if(amt>0&&qty>0)rate=Math.round(amt/qty*100)/100;}}
+  else if(mm=rest.match(/^(.+?)\s+(\d+(?:\.\d+)?)\s+([\d,]+(?:\.\d+)?)$/)){name=mm[1];qty=num(mm[2]);rate=num(mm[3]);}
+  else continue;
+  name=name.replace(/^[\d\.\)\-\s]+/,'').replace(/[^A-Za-z0-9 \-\+\/\(\)\.]/g,'').trim();
+  if(name.length<3||qty<=0||rate<0)continue;
+  if(/^(total|subtotal|discount|tax|amount|balance|paid)$/i.test(name))continue;
+  out.items.push({name,qty,rate,batch,expiry,include:true});
+ }
+ if(!out.supplier&&lines.length){const first=lines.find(l=>/[A-Za-z]{3}/.test(l)&&!/(invoice|bill|date|total)/i.test(l));if(first)out.supplier=first.slice(0,60);}
+ return out;}
+async function runBillOcr(dataUrl){
+ billOcrBusy=true;billOcrStatus='📷 Bill parh raha hoon… pehli dafa thoda waqt lagega.';render();
+ try{
+  if(!window.Tesseract){await new Promise((res,rej)=>{const sc=document.createElement('script');
+   sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';sc.onload=res;sc.onerror=()=>rej(new Error('OCR load nahi hua'));document.head.appendChild(sc);});}
+  const worker=await Tesseract.createWorker('eng',1,{
+   logger:m=>{if(m.status==='recognizing text'){billOcrStatus='📷 Bill parh raha hoon… '+Math.round((m.progress||0)*100)+'%';
+    const el=document.getElementById('billOcrStatus');if(el)el.textContent=billOcrStatus;}}});
+  const {data}=await worker.recognize(dataUrl);
+  await worker.terminate();
+  billReview=parseBillText(data.text||'');
+  billOcrStatus=billReview.items.length
+   ?'✅ '+billReview.items.length+' items mile. Neeche check karke theek karein, phir Save dabayein. OCR galti kar sakta hai — qty/rate lazmi check karein.'
+   :'⚠ Bill se items saaf nahi parhe gaye. Saaf, seedhi photo dobara lein ya items haath se add karein.';
+ }catch(e){billReview=null;billOcrStatus='❌ OCR nahi chala: '+e.message+' — items haath se add kar lein.';}
+ billOcrBusy=false;render();}
+function billReviewHtml(){
+ if(billOcrBusy||billOcrStatus)return '<div class="card" style="background:#fffbeb;border:2px solid #f59e0b"><p id="billOcrStatus"><b>'+esc(billOcrStatus)+'</b></p></div>'+(billReview?billReviewForm():'');
+ return billReview?billReviewForm():'';}
+function billReviewForm(){const b=billReview;if(!b)return '';
+ const itemsTotal=b.items.filter(i=>i.include).reduce((a,i)=>a+(+i.qty||0)*(+i.rate||0),0);
+ return '<div class="card" style="border:2px solid #16a34a"><h3>🧾 Bill Review — Save se pehle check karein</h3>'
+ +'<p class="muted">OCR ne jo parha woh neeche hai. Naam, qty, rate, batch, expiry theek karke Save dabayein. Jo item nahi chahiye uska tick hata dein. Save se pehle kuch bhi stock mein add nahi hoga.</p>'
+ +'<div class="row"><div><label>Supplier</label><input id="br_sup" value="'+esc(b.supplier)+'"></div>'
+ +'<div><label>Invoice no</label><input id="br_inv" value="'+esc(b.invoiceNo)+'"></div>'
+ +'<div><label>Date</label><input id="br_date" type="date" value="'+(b.date||today())+'"></div></div>'
+ +(b.items.length?b.items.map((it,i)=>'<div class="card" style="background:#f6faf7">'
+   +'<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" style="width:auto" '+(it.include?'checked':'')+' onchange="billReview.items['+i+'].include=this.checked;render()"> <b>Item '+(i+1)+'</b></label>'
+   +'<label>Medicine name</label><input value="'+esc(it.name)+'" onchange="billReview.items['+i+'].name=this.value">'
+   +'<div class="row"><div><label>Qty</label><input type="number" value="'+it.qty+'" onchange="billReview.items['+i+'].qty=parseFloat(this.value)||0;render()"></div>'
+   +'<div><label>Rate / piece</label><input type="number" value="'+it.rate+'" onchange="billReview.items['+i+'].rate=parseFloat(this.value)||0;render()"></div>'
+   +'<div><label>Amount</label><input value="'+rs((+it.qty||0)*(+it.rate||0))+'" disabled></div></div>'
+   +'<div class="row"><div><label>Batch no</label><input value="'+esc(it.batch)+'" onchange="billReview.items['+i+'].batch=this.value"></div>'
+   +'<div><label>Expiry</label><input type="date" value="'+it.expiry+'" onchange="billReview.items['+i+'].expiry=this.value"></div></div></div>').join('')
+  :'<p class="muted">Koi item nahi mila.</p>')
+ +'<div class="row"><div><label>Discount</label><input id="br_disc" type="number" value="'+(b.discount||0)+'"></div>'
+ +'<div><label>Tax</label><input id="br_tax" type="number" value="'+(b.tax||0)+'"></div>'
+ +'<div><label>Paid amount</label><input id="br_paid" type="number" value="0"></div></div>'
+ +'<p class="r">Items total <b>'+rs(itemsTotal)+'</b>'+(b.total?' • Bill par total <b>'+rs(b.total)+'</b>':'')+'</p>'
+ +'<button class="btn" onclick="saveBillReview()">✅ Check Ho Gaya — Purchase Save Karein (Stock Barhega)</button>'
+ +'<button class="btn btn2" onclick="billReview=null;billOcrStatus=\'\';render()">Cancel — Kuch Save Nahi Hoga</button>'
+ +'<details><summary class="muted">OCR ka parha hua text dekhein</summary><pre style="white-space:pre-wrap;font-size:12px">'+esc(b.raw||'')+'</pre></details></div>';}
+function saveBillReview(){try{
+ const b=billReview;if(!b)throw new Error('Bill review khaali hai');
+ const sup=(document.getElementById('br_sup')||{}).value||b.supplier;
+ if(!sup||!sup.trim())throw new Error('Supplier name lazmi hai');
+ const chosen=b.items.filter(i=>i.include&&i.name.trim()&&+i.qty>0);
+ if(!chosen.length)throw new Error('Kam az kam ek item tick karein');
+ const items=chosen.map(it=>{
+  let med=S.medicines.find(m=>m.name.toLowerCase()===it.name.trim().toLowerCase())
+   ||S.medicines.find(m=>m.name.toLowerCase().includes(it.name.trim().toLowerCase())||it.name.trim().toLowerCase().includes(m.name.toLowerCase()));
+  if(!med)med=C.addMedicine(S,{name:it.name.trim(),category:'Tablets',purchasePrice:+it.rate||0,retailPrice:0,wholesalePrice:0,units:{Piece:1}});
+  return {medicineId:med.id,qty:+it.qty,unit:'Piece',batchNo:it.batch||'—',
+   expiry:it.expiry||'2099-12-31',purchasePrice:+it.rate||0,retailPrice:med.retailPrice};});
+ const inv=C.purchase(S,{supplier:sup.trim(),
+  invoiceNo:(document.getElementById('br_inv')||{}).value||b.invoiceNo,
+  date:(document.getElementById('br_date')||{}).value||b.date||today(),items,
+  discount:num('br_disc'),tax:num('br_tax'),paid:num('br_paid')});
+ if(purPhoto)inv.photo=purPhoto;
+ billReview=null;billOcrStatus='';purPhoto='';save();
+ msg('✅ Bill entry save ho gayi: '+inv.number+' total '+rs(inv.total)+' — stock barh gaya, balance '+rs(inv.balance));
+ view='suppliers';render();}catch(e){msg(e.message);}}
+
+save();render();
+</script>
+
+<script>
+/* ===== ZamaSales Web/PWA additions ===== */
+(function(){
+ if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}
+ if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){});
+ var deferred=null;
+ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;showBar(true);});
+ function showBar(canInstall){
+  if(localStorage.getItem('zamasales_install_dismissed'))return;
+  if(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone)return;
+  if(document.getElementById('installbar'))return;
+  var bar=document.createElement('div');bar.id='installbar';
+  bar.style.cssText='position:fixed;left:10px;right:10px;bottom:86px;z-index:60;background:#065f3a;color:#fff;border-radius:14px;padding:12px 14px;box-shadow:0 6px 20px rgba(0,0,0,.3);font-size:14px';
+  bar.innerHTML='<b>📲 ZamaSales ko phone par lagayein</b><br>'+(canInstall?'Install dabayein — home screen par icon ban jayega, app ki tarah khulegi.':'Chrome ke menu (⋮) mein ja kar <b>Add to Home screen / Install app</b> dabayein — icon ban jayega.')
+   +'<div style="display:flex;gap:8px;margin-top:9px">'+(canInstall?'<button id="installbtn" style="flex:1;border:0;border-radius:9px;padding:10px;font-weight:900;background:#fff;color:#065f3a">Install Karein</button>':'')
+   +'<button id="installclose" style="border:0;border-radius:9px;padding:10px 14px;font-weight:800;background:rgba(255,255,255,.18);color:#fff">Band Karein</button></div>';
+  document.body.appendChild(bar);
+  var ib=document.getElementById('installbtn');
+  if(ib)ib.onclick=function(){if(deferred){deferred.prompt();deferred.userChoice.then(function(){deferred=null;bar.remove();});}};
+  document.getElementById('installclose').onclick=function(){localStorage.setItem('zamasales_install_dismissed','1');bar.remove();};
+ }
+ setTimeout(function(){showBar(!!deferred);},2500);
+ /* Camera barcode scanner (web) */
+ window.scanCode=function(target){
+  window._scanTarget=target;
+  function manual(){var code=prompt('Barcode / QR code type karein:');if(code)window.onScanned(code,target);}
+  if(!('BarcodeDetector' in window)||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){manual();return;}
+  var ov=document.createElement('div');
+  ov.style.cssText='position:fixed;inset:0;z-index:100;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px';
+  ov.innerHTML='<video playsinline style="width:100%;max-height:72vh;object-fit:cover"></video><div style="color:#fff;font-weight:800">Barcode camera ke samne rakhein</div><button style="border:0;border-radius:10px;padding:12px 22px;font-weight:900;background:#fff;color:#065f3a">Band Karein / Haath Se Likhein</button>';
+  document.body.appendChild(ov);
+  var video=ov.querySelector('video'),stream=null,stop=false;
+  function close(){stop=true;if(stream)stream.getTracks().forEach(function(t){t.stop();});ov.remove();}
+  ov.querySelector('button').onclick=function(){close();manual();};
+  navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}}).then(function(s){
+   stream=s;video.srcObject=s;video.play();
+   var det=new BarcodeDetector();
+   (function loop(){if(stop)return;det.detect(video).then(function(codes){
+     if(codes&&codes.length){var v=codes[0].rawValue;close();window.onScanned(v,target);return;}
+     requestAnimationFrame(loop);}).catch(function(){requestAnimationFrame(loop);});})();
+  }).catch(function(){close();manual();});
+ };
+})();
+</script>
+</body></html>

@@ -1,0 +1,20 @@
+{
+  "name": "ZamaSales \u2014 Medical Store App",
+  "short_name": "ZamaSales",
+  "description": "Medical store / pharmacy app: fast sale, invoice, stock, expiry alerts, customer khata, bill scan automatic entry.",
+  "lang": "en",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#eef3f0",
+  "theme_color": "#065f3a",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
