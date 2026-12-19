@@ -34,6 +34,7 @@ header p{margin:2px 0 0;font-size:11.5px;color:var(--mut)}
 .rbtn{width:50px;height:50px;border-radius:50%;border:0;font-size:21px;flex:0 0 50px;color:#fff;background:linear-gradient(135deg,#334155,#1e293b);border:1px solid var(--line)}
 #send{background:linear-gradient(135deg,#06b6d4,#8b5cf6);box-shadow:0 0 18px rgba(139,92,246,.5)}
 #callBtn{background:linear-gradient(135deg,#059669,#22d3ee)}
+#wakeBtn.on{background:#dc2626;animation:pulse 1s infinite}
 #mic.listening{background:#dc2626;animation:pulse 1s infinite}
 @keyframes pulse{50%{transform:scale(1.12)}}
 .panel{position:fixed;inset:0;background:rgba(2,4,14,.68);display:none;z-index:20}
@@ -116,7 +117,7 @@ button:active{transform:scale(.97)}button{transition:transform .12s ease,filter 
 <body>
 <header>
   <div class="logo">E</div>
-  <div><h1>E<span class="ver">v1.3.3</span></h1><p id="modeLine">Chat karein — Urdu ya English</p></div>
+  <div><h1>E<span class="ver">v1.4.0</span></h1><p id="modeLine">Chat karein — Urdu ya English</p></div>
   <button class="hbtn" onclick="openHistory()" title="Chat History">🕘</button>
   <button class="hbtn" onclick="showView('More')" title="More">⋯</button>
 </header>
@@ -124,6 +125,7 @@ button:active{transform:scale(.97)}button{transition:transform .12s ease,filter 
 <div id="chat"></div>
 <div id="status"></div>
 <div id="bar">
+  <button class="rbtn" id="wakeBtn" onclick="toggleWake()" title="Hi E suno (app khuli ho to)" style="width:42px;height:42px;flex-basis:42px;font-size:17px">👂</button>
   <button class="rbtn" id="callBtn" onclick="startCall()" title="AI Call">📞</button>
   <button class="rbtn" id="mic" onclick="toggleMic()" title="Bol kar likhein">🎤</button>
   <textarea id="inp" rows="1" placeholder="Message likhein..."></textarea>
@@ -371,6 +373,7 @@ let history=(store.get('history',[])||[]).filter(h=>h&&h.t).slice(-HIST_MAX)
 function saveHistory(){history=history.slice(-HIST_MAX);store.set('history',history);scheduleAutoBackup();}
 function pushHistory(r,text){history.push({r:r,t:String(text).slice(0,4000),ts:Date.now()});saveHistory();if(typeof updateChips==='function')updateChips();}
 let listening=false, liveMode=false, recog=null, callActive=false, speakDoneTimer=null, lastLimitNotice=0;
+let contacts=store.get('contacts',{})||{}; let wakeMode=false;
 if(!store.get('v120chatVoiceFix',false)){settings.voiceOut='0';store.set('settings',settings);store.set('v120chatVoiceFix',true);}
 // v1.2.1 Gemini fix: purana band model khud badal do (user ko kuch karna nahi)
 const GEMINI_MODELS=['gemini-3.5-flash-lite','gemini-3.8-flash','gemini-3.6-flash','gemini-3.1-flash-lite'];
@@ -380,7 +383,7 @@ if(isGemini()&&GEMINI_OLD.includes((settings.apiModel||'').trim())){
   settings.apiModel=GEMINI_MODELS[0];store.set('settings',settings);
 }
 
-const CHIPS=['Subah 6 baje alarm lagao','What is science?','Ek joke sunao','Tasveer banao: paharon par sunset'];
+const CHIPS=['Hi E, open TikTok','Subah 6 baje alarm lagao','How is the weather?','Tasveer banao: paharon par sunset'];
 CHIPS.forEach(c=>{const b=document.createElement('button');b.className='chip';b.textContent=c;b.onclick=()=>ask(c);$('chips').appendChild(b)});
 function updateChips(){const c=$('chips');if(c)c.style.display=history.length?'none':'flex';}
 function openHistory(){showView('More');setTimeout(()=>{const el=$('histCard');if(el)el.scrollIntoView({behavior:'smooth'});},80);}
@@ -498,11 +501,180 @@ function safeCalc(expr){
   try{const v=Function('"use strict";return('+e.replace(/(\d+(?:\.\d+)?)%/g,'($1/100)')+')')();
     return (typeof v==='number'&&isFinite(v))?v:null}catch(err){return null}
 }
+
+/* ---------- Siri-style commands: apps kholna, call, wake word ---------- */
+const APPS={
+ 'tiktok':{name:'TikTok',pkgs:['com.zhiliaoapp.musically','com.ss.android.ugc.trill'],url:'https://www.tiktok.com'},
+ 'tik tok':{name:'TikTok',pkgs:['com.zhiliaoapp.musically','com.ss.android.ugc.trill'],url:'https://www.tiktok.com'},
+ 'facebook':{name:'Facebook',pkgs:['com.facebook.katana','com.facebook.lite'],url:'https://www.facebook.com'},
+ 'fb':{name:'Facebook',pkgs:['com.facebook.katana','com.facebook.lite'],url:'https://www.facebook.com'},
+ 'instagram':{name:'Instagram',pkgs:['com.instagram.android'],url:'https://www.instagram.com'},
+ 'insta':{name:'Instagram',pkgs:['com.instagram.android'],url:'https://www.instagram.com'},
+ 'youtube':{name:'YouTube',pkgs:['com.google.android.youtube'],url:'https://www.youtube.com'},
+ 'whatsapp':{name:'WhatsApp',pkgs:['com.whatsapp','com.whatsapp.w4b'],url:'https://wa.me/'},
+ 'whatsapp business':{name:'WhatsApp Business',pkgs:['com.whatsapp.w4b','com.whatsapp'],url:'https://wa.me/'},
+ 'chrome':{name:'Chrome',pkgs:['com.android.chrome'],url:'https://www.google.com'},
+ 'google':{name:'Google',pkgs:['com.google.android.googlequicksearchbox','com.android.chrome'],url:'https://www.google.com'},
+ 'gmail':{name:'Gmail',pkgs:['com.google.android.gm'],url:'https://mail.google.com'},
+ 'maps':{name:'Google Maps',pkgs:['com.google.android.apps.maps'],url:'https://maps.google.com'},
+ 'google maps':{name:'Google Maps',pkgs:['com.google.android.apps.maps'],url:'https://maps.google.com'},
+ 'play store':{name:'Play Store',pkgs:['com.android.vending'],url:'https://play.google.com/store'},
+ 'playstore':{name:'Play Store',pkgs:['com.android.vending'],url:'https://play.google.com/store'},
+ 'telegram':{name:'Telegram',pkgs:['org.telegram.messenger'],url:'https://web.telegram.org'},
+ 'snapchat':{name:'Snapchat',pkgs:['com.snapchat.android'],url:'https://www.snapchat.com'},
+ 'messenger':{name:'Messenger',pkgs:['com.facebook.orca'],url:'https://www.messenger.com'},
+ 'capcut':{name:'CapCut',pkgs:['com.lemon.lvoverseas'],url:'https://www.capcut.com'},
+ 'twitter':{name:'X (Twitter)',pkgs:['com.twitter.android'],url:'https://x.com'},
+ 'x':{name:'X (Twitter)',pkgs:['com.twitter.android'],url:'https://x.com'},
+ 'linkedin':{name:'LinkedIn',pkgs:['com.linkedin.android'],url:'https://www.linkedin.com'},
+ 'spotify':{name:'Spotify',pkgs:['com.spotify.music'],url:'https://open.spotify.com'},
+ 'netflix':{name:'Netflix',pkgs:['com.netflix.mediaclient'],url:'https://www.netflix.com'},
+ 'daraz':{name:'Daraz',pkgs:['com.daraz.android'],url:'https://www.daraz.pk'},
+ 'easypaisa':{name:'Easypaisa',pkgs:['pk.com.telenor.phoenix'],url:'https://easypaisa.com.pk'},
+ 'jazzcash':{name:'JazzCash',pkgs:['com.techlogix.mobilinkcustomer'],url:'https://www.jazzcash.com.pk'},
+ 'camera':{name:'Camera',special:'camera'},
+ 'gallery':{name:'Gallery',special:'gallery'},
+ 'photos':{name:'Gallery / Photos',pkgs:['com.google.android.apps.photos'],special:'gallery'},
+ 'settings':{name:'Settings',special:'settings'},
+ 'clock':{name:'Clock',pkgs:['com.google.android.deskclock','com.sec.android.app.clockpackage'],special:'clock'},
+ 'calculator':{name:'Calculator',pkgs:['com.google.android.calculator','com.sec.android.app.popupcalculator'],special:'calculator'},
+ 'contacts':{name:'Contacts',special:'contacts'},
+ 'phone':{name:'Phone / Dialer',special:'dialer'},
+ 'dialer':{name:'Phone / Dialer',special:'dialer'},
+ 'files':{name:'Files',pkgs:['com.google.android.apps.nbu.files','com.sec.android.app.myfiles'],special:'files'},
+ 'calendar':{name:'Calendar',pkgs:['com.google.android.calendar'],special:'calendar'}
+};
+function doOpenApp(app){
+  wakeMode=false;const wb=(typeof document!=='undefined')?document.getElementById('wakeBtn'):null;if(wb)wb.classList.remove('on');
+  if(window.Android&&(Android.openApp||Android.openSpecial)){
+    try{
+      if(app.special&&Android.openSpecial){const r=Android.openSpecial(app.special);if(r==='ok')return 'app';}
+      if(app.pkgs&&Android.openApp){const r=Android.openApp(app.pkgs.join(','),app.url||'');if(r)return r;}
+      if(app.special&&Android.openSpecial)return Android.openSpecial(app.special);
+    }catch(e){}
+  }
+  if(app.url){window.open(app.url,'_blank');return 'web';}
+  return 'fail';
+}
+function cleanPhone(n){return String(n||'').replace(/[^\d+]/g,'');}
+function doDial(number){
+  const n=cleanPhone(number);
+  if(window.Android&&Android.dial){try{Android.dial(n);return;}catch(e){}}
+  window.location.href='tel:'+n;
+}
+function findApp(text){
+  const t=' '+text.toLowerCase().replace(/[^a-z ]/g,' ').replace(/\s+/g,' ')+' ';
+  let best=null;
+  for(const k of Object.keys(APPS)){if(t.includes(' '+k+' ')&&(!best||k.length>best.length))best=k;}
+  return best?APPS[best]:null;
+}
+
 function offlineBrain(raw,lang){
   lang=lang||detectLang(raw);
   const t=' '+raw.toLowerCase().trim()+' ';
   const num=(t.match(/-?\d+(?:\.\d+)?/g)||[]).map(Number);
   const say=(en,roman,ur)=>L(lang,en,roman,ur);
+  // ---- "Hi E" wake word (likha ya bola hua) ----
+  const wakeM=raw.match(/^\s*(hi|hello|hey|assalam[- ]?o?[- ]?alaikum)?\s*e\b[,.!:\s]*/i);
+  if(wakeM&&(wakeM[1]||/^\s*e\b/i.test(raw))){
+    const rest=raw.slice(wakeM[0].length).trim();
+    if(!rest)return say('👂 Yes! I am listening. Say: "Open TikTok", "Set alarm for 6 am", "How is the weather?" or "Call Maaz".',
+      '👂 Ji! Main sun raha hoon. Kahein: "TikTok kholo", "Subah 6 baje alarm lagao", "Mausam batao" ya "Maaz ko call karo".',
+      '👂 جی! میں سن رہا ہوں۔');
+    raw=rest;
+  }
+  const t2=' '+raw.toLowerCase().trim()+' ';
+  // ---- dost ka number yaad rakho ----
+  let cm=raw.match(/^(.+?)\s+ka\s+(?:number|phone)\s+(?:yaad rakho|save karo|likho)[:\s]+([+\d][\d\s-]{6,})$/i)
+      ||raw.match(/remember\s+(.+?)(?:'s)?\s+(?:number|phone)[:\s]+([+\d][\d\s-]{6,})$/i);
+  if(cm){const nm=cm[1].trim().toLowerCase(),num=cleanPhone(cm[2]);
+    contacts[nm]=num;store.set('contacts',contacts);
+    return say('📞 Saved: '+cm[1].trim()+' — '+num+'. Now say "Call '+cm[1].trim()+'".',
+               '📞 Yaad kar liya: '+cm[1].trim()+' — '+num+'. Ab kahein "'+cm[1].trim()+' ko call karo".');}
+  // ---- call dost ko (dialer khulega, confirm aap dabayenge) ----
+  let callM=raw.match(/^(?:call|phone)\s+(?:to\s+)?(?:my\s+friend\s+|mere\s+dost\s+)?(.+?)[.!]?$/i)
+      ||raw.match(/^(.+?)\s+ko\s+(?:call|phone)\s*(?:karo|kar do|lagao)?[.!]?$/i)
+      ||raw.match(/^(?:mere\s+dost|my\s+friend)\s+(.+?)\s+ko\s+call/i);
+  if(callM&&!/ai call|video call/i.test(raw)){
+    let who=callM[1].trim().replace(/^(to|ko)\s+/i,'');
+    const numIn=who.match(/([+\d][\d\s-]{6,})/);
+    if(numIn)return {call:{name:numIn[1].trim(),number:cleanPhone(numIn[1])}};
+    who=who.replace(/\b(please|ko|to)\b/gi,'').trim();
+    if(who&&who.length<40){
+      const saved=contacts[who.toLowerCase()];
+      return {call:{name:who,number:saved||''}};
+    }
+  }
+  // ---- timer ----
+  let tim=raw.match(/(?:timer|taimer)\s*(?:lagao|set|for)?\s*(\d+(?:\.\d+)?)\s*(minutes?|min|seconds?|sec|ghanta|hours?)/i)
+      ||raw.match(/(\d+(?:\.\d+)?)\s*(minutes?|min|seconds?|sec)\s*(?:ka\s*)?timer/i);
+  if(tim){const secs=/ghanta|hour/i.test(tim[2])?+tim[1]*3600:/min/i.test(tim[2])?+tim[1]*60:+tim[1];
+    const id=Date.now()%100000;
+    if(window.Android&&Android.scheduleReminder){try{Android.scheduleReminder(id,'⏰ Timer khatam! ('+tim[1]+' '+tim[2]+')',Date.now()+secs*1000)}catch(e){}}
+    setTimeout(()=>{addMsg('⏰ Timer khatam! ('+tim[1]+' '+tim[2]+')','ai');speak('Timer khatam!',true,sessionLang);
+      if(window.Android&&Android.showNotification){try{Android.showNotification('⏰ Timer','Timer khatam!')}catch(e){}}},secs*1000);
+    return say('⏱️ Timer set for '+tim[1]+' '+tim[2]+'.','⏱️ Timer lag gaya: '+tim[1]+' '+tim[2]+' ka. App khuli rakhein; APK mein notification bhi ayega.');}
+  // ---- dice ----
+  if(/\bdice\b|pasa|paasa/.test(t2)){const d=1+Math.floor(Math.random()*6);
+    return say('🎲 Dice: '+d,'🎲 Pasa: '+d+' aya!');}
+  // ---- torch ----
+  if(/torch|flashlight|flash light/.test(t2)){
+    const on=!/(band|off|bujh)/.test(t2);
+    if(window.Android&&Android.setTorch){try{const r=Android.setTorch(on);
+      return r==='ok'?say(on?'🔦 Torch on.':'🔦 Torch off.',on?'🔦 Torch jala di.':'🔦 Torch band kar di.')
+        :say('Torch did not work on this phone.','Is phone par torch nahi chali.');}catch(e){}}
+    return say('🔦 Torch only works in the APK (browser cannot control the flashlight). Install the APK and say "Torch on".',
+      '🔦 Torch sirf APK mein chalti hai (browser flashlight control nahi kar sakta). APK install karke kahein "Torch jalao".');}
+  // ---- volume ----
+  if(/volume|awaaz (tez|kam|band)|sound (up|down|off)/.test(t2)){
+    const dir=/(band|off|mute|khamosh)/.test(t2)?'mute':/(kam|down|low|ghata)/.test(t2)?'down':/(full|max|poori)/.test(t2)?'max':'up';
+    if(window.Android&&Android.adjustVolume){try{Android.adjustVolume(dir);
+      return say('🔊 Volume '+dir+'.','🔊 Volume '+(dir==='up'?'tez kar diya':dir==='down'?'kam kar diya':dir==='mute'?'band kar diya':'full kar diya')+'.');}catch(e){}}
+    return say('🔊 Volume control only works in the APK.','🔊 Volume sirf APK se badalta hai, browser se nahi.');}
+  // ---- maps direction ----
+  let dirM=raw.match(/^(.+?)\s+(?:ka|ki)\s+rasta\s*(?:batao|dikhao)?[.!]?$/i)
+      ||raw.match(/(?:directions? to|route to|navigate to)\s*[:\-]?\s*(.+?)[.!]?$/i)
+      ||raw.match(/(?:maps? mein|map par)\s+(.+?)\s*(?:dikhao|kholo)[.!]?$/i);
+  if(dirM&&dirM[1].trim().length>1){const place=dirM[1].trim();
+    const url='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(place);
+    setTimeout(()=>{if(window.Android&&Android.openUrl){try{Android.openUrl(url);return;}catch(e){}}window.open(url,'_blank');},700);
+    return say('🗺️ Opening directions to '+place+' in Maps...','🗺️ '+place+' ka rasta Maps mein khol raha hoon...');}
+  // ---- web search ----
+  let srM=raw.match(/^(?:search|google karo|google|dhondo|talash karo)\s*[:\-]?\s+(.+?)[.!]?$/i)
+      ||raw.match(/^(.+?)\s+(?:search karo|google karo)[.!]?$/i);
+  if(srM&&srM[1].trim().length>1){const q=srM[1].trim();
+    const url='https://www.google.com/search?q='+encodeURIComponent(q);
+    setTimeout(()=>{if(window.Android&&Android.openUrl){try{Android.openUrl(url);return;}catch(e){}}window.open(url,'_blank');},700);
+    return say('🔍 Searching Google for "'+q+'"...','🔍 Google par "'+q+'" dhond raha hoon...');}
+  // ---- SMS / WhatsApp draft (bhejna aap ke tap se) ----
+  let msgM=raw.match(/^(sms|whatsapp)\s+(?:to\s+)?(.+?)\s*[:\-]\s*(.+)$/i)
+      ||raw.match(/^(.+?)\s+ko\s+(sms|whatsapp)\s*(?:bhejo|karo|message karo)?\s*[:\-]\s*(.+)$/i);
+  if(msgM){
+    let kind,name,body;
+    if(/sms|whatsapp/i.test(msgM[1])){kind=msgM[1].toLowerCase();name=msgM[2].trim();body=msgM[3].trim();}
+    else{name=msgM[1].trim();kind=msgM[2].toLowerCase();body=msgM[3].trim();}
+    const num=cleanPhone(name).length>=7?cleanPhone(name):(contacts[name.toLowerCase()]||'');
+    return {draft:{kind:kind,name:name,number:num,body:body}};
+  }
+  // ---- calendar note ----
+  let calM=raw.match(/(?:calendar mein|calendar|add to calendar|event banao)\s*[:\-]?\s*(.+)$/i);
+  if(calM&&calM[1].trim().length>2){const title=calM[1].trim();
+    setTimeout(()=>{if(window.Android&&Android.openCalendar){try{Android.openCalendar(title);return;}catch(e){}}
+      window.open('https://calendar.google.com/calendar/r/eventedit?text='+encodeURIComponent(title),'_blank');},700);
+    return say('📅 Opening Calendar with "'+title+'" — pick date/time and save there.',
+      '📅 Calendar khol raha hoon "'+title+'" ke saath — tareekh/waqt chun kar wahan Save karein.');}
+  // ---- app kholo ----
+  if(/\b(open|kholo|khol do|khol dein|chalao|launch|start karo)\b/i.test(raw)){
+    const app=findApp(raw);
+    if(app){
+      setTimeout(()=>doOpenApp(app),700);
+      const webNote=(window.Android&&Android.openApp)?''
+        :say(' (On web it opens in the browser — the real app opens from the APK.)',' (Web par browser mein khulegi — asal app APK se khulti hai.)');
+      return say('📱 Opening '+app.name+'...'+webNote,'📱 '+app.name+' khol raha hoon...'+webNote,'📱 '+app.name+' کھول رہا ہوں...');
+    }
+    return say('Which app? I can open: TikTok, Facebook, Instagram, YouTube, WhatsApp, Chrome, Gmail, Maps, Camera, Gallery, Settings, Play Store, Telegram, Snapchat, Messenger, CapCut and more. Say: "Open TikTok".',
+      'Konsi app kholun? Main yeh khol sakta hoon: TikTok, Facebook, Instagram, YouTube, WhatsApp, Chrome, Gmail, Maps, Camera, Gallery, Settings, Play Store, Telegram, Snapchat, Messenger, CapCut waghera. Kahein: "TikTok kholo".');
+  }
 
   // ---- explicit language switch ----
   if(/(tell me|answer|reply|speak|talk|baat karo|jawab do|batao|bataein)[^a-z]*(in\s+)?english|english\s+(mein|main|me)\s+(batao|bataein|jawab|baat)/i.test(raw))
@@ -1047,6 +1219,43 @@ async function askNow(text){
       'Theek hai! Ab main Urdu mein jawab dunga. Apna sawal dobara poochein.',
       'ٹھیک ہے! اب میں اردو میں جواب دوں گا۔'),null,sessionLang);return;
   }
+  if(off&&off.call){
+    const c=off.call;const wrap=document.createElement('div');
+    if(c.number){
+      const b=document.createElement('button');b.className='big';
+      b.textContent=L(lang,'📞 Call '+c.name+' ('+c.number+')','📞 '+c.name+' ko call karein ('+c.number+')');
+      b.onclick=()=>doDial(c.number);wrap.appendChild(b);
+      reply(L(lang,'Tap the button — the dialer will open with the number. You press call yourself, I never call without your tap.',
+        'Button dabayein — dialer number ke saath khul jayega. Call aap khud dabayenge, main aap ke tap ke baghair call nahi karta.'),wrap,lang);
+    }else{
+      const b=document.createElement('button');b.className='big';
+      b.textContent=L(lang,'📞 Open dialer','📞 Dialer kholein');
+      b.onclick=()=>doDial('');wrap.appendChild(b);
+      reply(L(lang,'I do not have '+c.name+"'s number saved. Save it once: \""+c.name+' ka number yaad rakho: 03001234567" — then just say "Call '+c.name+'". Or open the dialer now:',
+        'Mere paas '+c.name+' ka number save nahi hai. Ek dafa save kar dein: "'+c.name+' ka number yaad rakho: 03001234567" — phir sirf kahein "'+c.name+' ko call karo". Ya abhi dialer khol lein:'),wrap,lang);
+    }
+    return;
+  }
+  if(off&&off.draft){
+    const d=off.draft;const wrap=document.createElement('div');
+    if(d.number){
+      const b=document.createElement('button');b.className='big';
+      b.textContent=(d.kind==='whatsapp'?'💬 WhatsApp par bhejein':'✉️ SMS bhejein')+' — '+d.name;
+      b.onclick=()=>{
+        if(d.kind==='whatsapp'){const u='https://wa.me/'+d.number.replace(/^\+/,'').replace(/^0/,'92')+'?text='+encodeURIComponent(d.body);
+          if(window.Android&&Android.openUrl){try{Android.openUrl(u);return;}catch(e){}}window.open(u,'_blank');}
+        else if(window.Android&&Android.openSms){try{Android.openSms(d.number,d.body);return;}catch(e){}}
+        else window.location.href='sms:'+d.number+'?body='+encodeURIComponent(d.body);
+      };
+      wrap.appendChild(b);
+      reply(L(lang,'Draft ready for '+d.name+': "'+d.body+'" — tap to open '+(d.kind==='whatsapp'?'WhatsApp':'SMS')+', then press Send yourself. I never send without your tap.',
+        d.name+' ke liye message tayyar hai: "'+d.body+'" — button dabayein, '+(d.kind==='whatsapp'?'WhatsApp':'SMS')+' khul jayega, Send aap khud dabayenge. Main aap ke tap ke baghair kabhi nahi bhejta.'),wrap,lang);
+    }else{
+      reply(L(lang,'I do not have '+d.name+"'s number saved. Save it once: \""+d.name+' ka number yaad rakho: 03001234567" — then say "'+(d.kind==='whatsapp'?'WhatsApp ':'SMS ')+d.name+': '+d.body+'"',
+        'Mere paas '+d.name+' ka number save nahi hai. Ek dafa save kar dein: "'+d.name+' ka number yaad rakho: 03001234567" — phir kahein "'+(d.kind==='whatsapp'?'WhatsApp ':'SMS ')+d.name+': '+d.body+'"'),null,lang);
+    }
+    return;
+  }
   if(off&&off.weather){
     const typing=showTyping(lang);
     try{const ans=await weatherAnswer(off.weather,lang);typing.remove();reply(ans,null,lang);}
@@ -1127,6 +1336,14 @@ function makePoster(text){
 /* ---------- Voice in / AI Call ---------- */
 window.onVoiceResult=t=>{
   listening=false;$('mic').classList.remove('listening');
+  if(wakeMode&&!callActive){
+    const txt=String(t||'').trim();
+    const wm=txt.match(/(hi|hello|hey)\s*e\b[,.!:\s]*(.*)$/i);
+    if(wm){const cmd=(wm[2]||'').trim();ask(cmd?('Hi E, '+cmd):'Hi E');}
+    else if(txt){/* wake word nahi suna, ignore */}
+    if(wakeMode)setTimeout(()=>{if(wakeMode&&!listening&&!callActive)startMic();},900);
+    return;
+  }
   if(callActive)$('callOrb').className='orb';
   setStatus('');
   if(t&&String(t).trim()){
@@ -1154,6 +1371,11 @@ window.onVoicePartial=t=>{
 window.onVoiceError=e=>{
   listening=false;$('mic').classList.remove('listening');
   const code=String(e);
+  if(wakeMode&&!callActive){
+    if(code==='mic-denied'||code==='not-allowed'){wakeMode=false;$('wakeBtn').classList.remove('on');
+      setStatus('Mic ki ijazat nahi mili — Hi E band kar diya.');return;}
+    setTimeout(()=>{if(wakeMode&&!listening&&!callActive)startMic();},900);return;
+  }
   // 6=speech timeout, 7=no match: call mein khud dobara suno (2 dafa)
   if(callActive&&(code==='6'||code==='7'||code==='no-speech')&&voiceRetries<3){
     voiceRetries++;
@@ -1204,8 +1426,16 @@ function stopMic(){
   if(recog)try{recog.stop()}catch(e){}
 }
 function toggleMic(){if(listening){stopMic();return;}voiceRetries=0;startMic();}
+function toggleWake(){
+  if(wakeMode){wakeMode=false;$('wakeBtn').classList.remove('on');stopMic();
+    setStatus('👂 Hi E band kar diya.');return;}
+  wakeMode=true;$('wakeBtn').classList.add('on');voiceRetries=0;
+  reply('👂 "Hi E" sunna on kar diya — ab bolein: "Hi E, open TikTok" / "Hi E, TikTok kholo".\n⚠️ Sach: yeh sirf jab E app khuli aur screen on ho tab kaam karega. App band ho ya doosri app chal rahi ho to Android kisi aam app ko hamesha mic sunne nahi deta (Siri/Google Assistant phone banane wali company ki khaas ijazat se chalte hain) — is liye band app mein "Hi E" nahi chal sakta. Battery bhi zyada lagegi, kaam ho jaye to 👂 dobara dabaa kar band kar dein.',null,sessionLang);
+  setTimeout(()=>{if(wakeMode&&!listening)startMic();},600);
+}
 let callTimerInt=null,callStartedAt=0;
 function startCall(){
+  wakeMode=false;const wb=$('wakeBtn');if(wb)wb.classList.remove('on');
   showView('Chat');callActive=true;liveMode=true;voiceRetries=0;recogLang=null;
   $('callPanel').classList.add('open');
   callStartedAt=Date.now();
@@ -1369,7 +1599,7 @@ async function testApiKey(){
   }
 }
 function backupData(){
-  return {app:'E',version:'1.3.3',exportedAt:new Date().toISOString(),
+  return {app:'E',version:'1.4.0',exportedAt:new Date().toISOString(),
     history:history,notes:notes,tasks:tasks,memory:memory,
     reminders:reminders.filter(r=>r.at>Date.now()),
     alarms:alarms.map(a=>({id:a.id,label:a.label,at:a.at,daily:!!a.daily})),
@@ -1501,7 +1731,7 @@ function renderHome(){
   const nameMem=memory.find(x=>/naam|my name is/i.test(x));
   const nm=nameMem?nameMem.replace(/.*?(naam|name is)\s*/i,'').replace(/\s+hai$/i,'').trim():'';
   $('greet').textContent=(h<12?'Subah bakhair! ☀️':h<17?'Assalam-o-Alaikum! 👋':'Sham bakhair! 🌙')+(nm?' '+nm:'');
-  netLine();$('homeMode').textContent='Mode: '+settings.mode+' • Zubaan: '+(settings.lang==='auto'?'Auto (English=English, Urdu=Urdu)':settings.lang)+' • v1.3.3';
+  netLine();$('homeMode').textContent='Mode: '+settings.mode+' • Zubaan: '+(settings.lang==='auto'?'Auto (English=English, Urdu=Urdu)':settings.lang)+' • v1.4.0';
   $('stNotes').textContent=notes.length;
   $('stTasks').textContent=tasks.filter(t=>!t.done).length;
   $('stRem').textContent=reminders.filter(r=>r.at>Date.now()).length;
