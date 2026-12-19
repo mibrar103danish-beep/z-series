@@ -83,12 +83,37 @@ pre.script{white-space:pre-wrap;background:rgba(0,0,0,.42);border:1px solid var(
 #talkNow{background:linear-gradient(135deg,#059669,#22d3ee)}
 progress{width:100%;height:14px;accent-color:#22d3ee}
 video.preview{width:min(100%,360px);aspect-ratio:9/16;background:#000;border-radius:18px;display:block;margin:12px auto}
+.msg{animation:msgIn .28s ease both}
+@keyframes msgIn{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+.msg .who{font-size:10.5px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;opacity:.75;margin-bottom:4px}
+.msg .acts{display:flex;gap:6px;flex-wrap:wrap}
+.copybtn{display:block;margin-top:8px;background:rgba(167,139,250,.16);color:#ddd6fe;border:1px solid rgba(167,139,250,.45);border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:700}
+.typing{display:inline-flex;gap:5px;padding:4px 2px}.typing i{width:8px;height:8px;border-radius:50%;background:#67e8f9;animation:blink 1s infinite}.typing i:nth-child(2){animation-delay:.18s}.typing i:nth-child(3){animation-delay:.36s}
+@keyframes blink{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-4px)}}
+.ver{font-size:10px;font-weight:800;background:linear-gradient(135deg,#06b6d4,#8b5cf6);color:#fff;border-radius:999px;padding:2px 8px;vertical-align:2px;margin-left:6px}
+#callTimer{color:#a5f3fc;font-weight:800;margin-top:4px}
+#callBar{display:flex;gap:8px;max-width:560px;margin:14px auto 0}
+#callBar input{flex:1;min-width:0}
+#callBar button{flex:none;width:auto;height:auto;border-radius:14px;padding:12px 16px;font-size:15px;font-weight:800;background:linear-gradient(135deg,#06b6d4,#8b5cf6);color:#fff;border:0}
+body.light{--bg:#eef4ff;--bg2:#f8fbff;--card:rgba(255,255,255,.78);--line:rgba(80,110,190,.28);--txt:#14213d;--mut:#52658c;
+ background:radial-gradient(900px 500px at 85% -10%,rgba(167,139,250,.28),transparent 60%),radial-gradient(800px 500px at -10% 20%,rgba(34,211,238,.25),transparent 60%),linear-gradient(180deg,#f8fbff,#e8f0ff)}
+body.light header,body.light #bar,body.light #nav{background:rgba(255,255,255,.82)}
+body.light .ai{background:rgba(255,255,255,.86)}
+body.light .chip,body.light .qbtn,body.light .item,body.light .note{background:rgba(255,255,255,.72);color:#24365e}
+body.light #inp,body.light .sheet input,body.light .sheet select,body.light .sheet textarea,body.light .view input,body.light .view select,body.light .view textarea{background:#fff;color:#14213d}
+body.light .sheet{background:linear-gradient(180deg,#ffffff,#eef4ff)}
+body.light .ghost{background:#fff;color:#24365e}
+body.light .hbtn{color:#24365e;background:#fff}
+body.light #callPanel .sheet{background:radial-gradient(700px 420px at 50% 8%,rgba(139,92,246,.30),transparent 62%),linear-gradient(180deg,#f4f8ff,#e6efff)}
+body.light #callText{color:#334a7a}
+button:active{transform:scale(.97)}button{transition:transform .12s ease,filter .12s ease}button:hover{filter:brightness(1.08)}
 </style>
 </head>
 <body>
 <header>
   <div class="logo">Z</div>
-  <div><h1>My AI Assistant</h1><p id="modeLine">Offline + Online Free • Voice • Notes • Reminder</p></div>
+  <div><h1>My AI Assistant<span class="ver">v1.3.0</span></h1><p id="modeLine">Offline + Online Free • Voice • Notes • Reminder</p></div>
+  <button class="hbtn" onclick="toggleTheme()" title="Light / Dark">🌗</button>
   <button class="hbtn" onclick="openPanel('notesPanel')" title="Notes">📝</button>
   <button class="hbtn" onclick="openPanel('setPanel')" title="Settings">⚙️</button>
 </header>
@@ -115,7 +140,9 @@ video.preview{width:min(100%,360px);aspect-ratio:9/16;background:#000;border-rad
     <div class="stat"><b id="stMem">0</b><small>Memory</small></div>
   </div>
   <div class="card" style="margin-top:11px"><h3>⚡ Quick Actions</h3>
-    <button class="qbtn" onclick="goChat('Tum kya kar sakte ho?')">💬 Chat shuru karein</button>
+    <button class="qbtn" onclick="goChat('Tum kya kar sakte ho?')">💬 Chat shuru karein / Start chat</button>
+    <button class="qbtn" onclick="goChat('What can you do?')">🇬🇧 Ask in English — get English reply</button>
+    <button class="qbtn" onclick="goChat('Lahore ka mausam batao')">🌦️ Mausam / Weather check karein</button>
     <button class="qbtn" onclick="startCall()">📞 AI Call — bol kar baat karein</button>
     <button class="qbtn" onclick="showView('Video')">🎬 Video Studio — script aur scenes</button>
     <button class="qbtn" onclick="showView('Tasks')">✅ Tasks dekhein</button>
@@ -137,7 +164,10 @@ video.preview{width:min(100%,360px);aspect-ratio:9/16;background:#000;border-rad
   <select id="vStyle"><option>Wildlife documentary</option><option>Facts / maloomat</option><option>Story / kahani</option><option>Product / app demo</option></select>
   <label>Export video ki lambai</label>
   <select id="vExportLen"><option value="15">15 second</option><option value="30" selected>30 second</option><option value="60">60 second</option></select>
-  <button class="big" onclick="makeVideo()">🎬 Asal Video Banao + Download</button>
+  <label>Apni caption lines (optional — har line ek scene)</label>
+  <textarea id="vLines" rows="3" placeholder="Har line alag likhein, maslan:&#10;Markhor paharon ka badshah hai&#10;Woh thand mein bhi zinda rehta hai"></textarea>
+  <button class="big" id="makeVidBtn" onclick="makeVideo()">🎬 Asal Video Banao + Download</button>
+  <button class="ghost" id="cancelVidBtn" onclick="cancelVideo()" style="display:none">⏹️ Video Rok Dein / Cancel</button>
   <div id="videoStatus" class="small"></div><progress id="videoProg" value="0" max="100" style="display:none"></progress>
   <div id="videoOut"></div>
   <button class="ghost" onclick="makeScript()">✍️ Sirf Script + Scenes Banao</button>
@@ -182,13 +212,14 @@ video.preview{width:min(100%,360px);aspect-ratio:9/16;background:#000;border-rad
 <div class="panel" id="callPanel"><div class="sheet">
   <h2>📞 AI Call</h2>
   <div class="orb" id="callOrb"></div>
-  <div id="callStatus">Call shuru ho rahi hai...</div>
+  <div id="callStatus">Call shuru ho rahi hai...</div><div id="callTimer">00:00</div>
   <div id="callText">Mic ki ijazat dein aur bolein. Jawab bol kar milega, phir main dobara sununga.</div>
   <div class="callBtns">
     <button id="talkNow" onclick="talkNow()" title="Ab bolein">🎤</button>
     <button id="endCall" onclick="endCall()" title="Call band karein">✖</button>
   </div>
-  <div class="note">Chat mein jawab sirf likha ayega. Awaaz sirf is AI Call mode mein ayegi.</div>
+  <div id="callBar"><input id="callInp" placeholder="Ya yahan likh kar bhejein / Type here..."><button onclick="sendCallText()">Bhejein ➤</button></div>
+  <div class="note">Chat mein jawab sirf likha ayega. Awaaz sirf is AI Call mode mein ayegi. English bolein to English jawab, Urdu bolein to Urdu jawab.</div>
 </div></div>
 <div class="panel" id="notesPanel"><div class="sheet">
   <h2>📝 Notes aur Reminders</h2>
@@ -214,7 +245,11 @@ video.preview{width:min(100%,360px);aspect-ratio:9/16;background:#000;border-rad
   <label>Chat jawab ki awaaz (default band — awaaz sirf AI Call mein)</label>
   <select id="voiceOut"><option value="0">Band — chat mein sirf likha jawab</option><option value="1">On — chat jawab bhi bol kar sunao</option></select>
   <label>Bolne / sunne ki zubaan</label>
-  <select id="lang"><option value="ur-PK">Urdu</option><option value="en-US">English</option></select>
+  <select id="lang"><option value="auto">Auto — English sawal = English jawab, Urdu sawal = Urdu jawab ⭐</option><option value="ur-PK">Urdu / Roman Urdu</option><option value="en-US">English</option></select>
+  <label>Awaaz ki raftaar / Voice speed</label>
+  <select id="voiceRate"><option value="0.85">Slow / Aahista</option><option value="0.98" selected>Normal</option><option value="1.12">Fast / Tez</option></select>
+  <label>Theme</label>
+  <select id="theme"><option value="dark">Dark premium 🌙</option><option value="light">Light ☀️</option></select>
   <div class="note"><b>🔑 Apni API key:</b> App key <b>khud create nahi kar sakti</b> — key aap ko khud muft banana hogi, phir yahan paste karni hai. Key sirf aapke phone mein save hoti hai, kahin bheji nahi jati (sirf usi service ko jati hai jis ki key hai).<br><br>
 <b>Muft key banayein:</b><br>
 1) <b>Groq</b> (tez, muft): neeche button dabayein → sign in → Create API Key → copy karke yahan paste karein.<br>
@@ -228,7 +263,11 @@ Phir upar Chat mode mein <b>"Meri apni API key"</b> chunein aur Save karein. Gem
   <input id="apiUrl" placeholder="https://api.openai.com/v1/chat/completions">
   <label>Model</label>
   <input id="apiModel" placeholder="gpt-4o-mini">
+  <button class="ghost" onclick="testApiKey()">🧪 API Key Test Karein</button>
+  <div id="keyTestOut" class="small"></div>
   <button class="big" onclick="saveSettings()">Save Karein</button>
+  <button class="ghost" onclick="exportBackup()">⬇️ Backup Download (notes/tasks/memory — key nahi)</button>
+  <label>Backup wapas layein / Restore</label><input type="file" id="backupIn" accept=".json" onchange="importBackup(this)">
   <button class="ghost" onclick="clearChat()">Chat Saaf Karein</button>
   <div class="note"><b>Sach / limits:</b> Yeh Muse AI nahi hai. Offline mode mein tayyar jawab, hisaab, notes, reminder aur tools chalte hain. Online Free ek muft third-party service hai — kabhi slow ya band ho sakti hai, aur online mode mein aapka message internet par jata hai. Phone control, doosri apps kholna/band karna aur asal video banana is app mein nahi hai. Tasveer online muft service se banti hai, kabhi galat bhi ban sakti hai.</div>
   <button class="ghost" onclick="closePanels()">Band Karein</button>
@@ -237,7 +276,34 @@ Phir upar Chat mode mein <b>"Meri apni API key"</b> chunein aur Save karein. Gem
 <script>
 const $=id=>document.getElementById(id);
 const store={get(k,d){try{const v=localStorage.getItem('zamaai_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('zamaai_'+k,JSON.stringify(v))}catch(e){}}};
-let settings=Object.assign({mode:'auto',voiceOut:'0',lang:'ur-PK',apiKey:'',apiUrl:'https://api.openai.com/v1/chat/completions',apiModel:'gpt-4o-mini'},store.get('settings',{}));
+let settings=Object.assign({mode:'auto',voiceOut:'0',lang:'auto',voiceRate:'0.98',theme:'dark',apiKey:'',apiUrl:'https://api.openai.com/v1/chat/completions',apiModel:'gpt-4o-mini'},store.get('settings',{}));
+let sessionLang=store.get('sessionLang','roman'); // 'en' | 'roman' | 'ur'
+if(!store.get('v130fix',false)){store.set('answerCache',{});settings.voiceOut='0';if(settings.lang==='ur-PK')settings.lang='auto';store.set('settings',settings);store.set('v130fix',true);}
+function applyTheme(){document.body.classList.toggle('light',settings.theme==='light');}
+function toggleTheme(){settings.theme=settings.theme==='light'?'dark':'light';store.set('settings',settings);applyTheme();}
+applyTheme();
+/* ---- Language engine: English sawal = English jawab, Roman Urdu = Roman Urdu, Urdu script = Urdu script ---- */
+const ROMAN_WORDS=['kya','hai','hain','ka','ki','ke','ko','mein','mujhe','mera','meri','aap','tum','batao','bata','karo','kar','nahi','aur','bhi','kaise','kaisa','kitna','kitne','kab','kyun','kahan','acha','theek','shukriya','salam','assalam','walaikum','chahiye','hoga','hoti','hota','raha','rahi','dost','bhai','abhi','phir','lekin','agar','toh','yeh','woh','kuch','sab','din','raat','subah','khana','paani','ghar','naam','yaad','rakho','likho','sunao','dikhao','lagao','banao','hisaab','tareekh','waqt','mausam','aaj','kal','parso','zakat','pahara','tasveer','kahani','seekh','kama','paise','paisa','angrezi','urdu','bol','bolein','sun','dekh','samajh','matlab','tarjuma','dawai','bazaar','jana','aana','karna','dena','lena','wala','wali','gaya','gayi','aya','ayi','bohat','zyada','kam','bara','chhota','naya','purana','asli','sach','jhoot','madad','sawal','jawab','baat','cheez','log','insaan','duniya','zameen','chaand','suraj','dil','dimagh','khoon','sehat','namaz','sehatmand'];
+const EN_WORDS=['what','is','are','the','how','why','when','where','who','which','can','you','tell','me','please','hello','hi','hey','thanks','thank','good','morning','night','today','tomorrow','weather','science','explain','give','make','create','write','note','remind','reminder','task','add','show','my','name','remember','calculate','much','many','does','do','did','will','would','should','about','in','on','of','to','for','with','and','or','not','yes','no','okay','bye','joke','fact','time','date','password','poster','image','picture','video','english','urdu','speak','answer','question','help','features','your','yours','i','am','want','need','know','learn','earn','money','online','offline','call','voice','chat','open','close','stop','start','play','translate','meaning','table','percent','age','old','born','health','healthy','earth','moon','sun','water','food','house','book','friend','love','heart','brain','blood','computer','internet','gravity','photosynthesis','atom','cell','dinosaur','volcano','earthquake','electricity','wind','sea','salt','rain','capital','pakistan','bajaur','peshawar','quran','prayer','vitamin','bmi','weight','height','coin','toss'];
+function detectLang(raw){
+  const text=String(raw||'');
+  const urduChars=(text.match(/[\u0600-\u06FF]/g)||[]).length;
+  if(urduChars>=2)return 'ur';
+  const words=text.toLowerCase().replace(/[^a-z\s]/g,' ').split(/\s+/).filter(Boolean);
+  if(!words.length)return sessionLang;
+  let r=0,e=0;
+  words.forEach(w=>{if(ROMAN_WORDS.includes(w))r++;if(EN_WORDS.includes(w))e++;});
+  if(/assalam|salam|shukriya|allah hafiz/.test(text.toLowerCase()))r+=2;
+  if(r===0&&e===0)return sessionLang;
+  return e>r?'en':'roman';
+}
+function langName(l){return l==='en'?'English':l==='ur'?'Urdu (اردو)':'Roman Urdu';}
+function L(lang,en,roman,ur){return lang==='en'?en:(lang==='ur'?(ur||roman):roman);}
+function langInstruction(lang){
+  if(lang==='en')return 'IMPORTANT: The user asked in English. Reply ENTIRELY in English only. Do not use Urdu or Roman Urdu words.';
+  if(lang==='ur')return 'IMPORTANT: The user asked in Urdu script. Reply ENTIRELY in Urdu script (اردو) only.';
+  return 'IMPORTANT: The user asked in Roman Urdu. Reply ENTIRELY in Roman Urdu (Urdu written in English letters), like the user. Do not reply in English.';
+}
 let notes=store.get('notes',[]), reminders=store.get('reminders',[]), history=store.get('history',[]).slice(-30);
 let listening=false, liveMode=false, recog=null, callActive=false, speakDoneTimer=null, lastLimitNotice=0;
 if(!store.get('v120chatVoiceFix',false)){settings.voiceOut='0';store.set('settings',settings);store.set('v120chatVoiceFix',true);}
@@ -249,57 +315,114 @@ if(isGemini()&&GEMINI_OLD.includes((settings.apiModel||'').trim())){
   settings.apiModel=GEMINI_MODELS[0];store.set('settings',settings);
 }
 
-const CHIPS=['Assalam-o-Alaikum','Aaj ki tareekh batao','2500 ka 15% kitna hai?','Note likho: kal bazaar jana hai','10 minute baad reminder lagao: dawai leni hai','Ek joke sunao','Tasveer banao: paharon par sunset','Poster banao: ZamaSales','Password banao','Tum kya kar sakte ho?'];
+const CHIPS=['Assalam-o-Alaikum','What is science?','Aaj ki tareekh batao','What is 15% of 2500?','2500 ka 15% kitna hai?','Tell me a joke','Ek joke sunao','Lahore ka mausam batao','Note likho: kal bazaar jana hai','10 minute baad reminder lagao: dawai leni hai','Tasveer banao: paharon par sunset','Poster banao: ZamaSales','Password banao','Tum kya kar sakte ho?','What can you do?'];
 CHIPS.forEach(c=>{const b=document.createElement('button');b.className='chip';b.textContent=c;b.onclick=()=>ask(c);$('chips').appendChild(b)});
 
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function addMsg(text,who,extra){
-  const d=document.createElement('div');d.className='msg '+who;d.innerHTML=esc(text);
+  const d=document.createElement('div');d.className='msg '+who;
+  d.innerHTML='<div class="who">'+(who==='me'?'Aap / You':'🤖 My AI Assistant')+'</div>'+esc(text);
   if(extra)d.appendChild(extra);
   $('chat').appendChild(d);$('chat').scrollTop=$('chat').scrollHeight;return d;
 }
 function setStatus(t){$('status').textContent=t||''}
 function stopSpeaking(){
+  speakQueue=[];speakingNow=false;window._speakChunkDone=null;
   if(speakDoneTimer){clearTimeout(speakDoneTimer);speakDoneTimer=null;}
   if(window.Android&&Android.stopSpeaking){try{Android.stopSpeaking()}catch(e){}}
   if('speechSynthesis' in window)try{speechSynthesis.cancel()}catch(e){}
 }
 window.onSpeakDone=()=>{
+  if(window._speakChunkDone){const f=window._speakChunkDone;window._speakChunkDone=null;f();return;}
   if(speakDoneTimer){clearTimeout(speakDoneTimer);speakDoneTimer=null;}
   if(callActive&&liveMode&&!listening)setTimeout(()=>{if(callActive&&!listening)startMic()},350);
 };
-function speak(text,force){
+let speakQueue=[],speakingNow=false;
+function voiceLangFor(text,lang){
+  if(lang==='en')return 'en-US';
+  if(lang==='ur')return 'ur-PK';
+  if(/[\u0600-\u06FF]/.test(text))return 'ur-PK';
+  return 'hi-IN'; // Roman Urdu Hindi voice se zyada saaf parhi jati hai; na mile to Urdu/English fallback
+}
+function speak(text,force,lang){
   // Chat: sirf likha jawab. Awaaz sirf AI Call (liveMode) ya user ke 🔊 tap par.
   if(!force&&!liveMode&&settings.voiceOut!=='1')return;
-  const clean=String(text).replace(/[*#_✅🎤⏰📝📞🎬🧠💡🪙🔐]/g,'').slice(0,700);
-  if(callActive){$('callStatus').textContent='🤖 Bol raha hoon...';$('callText').textContent=clean;
+  const cleanAll=String(text).replace(/[*#_`>]/g,'').replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/gu,'').replace(/https?:\/\/\S+/g,'link').trim();
+  if(!cleanAll)return;
+  const useLang=lang||detectLang(cleanAll);
+  if(callActive){$('callStatus').textContent=L(useLang,'🤖 Speaking...','🤖 Bol raha hoon...','🤖 بول رہا ہوں...');$('callText').textContent=cleanAll.slice(0,600);
     $('callOrb').className='orb speaking';}
-  const est=Math.min(30000,1800+clean.length*85);
+  // Lambe jawab ko jumlon mein tor kar baari baari bolo (700 harf par kata nahi)
+  const parts=cleanAll.match(/[^.!?\n]+[.!?]?/g)||[cleanAll];
+  speakQueue=[];let buf='';
+  parts.forEach(pt=>{if((buf+' '+pt).length>320){if(buf)speakQueue.push(buf.trim());buf=pt;}else buf+=' '+pt;});
+  if(buf.trim())speakQueue.push(buf.trim());
+  speakNext(useLang);
+}
+function speakNext(useLang){
+  const clean=speakQueue.shift();
+  if(!clean){speakingNow=false;window.onSpeakDone();return;}
+  speakingNow=true;
+  const vlang=voiceLangFor(clean,useLang);
+  const est=Math.min(30000,1500+clean.length*95/(parseFloat(settings.voiceRate)||0.98));
   if(speakDoneTimer)clearTimeout(speakDoneTimer);
-  speakDoneTimer=setTimeout(()=>window.onSpeakDone(),est);
-  if(window.Android&&Android.speak){try{Android.speak(clean,settings.lang);return}catch(e){}}
+  speakDoneTimer=setTimeout(()=>{if(speakingNow)speakNext(useLang);},est);
+  const done=()=>{if(speakDoneTimer){clearTimeout(speakDoneTimer);speakDoneTimer=null;}speakNext(useLang);};
+  if(window.Android&&Android.speak){
+    try{
+      if(Android.speakRate)Android.speakRate(clean,vlang,parseFloat(settings.voiceRate)||0.98);
+      else Android.speak(clean,vlang);
+      window._speakChunkDone=done;return;
+    }catch(e){}
+  }
   if('speechSynthesis' in window){
     speechSynthesis.cancel();
-    const u=new SpeechSynthesisUtterance(clean);u.lang=settings.lang;u.rate=0.98;
-    const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.startsWith(settings.lang.slice(0,2)));
-    if(v)u.voice=v;u.onend=()=>window.onSpeakDone();u.onerror=()=>window.onSpeakDone();
+    const u=new SpeechSynthesisUtterance(clean);u.lang=vlang;u.rate=parseFloat(settings.voiceRate)||0.98;
+    const vs=speechSynthesis.getVoices();
+    const v=vs.find(v=>v.lang&&v.lang.toLowerCase().startsWith(vlang.slice(0,2)))
+      ||vs.find(v=>v.lang&&v.lang.toLowerCase().startsWith('ur'))
+      ||vs.find(v=>v.lang&&v.lang.toLowerCase().startsWith('en'));
+    if(v)u.voice=v;u.onend=done;u.onerror=done;
     speechSynthesis.speak(u);
-  }else if(callActive){$('callStatus').textContent='Awaaz is device par nahi chali — 🎤 dabaa kar bolein';}
+  }else{speakingNow=false;if(callActive){$('callStatus').textContent='Awaaz is device par nahi chali — 🎤 dabaa kar bolein';}window.onSpeakDone();}
 }
-function reply(text,extra){
+function reply(text,extra,lang){
+  const useLang=lang||sessionLang;
   const d=addMsg(text,'ai',extra);
-  const b=document.createElement('button');b.className='speakbtn';b.textContent='🔊 Sunayein';
-  b.onclick=()=>speak(text,true);d.appendChild(b);
+  const acts=document.createElement('div');acts.className='acts';
+  const b=document.createElement('button');b.className='speakbtn';b.textContent=L(useLang,'🔊 Listen','🔊 Sunayein','🔊 سنیں');
+  b.onclick=()=>speak(text,true,useLang);acts.appendChild(b);
+  const c=document.createElement('button');c.className='copybtn';c.textContent=L(useLang,'📋 Copy','📋 Copy karein','📋 کاپی کریں');
+  c.onclick=()=>copyText(String(text),c);acts.appendChild(c);
+  d.appendChild(acts);
   history.push({r:'a',t:String(text).slice(0,500)});store.set('history',history.slice(-30));
-  if(liveMode)speak(text);
+  if(liveMode)speak(text,false,useLang);
+  return d;
+}
+function copyText(text,btn){
+  const done=()=>{if(btn){const o=btn.textContent;btn.textContent='✅ Copy ho gaya';setTimeout(()=>btn.textContent=o,1600);}};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(done).catch(()=>fallbackCopy(text,done));
+  else fallbackCopy(text,done);
+}
+function fallbackCopy(text,done){
+  const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';
+  document.body.appendChild(ta);ta.select();
+  try{document.execCommand('copy');done&&done();}catch(e){alert(text);}
+  ta.remove();
 }
 
-/* ---------- Offline brain ---------- */
+/* ---------- Offline brain (English / Roman Urdu / Urdu) ---------- */
 const JOKES=['Teacher: Homework kyun nahi kiya? Student: Sir, bijli nahi thi. Teacher: To mombatti jala lete. Student: Sir, maachis mandir mein thi. Teacher: Kyun? Student: Sir, pooja ke liye rakhi thi. Teacher: To utha lete. Student: Sir, nahaya nahi tha. Teacher: Kyun nahi nahaya? Student: Sir, paani nahi tha. Teacher: Paani kyun nahi tha? Student: Sir, motor nahi chalti thi. Teacher: Motor kyun nahi chalti thi? Student: Sir, bataya to tha — bijli nahi thi! 😄',
 'Doctor: Aap ko araam ki sakht zaroorat hai, main neend ki goli de raha hoon. Mareez: Kab khaun? Doctor: Yeh aap ke liye nahi, aap ki biwi ke liye hai! 😄',
 'Pappu: Ammi, aaj school mein sab ne mujhe genius kaha. Ammi: Kyun? Pappu: Teacher ne poocha 2+2 kitne, main ne kaha 5 — teacher boli, genius ho, ek number zyada bataya! 😄'];
+const JOKES_EN=['Why did the scarecrow win an award? Because he was outstanding in his field! 😄',
+'Why don’t scientists trust atoms? Because they make up everything! 😄',
+'What did the ocean say to the beach? Nothing, it just waved! 😄',
+'Why did the math book look sad? Because it had too many problems! 😄'];
 const FACTS=['Insaan ka dil roz takreeban 1 lakh dafa dharakta hai.','Shehad kabhi kharab nahi hota — hazaaron saal purana shehad bhi khane ke qabil mila hai.','Octopus ke teen dil hote hain.','Chand par aap ka wazan zameen ke muqable mein 6 guna kam hoga.','Bans (bamboo) duniya ki sab se tez barhne wali ghaas hai — ek din mein 90 cm tak barh sakti hai.'];
-const DICT={hello:'Assalam-o-Alaikum / Salam',thank:'Shukriya',water:'Paani',food:'Khana',house:'Ghar',book:'Kitaab',friend:'Dost',love:'Mohabbat',morning:'Subah',night:'Raat',paani:'Water',khana:'Food',ghar:'House',kitaab:'Book',dost:'Friend',subah:'Morning',raat:'Night',shukriya:'Thank you',mohabbat:'Love'};
+const FACTS_EN=['Your heart beats about 100,000 times every day.','Honey never spoils — jars thousands of years old are still edible.','An octopus has three hearts.','On the Moon you would weigh about 6 times less than on Earth.','Bamboo is one of the fastest-growing plants — up to 90 cm in a day.'];
+const DICT={hello:'Assalam-o-Alaikum / Salam',thank:'Shukriya','thank you':'Shukriya',water:'Paani',food:'Khana',house:'Ghar',book:'Kitaab',friend:'Dost',love:'Mohabbat',morning:'Subah',night:'Raat',school:'School / Maktab',teacher:'Ustad',student:'Talib ilm',money:'Paisa',time:'Waqt',today:'Aaj',tomorrow:'Kal',yesterday:'Kal (guzra)',good:'Acha',bad:'Bura',big:'Bara',small:'Chhota',fast:'Tez',slow:'Aahista',happy:'Khush',sad:'Udaas',beautiful:'Khoobsurat',strong:'Mazboot',weak:'Kamzor',work:'Kaam',home:'Ghar',city:'Shehar',village:'Gaon',mountain:'Pahar',river:'Dariya',sea:'Samandar',sky:'Aasmaan',earth:'Zameen',sun:'Suraj',moon:'Chaand',star:'Sitara',paani:'Water',khana:'Food',ghar:'House',kitaab:'Book',dost:'Friend',subah:'Morning',raat:'Night',shukriya:'Thank you',mohabbat:'Love',pahar:'Mountain',dariya:'River',samandar:'Sea',aasmaan:'Sky',zameen:'Earth',suraj:'Sun',chaand:'Moon',sitara:'Star',shehar:'City',gaon:'Village',kaam:'Work',paisa:'Money',waqt:'Time',aaj:'Today',acha:'Good',bura:'Bad',bara:'Big',chhota:'Small',tez:'Fast',khush:'Happy',udaas:'Sad',khoobsurat:'Beautiful',mazboot:'Strong'};
+const VOCAB=[['brave','bahadur'],['honest','imaandar'],['careful','mohtaat'],['quick','tez'],['quiet','khamosh'],['bright','roshan'],['strong','mazboot'],['kind','meherban'],['clever','hoshiyar'],['proud','fakhar karne wala'],['busy','masroof'],['ready','tayyar'],['easy','asan'],['difficult','mushkil'],['important','aham'],['beautiful','khoobsurat'],['healthy','sehatmand'],['hungry','bhooka'],['tired','thaka hua'],['happy','khush']];
 
 function fmt(n){return Number.isInteger(n)?n.toLocaleString('en-PK'):n.toLocaleString('en-PK',{maximumFractionDigits:2})}
 function safeCalc(expr){
@@ -308,100 +431,298 @@ function safeCalc(expr){
   try{const v=Function('"use strict";return('+e.replace(/(\d+(?:\.\d+)?)%/g,'($1/100)')+')')();
     return (typeof v==='number'&&isFinite(v))?v:null}catch(err){return null}
 }
-function offlineBrain(raw){
+function offlineBrain(raw,lang){
+  lang=lang||detectLang(raw);
   const t=' '+raw.toLowerCase().trim()+' ';
   const num=(t.match(/-?\d+(?:\.\d+)?/g)||[]).map(Number);
-  // notes / reminders commands
-  let m=raw.match(/note (?:likho|banao|save karo)[:\s]+(.+)/i);
-  if(m){notes.unshift({text:m[1].trim(),at:Date.now()});store.set('notes',notes);return '✅ Note save ho gaya: "'+m[1].trim()+'"';}
-  if(/mere notes|notes dikhao|notes batao/.test(t))return notes.length?('📝 Aap ke notes:\n'+notes.map((n,i)=>(i+1)+'. '+n.text).join('\n')):'Abhi koi note save nahi hai. Kahein: "Note likho: ..."';
-  m=raw.match(/(\d+)\s*(minute|min|ghanta|hour|second|sec)[^:]*reminder[^:]*[:\s]+(.+)/i)||raw.match(/reminder[^:]*?(\d+)\s*(minute|min|ghanta|hour)[^:]*[:\s]+(.+)/i);
-  if(m){const mins=/ghanta|hour/.test(m[2])?+m[1]*60:/second|sec/.test(m[2])?+m[1]/60:+m[1];
-    addReminder(m[3].trim(),mins);return '⏰ Reminder lag gaya: "'+m[3].trim()+'" — '+m[1]+' '+m[2]+' baad yaad dilaunga. (App khuli rakhein)';}
-  if(/reminder.*(dikhao|batao|list)/.test(t)){const act=reminders.filter(r=>r.at>Date.now());
-    return act.length?('⏰ Reminders:\n'+act.map(r=>'• '+r.text+' — '+new Date(r.at).toLocaleTimeString()).join('\n')):'Koi reminder nahi laga hua.';}
-  // image / poster handled by caller via markers
-  if(/tasveer|image|photo|picture/.test(t)&&/banao|bana do|draw|generate/.test(t)){
-    const p=raw.replace(/.*?(tasveer|image|photo|picture)\s*(banao|bana do|draw|generate)?\s*[:\-]?\s*/i,'').trim()||'beautiful mountains sunset';
+  const say=(en,roman,ur)=>L(lang,en,roman,ur);
+
+  // ---- explicit language switch ----
+  if(/(tell me|answer|reply|speak|talk|baat karo|jawab do|batao|bataein)[^a-z]*(in\s+)?english|english\s+(mein|main|me)\s+(batao|bataein|jawab|baat)/i.test(raw))
+    return {switchLang:'en'};
+  if(/(tell me|answer|reply|speak|talk)[^a-z]*(in\s+)?(roman\s+)?urdu|urdu\s+(mein|main|me)\s+(batao|bataein|jawab|baat)/i.test(raw))
+    return {switchLang:'roman'};
+
+  // ---- weather (online, caller handles) ----
+  let wm=raw.match(/(?:weather in|mausam in)\s+([a-zA-Z ]+?)[?.!]*$/i)
+      ||raw.match(/([a-zA-Z ]+?)\s+(?:ka|ki)\s+mausam/i)
+      ||raw.match(/mausam[^a-z]+([a-zA-Z ]+?)[?.!]*$/i);
+  if(/mausam|weather/.test(t)){
+    const city=wm?wm[1].trim().replace(/^(aaj|today|ka|ki)\s+/i,''):'';
+    return {weather:city||'Peshawar'};
+  }
+
+  // ---- notes ----
+  let m=raw.match(/(?:note (?:likho|banao|save karo)|write (?:a )?note|save (?:a )?note|note)[:\s]+(.+)/i);
+  if(m&&!/notes?\s+(dikhao|batao|show|list)/i.test(raw)){
+    const txt=m[1].trim();
+    if(txt&&txt.length>1){notes.unshift({text:txt,at:Date.now()});store.set('notes',notes);
+      return say('✅ Note saved: "'+txt+'"','✅ Note save ho gaya: "'+txt+'"','✅ نوٹ محفوظ ہو گیا: "'+txt+'"');}}
+  if(/mere notes|notes dikhao|notes batao|show (my )?notes|my notes/.test(t))
+    return notes.length?say('📝 Your notes:\n','📝 Aap ke notes:\n','📝 آپ کے نوٹس:\n')+notes.map((n,i)=>(i+1)+'. '+n.text).join('\n')
+      :say('No notes saved yet. Say: "Write a note: ..."','Abhi koi note save nahi hai. Kahein: "Note likho: ..."','ابھی کوئی نوٹ محفوظ نہیں ہے۔');
+
+  // ---- reminders (English + Roman) ----
+  const dur=raw.match(/(\d+(?:\.\d+)?)\s*(minutes?|min|ghanta|hours?|seconds?|sec)/i);
+  if(/reminder|remind me|yaad dila/.test(t)&&dur&&!/(dikhao|show|list|batao)/.test(t)){
+    const mins=/ghanta|hour/i.test(dur[2])?+dur[1]*60:/second|sec/i.test(dur[2])?+dur[1]/60:+dur[1];
+    let txt=raw.replace(/(\d+(?:\.\d+)?)\s*(minutes?|min|ghanta|hours?|seconds?|sec)/gi,' ')
+      .replace(/\b(reminder|remind me|yaad dilao|yaad dila|lagao|laga do|set|baad|after|in|to|ke|liye|please|mujhe|me)\b/gi,' ')
+      .replace(/^[\s:,-]+|[\s:,-]+$/g,'').replace(/\s+/g,' ').trim();
+    if(!txt)txt=say('Reminder','Reminder','یاد دہانی');
+    addReminder(txt,mins);
+    return say('⏰ Reminder set: "'+txt+'" — in '+dur[1]+' '+dur[2]+'. (Keep the app open; in the APK a notification will also come.)',
+               '⏰ Reminder lag gaya: "'+txt+'" — '+dur[1]+' '+dur[2]+' baad yaad dilaunga. (App khuli rakhein; APK mein notification bhi ayega.)',
+               '⏰ یاد دہانی لگ گئی: "'+txt+'"');
+  }
+  if(/(reminder|reminders).*(dikhao|batao|list|show)|show.*reminders|my reminders/.test(t)){
+    const act=reminders.filter(r=>r.at>Date.now());
+    return act.length?say('⏰ Reminders:\n','⏰ Reminders:\n','⏰ یاد دہانیاں:\n')+act.map(r=>'• '+r.text+' — '+new Date(r.at).toLocaleTimeString()).join('\n')
+      :say('No reminders set.','Koi reminder nahi laga hua.','کوئی یاد دہانی نہیں لگی ہوئی۔');}
+
+  // ---- image / poster ----
+  if(/tasveer|image|photo|picture/.test(t)&&/banao|bana do|draw|generate|make|create/.test(t)){
+    const p=raw.replace(/.*?(tasveer|image|photo|picture)\s*(banao|bana do|draw|generate|make|create)?\s*(of|ki|ka)?\s*[:\-]?\s*/i,'').trim()||'beautiful mountains sunset';
     return {image:p};}
-  if(/poster/.test(t)){const p=raw.replace(/.*?poster\s*(banao|bana do)?\s*[:\-]?\s*/i,'').trim()||'Zama AI';return {poster:p};}
+  if(/poster/.test(t)&&/banao|bana do|make|create|poster/.test(t)){
+    const p=raw.replace(/.*?poster\s*(banao|bana do|make|create)?\s*[:\-]?\s*/i,'').trim()||'Zama AI';return {poster:p};}
 
-  m=raw.match(/yaad rakho[:\s]+(.+)/i);
-  if(m){memory.unshift(m[1].trim());store.set('memory',memory);return '🧠 Yaad kar liya: "'+m[1].trim()+'"';}
-  if(/kya yaad hai|meri memory|memory dikhao/.test(t))return memory.length?('🧠 Mujhe yeh yaad hai:\n'+memory.map((x,i)=>(i+1)+'. '+x).join('\n')):'Memory khali hai. Kahein: "Yaad rakho: ..."';
-  if(/mera naam kya/.test(t)){const f=memory.find(x=>/naam/i.test(x));return f?('🧠 Aap ne bataya tha: '+f):'Aap ne abhi naam nahi bataya. Kahein: "Yaad rakho: mera naam ... hai"';}
-  m=raw.match(/task (?:add karo|banao|likho)[:\s]+(.+)/i);
-  if(m){tasks.unshift({text:m[1].trim(),done:false});store.set('tasks',tasks);return '✅ Task add ho gaya: "'+m[1].trim()+'"';}
-  if(/mere tasks|tasks dikhao/.test(t)){const a=tasks.filter(x=>!x.done);return a.length?('✅ Baqi tasks:\n'+a.map((x,i)=>(i+1)+'. '+x.text).join('\n')):'Koi baqi task nahi hai. 🎉';}
-  if(/video script|script banao/.test(t))return '🎬 Neeche Video tab kholein, topic likh kar 🎬 Asal Video Banao dabayein — animated scenes, captions aur music wali video ban kar download hogi.';
+  // ---- memory / name ----
+  m=raw.match(/(?:yaad rakho|remember(?: that)?)[:\s]+(.+)/i);
+  if(m){const v=m[1].trim();if(!memory.includes(v))memory.unshift(v);store.set('memory',memory);
+    return say('🧠 Remembered: "'+v+'"','🧠 Yaad kar liya: "'+v+'"','🧠 یاد کر لیا: "'+v+'"');}
+  m=raw.match(/mera naam\s+([a-zA-Z ]+?)(?:\s+hai)?[.!]?$/i)||raw.match(/my name is\s+([a-zA-Z ]+?)[.!]?$/i);
+  if(m&&!/kya|what/i.test(raw)){const name=m[1].trim();
+    const v=(lang==='en'?'My name is ':'Mera naam ')+name+(lang==='en'?'':' hai');
+    memory=memory.filter(x=>!/naam|my name is/i.test(x));memory.unshift(v);store.set('memory',memory);
+    return say('🧠 Nice to meet you, '+name+'! I have remembered your name.',
+               '🧠 Khush amdeed, '+name+'! Aap ka naam yaad kar liya hai.',
+               '🧠 خوش آمدید، '+name+'! آپ کا نام یاد کر لیا ہے۔');}
+  if(/mera naam kya|what is my name|what's my name/.test(t)){
+    const f=memory.find(x=>/naam|my name is/i.test(x));
+    return f?say('🧠 You told me: '+f,'🧠 Aap ne bataya tha: '+f,'🧠 آپ نے بتایا تھا: '+f)
+      :say('You have not told me your name yet. Say: "My name is ..."','Aap ne abhi naam nahi bataya. Kahein: "Mera naam ... hai"','آپ نے ابھی نام نہیں بتایا۔');}
+  if(/kya yaad hai|meri memory|memory dikhao|what do you remember|show.*memory/.test(t))
+    return memory.length?say('🧠 I remember:\n','🧠 Mujhe yeh yaad hai:\n','🧠 مجھے یہ یاد ہے:\n')+memory.map((x,i)=>(i+1)+'. '+x).join('\n')
+      :say('Memory is empty. Say: "Remember: ..."','Memory khali hai. Kahein: "Yaad rakho: ..."','یادداشت خالی ہے۔');
+  if(/memory (saaf|clear|delete)|clear memory|bhool jao sab/.test(t)){
+    memory=[];store.set('memory',memory);
+    return say('🧠 Memory cleared.','🧠 Memory saaf kar di hai.','🧠 یادداشت صاف کر دی ہے۔');}
 
-  // ---- Offline knowledge (aam sawal, science waghera) ----
+  // ---- tasks ----
+  m=raw.match(/(?:task (?:add karo|banao|likho)|add (?:a )?task)[:\s]+(.+)/i);
+  if(m){tasks.unshift({text:m[1].trim(),done:false});store.set('tasks',tasks);
+    return say('✅ Task added: "'+m[1].trim()+'"','✅ Task add ho gaya: "'+m[1].trim()+'"','✅ کام شامل ہو گیا: "'+m[1].trim()+'"');}
+  if(/mere tasks|tasks dikhao|show (my )?tasks|my tasks/.test(t)){
+    const a=tasks.filter(x=>!x.done);
+    return a.length?say('✅ Pending tasks:\n','✅ Baqi tasks:\n','✅ باقی کام:\n')+a.map((x,i)=>(i+1)+'. '+x.text).join('\n')
+      :say('No pending tasks. 🎉','Koi baqi task nahi hai. 🎉','کوئی باقی کام نہیں ہے۔ 🎉');}
+  if(/aaj ka plan|today'?s plan|plan batao|mera din/.test(t)){
+    const a=tasks.filter(x=>!x.done),r=reminders.filter(x=>x.at>Date.now());
+    let out=say('📅 Today’s plan:\n','📅 Aaj ka plan:\n','📅 آج کا منصوبہ:\n');
+    out+=a.length?a.map((x,i)=>(i+1)+'. '+x.text).join('\n'):say('No tasks. Add one: "Add task: ..."','Koi task nahi. Kahein: "Task add karo: ..."','کوئی کام نہیں۔');
+    if(r.length)out+='\n⏰ '+r.map(x=>x.text+' ('+new Date(x.at).toLocaleTimeString()+')').join(', ');
+    return out;}
+  if(/video script|script banao|make (a )?script/.test(t))
+    return say('🎬 Open the Video tab below, write a topic and tap 🎬 Make Video — an animated video with captions and music will download.',
+               '🎬 Neeche Video tab kholein, topic likh kar 🎬 Asal Video Banao dabayein — animated scenes, captions aur music wali video ban kar download hogi.',
+               '🎬 نیچے Video ٹیب کھولیں اور موضوع لکھ کر ویڈیو بنائیں۔');
+
+  // ---- offline knowledge ----
   const KB=[
-   [/photosynthesis|pode.*khana|paud.*khana|suraj.*pode/, 'Photosynthesis woh amal hai jismein pode suraj ki roshni, paani aur hawa ki carbon dioxide se apna khana (glucose) banate hain aur oxygen bahar nikalte hain. Isi liye pode humein saans ke liye oxygen dete hain. 🌱'],
-   [/gravity|kashish|cheez.*neeche.*gir|zameen.*khench/, 'Gravity (kashish-e-saqal) woh taqat hai jo har cheez ko zameen ki taraf khenchti hai. Isi liye seb neeche girta hai aur hum zameen par khade rehte hain. Chaand par gravity zameen se 6 guna kam hai.'],
-   [/zameen.*gol|earth.*round|duniya gol/, 'Haan, Zameen gol (sphere jaisi) hai. Is ke saboot: jahaz se manzar, chaand grahan mein Zameen ka gol saaya, aur khala se li gayi tasveerein. Zameen apne mehwar par 24 ghante mein ek chakkar lagati hai, isi se din raat bante hain. 🌍'],
-   [/chaand|moon/, 'Chaand Zameen ka qudrati satellite hai. Yeh Zameen ke gird takreeban 27 din mein chakkar lagata hai. Chaand ki apni roshni nahi hoti, yeh Suraj ki roshni reflect karta hai. Samandar ki lehren (tides) bhi Chaand ki gravity se banti hain. 🌙'],
-   [/suraj|sun/, 'Suraj ek sitara hai — garam gas ka bohat bara gola. Zameen se is ka fasla takreeban 15 crore km hai, roshni ko aane mein 8 minute lagte hain. Suraj ki roshni aur garmi se hi Zameen par zindagi hai. ☀️'],
-   [/paani.*cycle|water cycle|baarish kaise|barish kaise/, 'Water cycle: Suraj ki garmi se samandar/jheelon ka paani bhaap banta hai, upar ja kar badal banta hai, phir baarish ban kar wapas girta hai. Yeh amal hamesha chalta rehta hai. 🌧️'],
-   [/atom|zarra/, 'Atom har cheez ki sab se chhoti ikai hai. Is ke beech nucleus hota hai (proton + neutron) aur gird electron ghoomte hain. Bohat saare atom mil kar molecule aur phir har cheez banti hai. ⚛️'],
-   [/cell|khaliya/, 'Cell (khaliya) zindagi ki sab se chhoti ikai hai. Insaan ka jism kharabon cells se bana hai. Har cell mein nucleus hota hai jo usay control karta hai. 🔬'],
-   [/dil|heart/, 'Dil ek pump hai jo khoon poore jism mein bhejta hai. Yeh roz takreeban 1 lakh dafa dharakta hai. Dil ke 4 khane (chambers) hote hain. ❤️'],
-   [/khoon|blood/, 'Khoon jism mein oxygen aur khana pohunchata hai aur gandagi wapas lata hai. Is mein red cells, white cells aur platelets hote hain. Aam insaan mein takreeban 5 litre khoon hota hai.'],
-   [/dimagh|brain/, 'Dimagh jism ka control room hai — sochna, yaad, harkat sab yahi se hota hai. Is mein takreeban 86 arab neurons hain. Neend aur paani dimagh ke liye bohat zaroori hain. 🧠'],
-   [/computer|kamputer/, 'Computer ek electronic machine hai jo data leti hai, process karti hai aur natija deti hai. Is ke aham hisse: CPU (dimagh), RAM (waqti yaad), storage (hard disk/SSD) aur screen/keyboard. 💻'],
-   [/internet/, 'Internet duniya bhar ke computers ka jaal (network) hai. Aap ka phone tower/router se judta hai, phir data cables aur servers se hota hua doosri jagah pohunchta hai. Website bhi kisi server par rakhi hoti hai. 🌐'],
-   [/ai kya|artificial intelligence|masnooi zehanat/, 'AI (Artificial Intelligence) woh technology hai jismein computer bohat saare data se seekh kar sawalon ke jawab, tasveer, tarjuma waghera kar sakta hai. Yeh insaan ki tarah nahi sochta, pattern pehchanta hai — is liye kabhi galti bhi karta hai. 🤖'],
-   [/pakistan.*darul|pakistan.*capital|pakistan ka dar/, 'Pakistan ka darul-hukumat Islamabad hai. Sab se bara shehar Karachi hai. Pakistan 14 August 1947 ko azaad hua tha. 🇵🇰'],
-   [/bajaur/, 'Bajaur Khyber Pakhtunkhwa ka ek zila hai, is ka markaz Khar hai. Yeh Afghanistan ki sarhad ke qareeb pahari ilaqa hai.'],
-   [/peshawar/, 'Peshawar Khyber Pakhtunkhwa ka darul-hukumat aur Pakistan ke sab se purane shehron mein se ek hai.'],
-   [/vitamin|sehat|healthy|tandurust/, 'Sehat ke liye: roz 7-8 ghante neend, zyada paani, sabzi/phal, roz thodi walk/exercise aur junk food kam. Koi bimari ho to doctor se zaroor mashwara karein, main doctor nahi hoon.'],
-   [/angrezi seekh|english seekh|english kaise/, 'English seekhne ka asan tareeqa: roz 10 naye alfaaz yaad karein, chhoti English videos dekhein, aur roz 5 minute bolne ki practice karein — galti se daren nahi. Main roz aap ko alfaaz bhi sikha sakta hoon, bas kahein "aaj ke 5 English alfaaz batao".'],
-   [/paisa kama|paise kama|online kama|earning/, 'Online kamai ke asal tareeqay: skill seekh kar service bechna (video editing, website, app), apna content channel banana, ya apni product/app bechna jaise ZamaSales. Jaldi ameer hone wali scheme se bachein, woh aksar fraud hoti hai.'],
-   [/namaz.*waqt|namaz ka waqt/, 'Namaz ke waqt shehar ke hisaab se badalte hain, is liye main ghalat waqt nahi bataunga. Apne shehar ki masjid calendar ya kisi muft prayer-time app se sahi waqt dekhein.'],
-   [/quran/, 'Quran Islam ki muqaddas kitaab hai, is mein 114 suratein hain. Kisi ayat ka matlab chahiye to surah aur ayat number batayein — lekin deeni maslay mein mufti sahab se confirm zaroor karein.'],
-   [/science/, 'Science duniya ko samajhne ka tareeqa hai: sawal poochna, tajurba karna aur saboot dekhna. Aap kisi khaas cheez par sawal poochein — maslan "gravity kya hai?", "chaand kya hai?", "photosynthesis kya hai?" — main samjha dunga. 🔬'],
-   [/bijli|electricity|current/, 'Bijli electrons ke behne ka naam hai. Battery ya generator electrons ko dhakelta hai, woh taar se guzar kar bulb/motor chalate hain. Voltage dhakka hai, current behna hai. ⚡'],
-   [/hawa.*kyun|wind/, 'Hawa is liye chalti hai ke garam hawa halki ho kar upar uthti hai aur thandi hawa us ki jagah lene aati hai. Suraj ki garmi hi hawa ki asal wajah hai.'],
-   [/samandar.*namak|samandar namkeen/, 'Samandar ka paani is liye namkeen hai ke dariya paharon se namak aur minerals baha kar samandar mein late hain, paani bhaap ban kar ur jata hai lekin namak peeche reh jata hai — hazaaron saalon se yahi ho raha hai.'],
-   [/dinosaur/, 'Dinosaur karoron saal pehle Zameen par rehne wale bare janwar thay. Takreeban 6.6 crore saal pehle ek bare shahabiye (asteroid) ke takrane se woh khatam ho gaye. Parinde unhi ki nasal se hain. 🦖'],
-   [/volcano|aag.*pahar|jwala/, 'Volcano (aag ugalne wala pahar) tab phat-ta hai jab Zameen ke andar ka garam pighla pathar (magma) dabao se bahar nikalta hai, usay lava kehte hain.'],
-   [/earthquake|zalzala|bhuchal/, 'Zalzala tab aata hai jab Zameen ke neeche ki bare bare pathreeli plates achanak khisak jati hain. Zalzale mein mazboot mez ke neeche chhupna aur khirkiyon se door rehna chahiye.'],
+   [/\bphotosynthesis\b|pode.*khana|paud.*khana/,
+    'Photosynthesis woh amal hai jismein pode suraj ki roshni, paani aur hawa ki carbon dioxide se apna khana (glucose) banate hain aur oxygen bahar nikalte hain. Isi liye pode humein saans ke liye oxygen dete hain. 🌱',
+    'Photosynthesis is how plants make their food: using sunlight, water and carbon dioxide from the air, they produce glucose and release oxygen. That is why plants give us oxygen to breathe. 🌱',
+    'ضیائی تالیف وہ عمل ہے جس میں پودے سورج کی روشنی، پانی اور کاربن ڈائی آکسائیڈ سے اپنی خوراک بناتے ہیں اور آکسیجن خارج کرتے ہیں۔ 🌱'],
+   [/\bgravity\b|kashish|کشش|cheez.*neeche.*gir/,
+    'Gravity (kashish-e-saqal) woh taqat hai jo har cheez ko zameen ki taraf khenchti hai. Isi liye seb neeche girta hai aur hum zameen par khade rehte hain. Chaand par gravity zameen se 6 guna kam hai.',
+    'Gravity is the force that pulls everything towards the Earth. That is why an apple falls down and we stay on the ground. Gravity on the Moon is about 6 times weaker than on Earth.',
+    'کششِ ثقل وہ طاقت ہے جو ہر چیز کو زمین کی طرف کھینچتی ہے۔ اسی لیے سیب نیچے گرتا ہے۔'],
+   [/zameen.*gol|earth.*round|duniya gol|is the earth/,
+    'Haan, Zameen gol (sphere jaisi) hai. Saboot: chaand grahan mein Zameen ka gol saaya aur khala se li gayi tasveerein. Zameen 24 ghante mein apne mehwar par ek chakkar lagati hai, isi se din raat bante hain. 🌍',
+    'Yes, the Earth is round (a sphere). Proof: Earth’s round shadow during a lunar eclipse and photos taken from space. Earth spins once in 24 hours, which gives us day and night. 🌍',
+    'جی ہاں، زمین گول ہے۔ زمین 24 گھنٹے میں ایک چکر لگاتی ہے، اسی سے دن رات بنتے ہیں۔ 🌍'],
+   [/\bchaand\b|\bmoon\b|چاند/,
+    'Chaand Zameen ka qudrati satellite hai. Yeh Zameen ke gird takreeban 27 din mein chakkar lagata hai. Chaand ki apni roshni nahi hoti, yeh Suraj ki roshni reflect karta hai. 🌙',
+    'The Moon is Earth’s natural satellite. It circles the Earth in about 27 days. The Moon has no light of its own — it reflects sunlight. Ocean tides are also caused by the Moon’s gravity. 🌙',
+    'چاند زمین کا قدرتی سیارہ ہے۔ اس کی اپنی روشنی نہیں ہوتی، یہ سورج کی روشنی منعکس کرتا ہے۔ 🌙'],
+   [/\bsuraj\b|\bsun\b|سورج/,
+    'Suraj ek sitara hai — garam gas ka bohat bara gola. Zameen se fasla takreeban 15 crore km hai, roshni ko aane mein 8 minute lagte hain. Suraj ki roshni aur garmi se hi Zameen par zindagi hai. ☀️',
+    'The Sun is a star — a huge ball of hot gas. It is about 150 million km from Earth, and its light takes about 8 minutes to reach us. Life on Earth exists because of the Sun’s light and heat. ☀️',
+    'سورج ایک ستارہ ہے۔ اس کی روشنی زمین تک پہنچنے میں تقریباً 8 منٹ لگتے ہیں۔ ☀️'],
+   [/water cycle|baarish kaise|barish kaise|rain.*how|how.*rain/,
+    'Water cycle: Suraj ki garmi se samandar/jheelon ka paani bhaap banta hai, upar ja kar badal banta hai, phir baarish ban kar wapas girta hai. Yeh amal hamesha chalta rehta hai. 🌧️',
+    'The water cycle: the Sun heats water in seas and lakes, it evaporates and forms clouds, then falls back as rain. This cycle never stops. 🌧️'],
+   [/\batom\b|\bzarra\b/,
+    'Atom har cheez ki sab se chhoti ikai hai. Is ke beech nucleus hota hai (proton + neutron) aur gird electron ghoomte hain. ⚛️',
+    'An atom is the smallest unit of everything. In the centre is the nucleus (protons + neutrons) and electrons move around it. Many atoms join to make molecules. ⚛️'],
+   [/\bcell\b|\bkhaliya\b/,
+    'Cell (khaliya) zindagi ki sab se chhoti ikai hai. Insaan ka jism kharabon cells se bana hai. Har cell mein nucleus hota hai jo usay control karta hai. 🔬',
+    'A cell is the smallest unit of life. The human body is made of trillions of cells. Each cell has a nucleus that controls it. 🔬'],
+   [/\bdil\b|\bheart\b|دل/,
+    'Dil ek pump hai jo khoon poore jism mein bhejta hai. Yeh roz takreeban 1 lakh dafa dharakta hai. Dil ke 4 khane (chambers) hote hain. ❤️',
+    'The heart is a pump that sends blood around the whole body. It beats about 100,000 times a day and has 4 chambers. ❤️'],
+   [/\bkhoon\b|\bblood\b/,
+    'Khoon jism mein oxygen aur khana pohunchata hai aur gandagi wapas lata hai. Is mein red cells, white cells aur platelets hote hain. Aam insaan mein takreeban 5 litre khoon hota hai.',
+    'Blood carries oxygen and food to the body and brings waste back. It contains red cells, white cells and platelets. An average person has about 5 litres of blood.'],
+   [/\bdimagh\b|\bbrain\b/,
+    'Dimagh jism ka control room hai — sochna, yaad, harkat sab yahi se hota hai. Is mein takreeban 86 arab neurons hain. Neend aur paani dimagh ke liye bohat zaroori hain. 🧠',
+    'The brain is the body’s control room — thinking, memory and movement all happen here. It has about 86 billion neurons. Sleep and water are very important for the brain. 🧠'],
+   [/\bcomputer\b|\bkamputer\b|کمپیوٹر/,
+    'Computer ek electronic machine hai jo data leti hai, process karti hai aur natija deti hai. Aham hisse: CPU (dimagh), RAM (waqti yaad), storage aur screen/keyboard. 💻',
+    'A computer is an electronic machine that takes data, processes it and gives a result. Main parts: CPU (the brain), RAM (temporary memory), storage, and screen/keyboard. 💻'],
+   [/\binternet\b|انٹرنیٹ/,
+    'Internet duniya bhar ke computers ka jaal (network) hai. Aap ka phone tower/router se judta hai, phir data cables aur servers se hota hua doosri jagah pohunchta hai. 🌐',
+    'The internet is a worldwide network of computers. Your phone connects through a tower/router, then data travels through cables and servers to the other side. Every website lives on a server. 🌐'],
+   [/\bai kya\b|artificial intelligence|masnooi zehanat|what is ai\b/,
+    'AI (Artificial Intelligence) woh technology hai jismein computer bohat saare data se seekh kar sawalon ke jawab, tasveer, tarjuma waghera kar sakta hai. Yeh insaan ki tarah nahi sochta, pattern pehchanta hai — is liye kabhi galti bhi karta hai. 🤖',
+    'AI (Artificial Intelligence) is technology where a computer learns from huge amounts of data to answer questions, make images, translate and more. It does not think like a human — it recognises patterns, so it can sometimes be wrong. 🤖'],
+   [/pakistan.*(darul|capital)|capital of pakistan/,
+    'Pakistan ka darul-hukumat Islamabad hai. Sab se bara shehar Karachi hai. Pakistan 14 August 1947 ko azaad hua tha. 🇵🇰',
+    'The capital of Pakistan is Islamabad. Its largest city is Karachi. Pakistan became independent on 14 August 1947. 🇵🇰'],
+   [/\bbajaur\b/,
+    'Bajaur Khyber Pakhtunkhwa ka ek zila hai, is ka markaz Khar hai. Yeh Afghanistan ki sarhad ke qareeb pahari ilaqa hai.',
+    'Bajaur is a district of Khyber Pakhtunkhwa, Pakistan. Its main town is Khar, in a mountainous area near the Afghanistan border.'],
+   [/\bpeshawar\b/,
+    'Peshawar Khyber Pakhtunkhwa ka darul-hukumat aur Pakistan ke sab se purane shehron mein se ek hai.',
+    'Peshawar is the capital of Khyber Pakhtunkhwa and one of the oldest cities in Pakistan.'],
+   [/\bvitamin\b|\bsehat\b|healthy|tandurust|stay healthy/,
+    'Sehat ke liye: roz 7-8 ghante neend, zyada paani, sabzi/phal, roz thodi walk/exercise aur junk food kam. Koi bimari ho to doctor se zaroor mashwara karein, main doctor nahi hoon.',
+    'For good health: sleep 7–8 hours, drink plenty of water, eat vegetables and fruit, walk or exercise daily, and eat less junk food. If you are ill, please see a doctor — I am not a doctor.'],
+   [/angrezi seekh|english seekh|learn english|english kaise|improve.*english/,
+    'English seekhne ka asan tareeqa: roz 10 naye alfaaz yaad karein, chhoti English videos dekhein, aur roz 5 minute bolne ki practice karein — galti se daren nahi. Kahein "aaj ke 5 English alfaaz batao" to main roz naye alfaaz dunga.',
+    'Easy way to learn English: learn 10 new words daily, watch short English videos, and practise speaking 5 minutes a day — do not fear mistakes. Ask me: "Give me 5 English words for today."'],
+   [/paisa kama|paise kama|online kama|earning|earn money|make money/,
+    'Online kamai ke asal tareeqay: skill seekh kar service bechna (video editing, website, app), apna content channel banana, ya apni product/app bechna jaise ZamaSales. Jaldi ameer hone wali scheme se bachein, woh aksar fraud hoti hai.',
+    'Real ways to earn online: learn a skill and sell a service (video editing, websites, apps), build your own content channel, or sell your own product/app like ZamaSales. Avoid get-rich-quick schemes — they are usually fraud.'],
+   [/namaz.*waqt|namaz ka waqt|prayer time/,
+    'Namaz ke waqt shehar ke hisaab se badalte hain, is liye main ghalat waqt nahi bataunga. Apne shehar ki masjid calendar ya kisi muft prayer-time app se sahi waqt dekhein.',
+    'Prayer times change by city, so I will not give you a wrong time. Please check your local mosque calendar or a free prayer-time app.'],
+   [/\bquran\b|قرآن/,
+    'Quran Islam ki muqaddas kitaab hai, is mein 114 suratein hain. Kisi ayat ka matlab chahiye to surah aur ayat number batayein — lekin deeni maslay mein mufti sahab se confirm zaroor karein.',
+    'The Quran is the holy book of Islam and has 114 surahs. If you want the meaning of an ayah, tell me the surah and ayah number — and please confirm religious matters with a scholar.'],
+   [/\bscience\b|سائنس/,
+    'Science duniya ko samajhne ka tareeqa hai: sawal poochna, tajurba karna aur saboot dekhna. Aap kisi khaas cheez par sawal poochein — maslan "gravity kya hai?", "chaand kya hai?", "photosynthesis kya hai?" — main samjha dunga. 🔬',
+    'Science is a way of understanding the world: asking questions, doing experiments and looking at evidence. Ask me about something specific — for example "What is gravity?", "What is the Moon?" or "What is photosynthesis?" 🔬',
+    'سائنس دنیا کو سمجھنے کا طریقہ ہے: سوال پوچھنا، تجربہ کرنا اور ثبوت دیکھنا۔ 🔬'],
+   [/\bbijli\b|electricity|\bcurrent\b/,
+    'Bijli electrons ke behne ka naam hai. Battery ya generator electrons ko dhakelta hai, woh taar se guzar kar bulb/motor chalate hain. Voltage dhakka hai, current behna hai. ⚡',
+    'Electricity is the flow of electrons. A battery or generator pushes electrons through a wire to run a bulb or motor. Voltage is the push, current is the flow. ⚡'],
+   [/hawa.*kyun|\bwind\b/,
+    'Hawa is liye chalti hai ke garam hawa halki ho kar upar uthti hai aur thandi hawa us ki jagah lene aati hai. Suraj ki garmi hi hawa ki asal wajah hai.',
+    'Wind blows because warm air is light and rises, and cool air moves in to take its place. The Sun’s heat is the real cause of wind.'],
+   [/samandar.*namak|samandar namkeen|sea.*salty|ocean.*salt/,
+    'Samandar ka paani is liye namkeen hai ke dariya paharon se namak aur minerals baha kar samandar mein late hain, paani bhaap ban kar ur jata hai lekin namak peeche reh jata hai.',
+    'Sea water is salty because rivers wash salt and minerals from mountains into the sea. Water evaporates but the salt stays behind — this has happened for thousands of years.'],
+   [/\bdinosaur\b/,
+    'Dinosaur karoron saal pehle Zameen par rehne wale bare janwar thay. Takreeban 6.6 crore saal pehle ek bare shahabiye (asteroid) ke takrane se woh khatam ho gaye. Parinde unhi ki nasal se hain. 🦖',
+    'Dinosaurs were huge animals that lived on Earth millions of years ago. About 66 million years ago a giant asteroid hit Earth and they died out. Birds are their descendants. 🦖'],
+   [/\bvolcano\b|aag.*pahar|jwala/,
+    'Volcano (aag ugalne wala pahar) tab phat-ta hai jab Zameen ke andar ka garam pighla pathar (magma) dabao se bahar nikalta hai, usay lava kehte hain.',
+    'A volcano erupts when hot melted rock (magma) inside the Earth is pushed out by pressure. Outside, it is called lava.'],
+   [/earthquake|\bzalzala\b|bhuchal/,
+    'Zalzala tab aata hai jab Zameen ke neeche ki bare bare pathreeli plates achanak khisak jati hain. Zalzale mein mazboot mez ke neeche chhupna aur khirkiyon se door rehna chahiye.',
+    'An earthquake happens when huge rock plates under the Earth suddenly shift. During an earthquake, hide under a strong table and stay away from windows.'],
   ];
-  for(const[re,ans]of KB){if(re.test(t))return ans;}
-  // greetings / identity
-  if(/assalam|salam|hello|hi\b|hey/.test(t)&&t.length<40)return 'Wa Alaikum Assalam! Main My AI Assistant hoon (Zama). Kahein, main aap ki kya madad karun? Aap bol kar bhi baat kar sakte hain 🎤';
-  if(/kaise ho|kaisa hai|how are you|kya haal/.test(t))return 'Alhamdulillah, main theek hoon! Aap sunayein, aaj kya karna hai — hisaab, note, reminder ya kuch aur?';
-  if(/tumhara naam|your name|tum kaun|who are you/.test(t))return 'Mera naam My AI Assistant hai (Zama). Main Muhammad Ibrar ke liye banaya gaya ek muft assistant hoon — offline bhi chalta hoon, online bhi.';
-  if(/kya kar sakte|features|madad|help|commands/.test(t))return 'Main yeh kar sakta hoon:\n• Baat cheet (Urdu/English), bol kar bhi 🎤\n• Hisaab: "2500 ka 15%", "450*12+300"\n• Zakat: "500000 par zakat kitni?"\n• Notes: "Note likho: ..."\n• Reminder: "10 minute baad reminder lagao: dawai"\n• Waqt/tareekh, joke, dilchasp baat\n• Tasveer: "Tasveer banao: paharon par sunset" (online)\n• Poster: "Poster banao: ZamaSales" (offline)\n• Password, unit badalna (km/mile, kg/pound)\n• Online mode mein aam sawalon ke jawab bhi';
-  if(/shukriya|thank/.test(t))return 'Koi baat nahi, khushi hui madad karke! Aur kuch chahiye to batayein.';
-  if(/allah hafiz|khuda hafiz|bye/.test(t))return 'Allah Hafiz! Jab zaroorat ho, main hazir hoon.';
-  if(/joke|latifa|hansa/.test(t))return JOKES[Math.floor(Math.random()*JOKES.length)];
-  if(/fact|dilchasp|maloomat batao/.test(t))return '💡 '+FACTS[Math.floor(Math.random()*FACTS.length)];
-  if(/waqt|time kya|kitne baje/.test(t))return 'Abhi waqt hai: '+new Date().toLocaleTimeString('en-PK',{hour:'numeric',minute:'2-digit'})+' ⏰';
-  if(/tareekh|date|aaj kya din|konsa din/.test(t))return 'Aaj '+new Date().toLocaleDateString('en-PK',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' hai. 📅';
-  if(/coin|toss|sikka/.test(t))return '🪙 Sikka uchhala: '+(Math.random()<0.5?'Head (Chand) aya!':'Tail aya!');
-  if(/password/.test(t)){const c='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%';let p='';for(let i=0;i<14;i++)p+=c[Math.floor(Math.random()*c.length)];return '🔐 Mazboot password: '+p+'\nIse kahin mehfooz likh lein, kisi ko na dein.';}
-  if(/zakat/.test(t)&&num.length)return 'Zakat (2.5%) Rs. '+fmt(num[0])+' par = Rs. '+fmt(num[0]*0.025)+' banti hai. (Nisab aur saal guzarne ki shart apne mufti sahab se confirm kar lein.)';
-  let pc=t.match(/([\d,.]+)\s*(?:ka|ki|of)?\s*([\d.]+)\s*%/);
-  if(pc){const a=parseFloat(pc[1].replace(/,/g,'')),b=parseFloat(pc[2]);return fmt(a)+' ka '+b+'% = '+fmt(a*b/100);}
-  if(/bmi/.test(t)&&num.length>=2){const bmi=num[0]/Math.pow(num[1]/100,2);return 'Aap ka BMI takreeban '+bmi.toFixed(1)+' hai ('+(bmi<18.5?'wazan kam':bmi<25?'theek wazan':bmi<30?'wazan zyada':'motapa')+'). Wazan '+num[0]+' kg, qad '+num[1]+' cm par.';}
+  for(const[re,roman,en,ur]of KB){if(re.test(t))return say(en,roman,ur);}
+
+  // ---- vocab ----
+  if(/english alfaaz|english words|aaj ke.*alfaaz|words for today|vocabulary/.test(t)){
+    const day=Math.floor(Date.now()/86400000),pick=[];
+    for(let i=0;i<5;i++)pick.push(VOCAB[(day*5+i)%VOCAB.length]);
+    return say('📚 5 English words for today:\n','📚 Aaj ke 5 English alfaaz:\n','📚 آج کے 5 انگریزی الفاظ:\n')
+      +pick.map((w,i)=>(i+1)+'. '+w[0]+' = '+w[1]).join('\n')
+      +say('\nUse each word in a sentence to remember it.','\nHar lafz ka ek jumla banayein, yaad ho jayega.','');}
+
+  // ---- greetings / identity ----
+  if(/assalam|salam/.test(t)&&t.length<45)
+    return say('Wa Alaikum Assalam! I am My AI Assistant (Zama). How can I help you? You can also tap 🎤 and speak, or 📞 for an AI call.',
+               'Wa Alaikum Assalam! Main My AI Assistant hoon (Zama). Kahein, main aap ki kya madad karun? 🎤 dabaa kar bol bhi sakte hain, 📞 se AI Call bhi kar sakte hain.',
+               'وعلیکم السلام! میں My AI Assistant ہوں۔ بتائیں، میں آپ کی کیا مدد کروں؟');
+  if(/^\s*(hello|hi|hey)\b/.test(t)&&t.length<45)
+    return say('Hello! I am My AI Assistant (Zama). How can I help you today? You can type, tap 🎤 to speak, or 📞 for an AI call.',
+               'Hello! Main My AI Assistant hoon (Zama). Aaj kya madad karun?',
+               'ہیلو! میں My AI Assistant ہوں۔ آج کیا مدد کروں؟');
+  if(/kaise ho|kaisa hai|how are you|kya haal/.test(t))
+    return say('I am fine, thank you! How are you? What shall we do today — calculation, note, reminder, or something else?',
+               'Alhamdulillah, main theek hoon! Aap sunayein, aaj kya karna hai — hisaab, note, reminder ya kuch aur?',
+               'الحمدللہ، میں ٹھیک ہوں! آپ سنائیں، آج کیا کرنا ہے؟');
+  if(/tumhara naam|your name|tum kaun|who are you/.test(t))
+    return say('My name is My AI Assistant (Zama). I am a free assistant made for Muhammad Ibrar — I work offline and online, in English and Urdu.',
+               'Mera naam My AI Assistant hai (Zama). Main Muhammad Ibrar ke liye banaya gaya muft assistant hoon — offline bhi chalta hoon, online bhi, English aur Urdu dono mein.',
+               'میرا نام My AI Assistant ہے۔ میں آف لائن اور آن لائن دونوں چلتا ہوں۔');
+  if(/kya kar sakte|features|madad|help|commands|what can you do/.test(t))
+    return say('Here is what I can do:\n• Chat in English & Urdu, also by voice 🎤 and AI Call 📞\n• Maths: "What is 15% of 2500?", "450*12+300"\n• Zakat: "Zakat on 500000?"\n• Notes: "Write a note: ..."\n• Reminders: "Remind me in 10 minutes to take medicine"\n• Weather: "Weather in Lahore"\n• Time/date, jokes, facts\n• Images: "Make an image: sunset over mountains" (online)\n• Poster: "Make a poster: ZamaSales" (offline)\n• Password, unit conversion (km/mile, kg/pound)\n• Video Studio: animated video + script\n• Online mode answers general questions too',
+               'Main yeh kar sakta hoon:\n• Urdu/English baat cheet, bol kar bhi 🎤, AI Call 📞 bhi\n• Hisaab: "2500 ka 15%", "450*12+300"\n• Zakat: "500000 par zakat kitni?"\n• Notes: "Note likho: ..."\n• Reminder: "10 minute baad reminder lagao: dawai"\n• Mausam: "Lahore ka mausam batao"\n• Waqt/tareekh, joke, dilchasp baat\n• Tasveer: "Tasveer banao: paharon par sunset" (online)\n• Poster: "Poster banao: ZamaSales" (offline)\n• Password, unit badalna (km/mile, kg/pound)\n• Video Studio: animated video + script\n• Online mode mein aam sawalon ke jawab bhi',
+               'میں اردو اور انگریزی میں بات، حساب، نوٹس، یاد دہانی، موسم، لطیفے اور ویڈیو اسٹوڈیو میں مدد کر سکتا ہوں۔');
+  if(/shukriya|thank/.test(t))
+    return say('You are welcome! Happy to help. Anything else?','Koi baat nahi, khushi hui madad karke! Aur kuch chahiye to batayein.','کوئی بات نہیں، خوشی ہوئی مدد کر کے!');
+  if(/allah hafiz|khuda hafiz|\bbye\b|goodbye/.test(t))
+    return say('Goodbye! I am here whenever you need me.','Allah Hafiz! Jab zaroorat ho, main hazir hoon.','اللہ حافظ! جب ضرورت ہو، میں حاضر ہوں۔');
+  if(/\bjoke\b|latifa|hansa/.test(t))
+    return lang==='en'?JOKES_EN[Math.floor(Math.random()*JOKES_EN.length)]:JOKES[Math.floor(Math.random()*JOKES.length)];
+  if(/\bfact\b|dilchasp|maloomat batao|interesting/.test(t))
+    return '💡 '+(lang==='en'?FACTS_EN[Math.floor(Math.random()*FACTS_EN.length)]:FACTS[Math.floor(Math.random()*FACTS.length)]);
+  if(/waqt|time kya|kitne baje|what.*time|current time/.test(t))
+    return say('The time is '+new Date().toLocaleTimeString('en-PK',{hour:'numeric',minute:'2-digit'})+' ⏰',
+               'Abhi waqt hai: '+new Date().toLocaleTimeString('en-PK',{hour:'numeric',minute:'2-digit'})+' ⏰',
+               'ابھی وقت ہے: '+new Date().toLocaleTimeString('en-PK',{hour:'numeric',minute:'2-digit'})+' ⏰');
+  if(/tareekh|\bdate\b|aaj kya din|konsa din|what day|today'?s date/.test(t)){
+    const d=new Date().toLocaleDateString(lang==='en'?'en-GB':'en-PK',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+    return say('Today is '+d+'. 📅','Aaj '+d+' hai. 📅','آج '+d+' ہے۔ 📅');}
+  if(/\bcoin\b|\btoss\b|sikka|flip/.test(t))
+    return say('🪙 Coin flipped: '+(Math.random()<0.5?'Heads!':'Tails!'),
+               '🪙 Sikka uchhala: '+(Math.random()<0.5?'Head (Chand) aya!':'Tail aya!'),'🪙 سکہ اچھالا!');
+  if(/password/.test(t)){const c='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%';let p='';
+    for(let i=0;i<14;i++)p+=c[Math.floor(Math.random()*c.length)];
+    return say('🔐 Strong password: '+p+'\nWrite it somewhere safe and do not share it.',
+               '🔐 Mazboot password: '+p+'\nIse kahin mehfooz likh lein, kisi ko na dein.',
+               '🔐 مضبوط پاس ورڈ: '+p);}
+  if(/zakat/.test(t)&&num.length)
+    return say('Zakat (2.5%) on Rs. '+fmt(num[0])+' = Rs. '+fmt(num[0]*0.025)+'. (Please confirm nisab and one-year condition with a scholar.)',
+               'Zakat (2.5%) Rs. '+fmt(num[0])+' par = Rs. '+fmt(num[0]*0.025)+' banti hai. (Nisab aur saal guzarne ki shart mufti sahab se confirm kar lein.)',
+               'زکوٰۃ (2.5%) = '+fmt(num[0]*0.025)+' روپے۔');
+
+  // ---- percent / discount (dono tareeqay) ----
+  let pc=null,a=null,b=null;
+  let dm=t.match(/([\d.]+)\s*%\s*(?:discount|off|riayat)[^0-9]*([\d,.]+)/)
+       ||t.match(/([\d,.]+)[^0-9%]*([\d.]+)\s*%\s*(?:discount|off|riayat)/);
+  if(dm){ if(/%\s*(?:discount|off|riayat)/.test(t)&&t.indexOf('%')<t.search(/discount|off|riayat/)){b=parseFloat(dm[1]);a=parseFloat(dm[2].replace(/,/g,''));}
+          else{a=parseFloat(dm[1].replace(/,/g,''));b=parseFloat(dm[2]);} pc=dm; }
+  if(!pc){const m1=t.match(/([\d.]+)\s*%\s*(?:of|ka|ki)\s+([\d,.]+)/);
+    if(m1){b=parseFloat(m1[1]);a=parseFloat(m1[2].replace(/,/g,''));pc=m1;}}
+  if(!pc){const m2=t.match(/([\d,.]+)\s+(?:ka|ki)\s+([\d.]+)\s*%/);
+    if(m2){a=parseFloat(m2[1].replace(/,/g,''));b=parseFloat(m2[2]);pc=m2;}}
+  if(pc&&a!==null&&b!==null){
+    if(/discount|riayat|\boff\b/.test(t))
+      return say(fmt(b)+'% discount on '+fmt(a)+' = '+fmt(a*b/100)+' off. You pay '+fmt(a-a*b/100)+'.',
+                 fmt(a)+' par '+fmt(b)+'% discount = '+fmt(a*b/100)+' kam. Aap dein ge '+fmt(a-a*b/100)+'.');
+    return say(fmt(b)+'% of '+fmt(a)+' = '+fmt(a*b/100),fmt(a)+' ka '+b+'% = '+fmt(a*b/100));}
+  if(/\bbmi\b/.test(t)&&num.length>=2){const bmi=num[0]/Math.pow(num[1]/100,2);
+    const cat=bmi<18.5?say('underweight','wazan kam'):bmi<25?say('healthy weight','theek wazan'):bmi<30?say('overweight','wazan zyada'):say('obese','motapa');
+    return say('Your BMI is about '+bmi.toFixed(1)+' ('+cat+'), for '+num[0]+' kg and '+num[1]+' cm.',
+               'Aap ka BMI takreeban '+bmi.toFixed(1)+' hai ('+cat+'). Wazan '+num[0]+' kg, qad '+num[1]+' cm par.');}
   const conv=[[/([\d.]+)\s*km/,v=>fmt(v)+' km = '+fmt(v*0.621371)+' mile'],[/([\d.]+)\s*mile/,v=>fmt(v)+' mile = '+fmt(v*1.60934)+' km'],
-    [/([\d.]+)\s*kg/,v=>fmt(v)+' kg = '+fmt(v*2.20462)+' pound'],[/([\d.]+)\s*pound|([\d.]+)\s*lb/,v=>fmt(v)+' pound = '+fmt(v*0.453592)+' kg'],
+    [/([\d.]+)\s*kg/,v=>fmt(v)+' kg = '+fmt(v*2.20462)+' pound'],[/([\d.]+)\s*(?:pound|lb)/,v=>fmt(v)+' pound = '+fmt(v*0.453592)+' kg'],
     [/([\d.]+)\s*(?:celsius|°c)/,v=>fmt(v)+'°C = '+fmt(v*9/5+32)+'°F'],[/([\d.]+)\s*(?:fahrenheit|°f)/,v=>fmt(v)+'°F = '+fmt((v-32)*5/9)+'°C'],
-    [/([\d.]+)\s*inch/,v=>fmt(v)+' inch = '+fmt(v*2.54)+' cm'],[/([\d.]+)\s*feet|([\d.]+)\s*ft/,v=>fmt(v)+' feet = '+fmt(v*30.48)+' cm']];
-  for(const[re,f]of conv){const mm=t.match(re);if(mm)return f(parseFloat(mm[1]||mm[2]));}
-  let tr=t.match(/(?:tarjuma|translate|matlab|meaning)[^a-z]*([a-z]+)/);
-  if(tr&&DICT[tr[1]])return '"'+tr[1]+'" ka matlab: '+DICT[tr[1]];
-  // table / pahara
-  let tb=t.match(/(\d+)\s*(?:ka\s*)?(?:table|pahara)/);
-  if(tb){const n=+tb[1];let s=n+' ka pahara:\n';for(let i=1;i<=10;i++)s+=n+' x '+i+' = '+(n*i)+'\n';return s.trim();}
-  // calculator
-  const expr=raw.replace(/hisaab|calculate|kitna hota hai|kitne hote hain|barabar|=|\?/gi,'').trim();
+    [/([\d.]+)\s*inch/,v=>fmt(v)+' inch = '+fmt(v*2.54)+' cm'],[/([\d.]+)\s*(?:feet|ft)\b/,v=>fmt(v)+' feet = '+fmt(v*30.48)+' cm'],
+    [/([\d.]+)\s*(?:litre|liter)/,v=>fmt(v)+' litre = '+fmt(v*1000)+' ml'],[/([\d.]+)\s*(?:acre|ekar)/,v=>fmt(v)+' acre = '+fmt(v*8)+' kanal']];
+  for(const[re,f]of conv){const mm=t.match(re);if(mm)return f(parseFloat(mm[1]));}
+  let tr=t.match(/\b([a-z]+)\s+ka matlab/)||t.match(/(?:tarjuma|translate|meaning of|meaning|matlab)[^a-z]*([a-z ]+?)[?.!]*$/);
+  if(tr){const w=tr[1].trim();if(DICT[w])return say('"'+w+'" means: '+DICT[w],'"'+w+'" ka matlab: '+DICT[w]);}
+  let tb=t.match(/(\d+)\s*(?:ka\s*)?(?:table|pahara)/)||t.match(/(?:table of|pahara)\s*(\d+)/);
+  if(tb){const n=+tb[1];let s=say('Table of '+n+':\n',n+' ka pahara:\n');
+    for(let i=1;i<=10;i++)s+=n+' x '+i+' = '+(n*i)+'\n';return s.trim();}
+  // calculator (English + Roman alfaaz hata kar)
+  const expr=raw.replace(/hisaab|calculate|what is|what's|how much is|kitna hota hai|kitne hote hain|barabar|equals?|=|\?/gi,'').trim();
   if(/^[\d\s.+\-*/x×÷() %^]+$/.test(expr)&&/\d/.test(expr)&&/[+\-*/x×÷^]/.test(expr)){
     const v=safeCalc(expr);if(v!==null)return expr+' = '+fmt(v)+' ✅';}
-  if(/umr|age/.test(t)&&num.length&&num[0]>1900)return 'Agar paidaish '+num[0]+' mein hui to ab umr takreeban '+(new Date().getFullYear()-num[0])+' saal hai.';
+  if(/umr|\bage\b|born|paidaish/.test(t)&&num.length&&num[0]>1900&&num[0]<=new Date().getFullYear())
+    return say('If born in '+num[0]+', age is about '+(new Date().getFullYear()-num[0])+' years.',
+               'Agar paidaish '+num[0]+' mein hui to ab umr takreeban '+(new Date().getFullYear()-num[0])+' saal hai.');
   return null;
 }
+
 
 /* ---------- Online ---------- */
 const answerCache=store.get('answerCache',{});
@@ -410,10 +731,10 @@ async function fetchWithTimeout(url,opts,ms){
   try{return await fetch(url,Object.assign({},opts,{signal:ctl.signal}));}
   finally{clearTimeout(to);}
 }
-async function onlineFree(text){
-  const cacheKey=text.toLowerCase().trim().slice(0,200);
+async function onlineFree(text,lang){
+  const cacheKey=(lang||'roman')+':'+text.toLowerCase().trim().slice(0,200);
   if(answerCache[cacheKey])return answerCache[cacheKey];
-  const sys='You are My AI Assistant (Zama). User memory: '+(memory.join('; ')||'none')+'. Reply in same language as user (Roman Urdu if Roman Urdu). Short helpful answer.';
+  const sys='You are My AI Assistant (Zama). User memory: '+(memory.join('; ')||'none')+'. '+langInstruction(lang||detectLang(text))+' Short helpful answer.';
   const msgs=[{role:'system',content:sys}];
   history.slice(-6).forEach(h=>msgs.push({role:h.r==='u'?'user':'assistant',content:h.t}));
   msgs.push({role:'user',content:text});
@@ -449,20 +770,42 @@ function apiErr(status,bodyText){
   let msg='';try{const j=JSON.parse(bodyText);msg=(j.error&&(j.error.message||j.error.status))||'';}catch(e){msg=String(bodyText||'').slice(0,160);}
   const e=new Error(msg||('HTTP '+status));e.status=status;e.body=msg;return e;
 }
-function friendlyApiError(e){
+function friendlyApiError(e,lang){
+  lang=lang||sessionLang;
   const st=e&&e.status, m=String((e&&e.body)||(e&&e.message)||'');
   if(st===404||/not found|not supported|no longer available/i.test(m))
-    return 'Model nahi mila (404). App ne khud doosray Gemini models bhi try kiye, phir bhi jawab nahi aya. Settings mein Gemini wala button dobara dabaa kar Save karein, phir sawal poochein.';
-  if(st===400&&/api key/i.test(m)||st===401||st===403||/API_KEY_INVALID|api key not valid/i.test(m))
-    return 'API key theek nahi lagi ('+(st||'')+'). Key adhoori copy hui ho sakti hai ya band ho chuki hai. Google AI Studio se nayi key bana kar Settings mein paste karein aur Save karein. Key chat mein kisi ko mat bhejein.';
+    return L(lang,'Model not found (404). The app also tried other Gemini models automatically. Tap the Gemini button in Settings, Save, then ask again.',
+      'Model nahi mila (404). App ne khud doosray Gemini models bhi try kiye, phir bhi jawab nahi aya. Settings mein Gemini wala button dobara dabaa kar Save karein, phir sawal poochein.');
+  if((st===400&&/api key/i.test(m))||st===401||st===403||/API_KEY_INVALID|api key not valid/i.test(m))
+    return L(lang,'The API key did not work ('+(st||'')+'). It may be copied incomplete or disabled. Make a new key in Google AI Studio, paste it in Settings and Save. Never send your key in chat.',
+      'API key theek nahi lagi ('+(st||'')+'). Key adhoori copy hui ho sakti hai ya band ho chuki hai. Google AI Studio se nayi key bana kar Settings mein paste karein aur Save karein. Key chat mein kisi ko mat bhejein.');
   if(st===429||/quota|rate limit|resource_exhausted/i.test(m))
-    return 'Muft limit khatam ho gayi hai (429). Thodi der ruk kar dobara poochein. Kal limit dobara mil jayegi.';
-  if(st>=500)return 'Service abhi band/slow hai ('+st+'). Thodi der baad dobara koshish karein.';
-  if(!st)return 'Internet se rabta nahi hua. Internet on karke dobara poochein.';
-  return 'Jawab nahi aya (error '+st+'). Settings check karke dobara koshish karein.';
+    return L(lang,'Free limit finished (429). Wait a little and ask again. The limit resets tomorrow.',
+      'Muft limit khatam ho gayi hai (429). Thodi der ruk kar dobara poochein. Kal limit dobara mil jayegi.');
+  if(st>=500)return L(lang,'The service is down/slow right now ('+st+'). Try again in a little while.',
+    'Service abhi band/slow hai ('+st+'). Thodi der baad dobara koshish karein.');
+  if(!st)return L(lang,'No internet connection. Turn internet on and ask again.',
+    'Internet se rabta nahi hua. Internet on karke dobara poochein.');
+  return L(lang,'No answer came (error '+st+'). Check Settings and try again.',
+    'Jawab nahi aya (error '+st+'). Settings check karke dobara koshish karein.');
 }
-async function onlineKey(text){
-  const sys='You are My AI Assistant (Zama). User memory: '+(memory.join('; ')||'none')+'. Reply in user language (Roman Urdu/English/Urdu). Short helpful answers.';
+/* ---- Weather (muft Open-Meteo, key nahi chahiye) ---- */
+async function weatherAnswer(city,lang){
+  const g=await fetchWithTimeout('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(city)+'&count=1',{},20000);
+  const gj=await g.json();
+  if(!gj.results||!gj.results.length)throw new Error('city');
+  const place=gj.results[0];
+  const w=await fetchWithTimeout('https://api.open-meteo.com/v1/forecast?latitude='+place.latitude+'&longitude='+place.longitude+'&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=2',{},20000);
+  const wj=await w.json(),c=wj.current,d=wj.daily;
+  const codes={0:['Saaf aasmaan','Clear sky'],1:['Zyada tar saaf','Mainly clear'],2:['Kuch badal','Partly cloudy'],3:['Badal chhaye hue','Cloudy'],45:['Dhund','Fog'],48:['Dhund','Fog'],51:['Halki boonda baandi','Light drizzle'],53:['Boonda baandi','Drizzle'],55:['Tez boonda baandi','Heavy drizzle'],61:['Halki baarish','Light rain'],63:['Baarish','Rain'],65:['Tez baarish','Heavy rain'],71:['Halki barf','Light snow'],73:['Barf','Snow'],75:['Tez barf','Heavy snow'],80:['Baarish ke jhonkay','Rain showers'],81:['Baarish ke jhonkay','Rain showers'],82:['Tez baarish ke jhonkay','Heavy showers'],95:['Garaj chamak ke saath baarish','Thunderstorm'],96:['Olay ke saath garaj','Thunderstorm with hail'],99:['Olay ke saath garaj','Thunderstorm with hail']};
+  const desc=(codes[c.weather_code]||['Mausam','Weather'])[lang==='en'?1:0];
+  const name=place.name+(place.country?', '+place.country:'');
+  return L(lang,
+    '🌦️ Weather in '+name+': '+desc+', '+Math.round(c.temperature_2m)+'°C now. Humidity '+c.relative_humidity_2m+'%, wind '+Math.round(c.wind_speed_10m)+' km/h. Today: '+Math.round(d.temperature_2m_min[0])+'–'+Math.round(d.temperature_2m_max[0])+'°C, rain chance '+(d.precipitation_probability_max[0]??0)+'%. Tomorrow: '+Math.round(d.temperature_2m_min[1])+'–'+Math.round(d.temperature_2m_max[1])+'°C.',
+    '🌦️ '+name+' ka mausam: '+desc+', abhi '+Math.round(c.temperature_2m)+'°C hai. Nami '+c.relative_humidity_2m+'%, hawa '+Math.round(c.wind_speed_10m)+' km/h. Aaj: '+Math.round(d.temperature_2m_min[0])+'–'+Math.round(d.temperature_2m_max[0])+'°C, baarish ka imkaan '+(d.precipitation_probability_max[0]??0)+'%. Kal: '+Math.round(d.temperature_2m_min[1])+'–'+Math.round(d.temperature_2m_max[1])+'°C.');
+}
+async function onlineKey(text,lang){
+  const sys='You are My AI Assistant (Zama). User memory: '+(memory.join('; ')||'none')+'. '+langInstruction(lang||detectLang(text))+' Short helpful answers.';
   const hist=history.slice(-8);
   if(isGemini()){
     // Gemini ka asal raasta: nayi AQ. keys yahin chalti hain (x-goog-api-key)
@@ -500,37 +843,83 @@ async function onlineKey(text){
   if(!r.ok)throw apiErr(r.status,txt);
   const j=JSON.parse(txt);return j.choices[0].message.content.trim();
 }
-async function ask(text){
-  text=(text||'').trim();if(!text)return;
+let askQueue=Promise.resolve();
+function ask(text){
+  text=(text||'').trim();if(!text)return Promise.resolve();
+  // Ek ke baad ek jawab — call/chat mein jawab ultay seedhay nahi honge
+  askQueue=askQueue.then(()=>askNow(text)).catch(()=>{});
+  return askQueue;
+}
+async function askNow(text){
+  const lang=detectLang(text);sessionLang=lang;store.set('sessionLang',lang);
   addMsg(text,'me');history.push({r:'u',t:text.slice(0,500)});store.set('history',history.slice(-30));
-  const off=offlineBrain(text);
+  const off=offlineBrain(text,lang);
+  if(off&&off.switchLang){
+    sessionLang=off.switchLang;store.set('sessionLang',sessionLang);
+    reply(L(sessionLang,'Okay! I will reply in English now. Please ask your question again.',
+      'Theek hai! Ab main Urdu mein jawab dunga. Apna sawal dobara poochein.',
+      'ٹھیک ہے! اب میں اردو میں جواب دوں گا۔'),null,sessionLang);return;
+  }
+  if(off&&off.weather){
+    const typing=showTyping(lang);
+    try{const ans=await weatherAnswer(off.weather,lang);typing.remove();reply(ans,null,lang);}
+    catch(e){typing.remove();reply(L(lang,'Weather did not load — check internet and city name, e.g. "Weather in Lahore".',
+      'Mausam nahi aya — internet aur shehar ka naam check karein, maslan "Lahore ka mausam batao".'),null,lang);}
+    return;
+  }
   if(off&&off.image){
     const img=document.createElement('img');img.alt=off.image;img.loading='lazy';
+    const note=document.createElement('div');note.className='small';
+    note.textContent=L(lang,'Making image... please wait ⏳','Tasveer ban rahi hai... thodi der ruken ⏳');
+    img.onload=()=>{note.textContent=L(lang,'✅ Image ready. Long-press to save.','✅ Tasveer tayyar hai. Der tak dabaa kar save karein.');};
+    img.onerror=()=>{note.textContent=L(lang,'❌ Image failed — check internet and try again.','❌ Tasveer nahi bani — internet check karke dobara koshish karein.');};
     img.src='https://image.pollinations.ai/prompt/'+encodeURIComponent(off.image)+'?width=768&height=768&nologo=true';
-    img.onerror=()=>setStatus('Tasveer nahi bani — internet check karke dobara koshish karein.');
-    reply('🎨 Tasveer bana raha hoon: "'+off.image+'" (online muft service, thodi der lag sakti hai)',img);return;
+    const wrap=document.createElement('div');wrap.appendChild(img);wrap.appendChild(note);
+    reply(L(lang,'🎨 Making an image: "'+off.image+'" (free online service)','🎨 Tasveer bana raha hoon: "'+off.image+'" (online muft service)'),wrap,lang);return;
   }
-  if(off&&off.poster){reply('🖼️ Poster tayyar hai. Tasveer par der tak dabaa kar save kar sakte hain.',makePoster(off.poster));return;}
-  if(off){reply(off);return;}
-  if(settings.mode==='offline'){reply('Yeh sawal mere offline jawabon mein nahi hai. Settings mein mode "Auto / Online Free" kar dein to internet se jawab la dunga. Ya "tum kya kar sakte ho" likh kar meri list dekh lein.');return;}
-  setStatus('Soch raha hoon... ⏳');
+  if(off&&off.poster){
+    const wrap=document.createElement('div');const cv=makePoster(off.poster);wrap.appendChild(cv);
+    const dl=document.createElement('button');dl.className='big';dl.textContent=L(lang,'⬇️ Save Poster','⬇️ Poster Save Karein');
+    dl.onclick=()=>{cv.toBlob(async bl=>{await saveBlob(bl,'zama-poster-'+Date.now()+'.png');
+      setStatus(L(lang,'✅ Poster saved to Downloads.','✅ Poster Downloads mein save ho gaya.'));},'image/png');};
+    wrap.appendChild(dl);
+    reply(L(lang,'🖼️ Your poster is ready.','🖼️ Poster tayyar hai.'),wrap,lang);return;}
+  if(off){reply(off,null,lang);return;}
+  if(settings.mode==='offline'){
+    reply(L(lang,'This question is not in my offline answers. Change mode to "Auto / Online Free" in Settings and I will answer from the internet. Or ask "What can you do?"',
+      'Yeh sawal mere offline jawabon mein nahi hai. Settings mein mode "Auto / Online Free" kar dein to internet se jawab la dunga. Ya "tum kya kar sakte ho" likh kar meri list dekh lein.',
+      'یہ سوال میرے آف لائن جوابوں میں نہیں ہے۔'),null,lang);return;}
+  const typing=showTyping(lang);
+  setStatus(L(lang,'Thinking... ⏳','Soch raha hoon... ⏳','سوچ رہا ہوں... ⏳'));
+  if(callActive){$('callStatus').textContent=L(lang,'🤖 Thinking...','🤖 Soch raha hoon...');}
   try{
     let ans;
-    if(settings.mode==='key'){
-      if(!settings.apiKey){setStatus('');reply('Settings mein apni API key likhein, ya mode "Auto" kar dein — phir muft online jawab milega.');return;}
-      ans=await onlineKey(text);
-    }else ans=await onlineFree(text);
-    setStatus('');reply(ans);
+    const useKey=settings.mode==='key'||(settings.mode==='auto'&&settings.apiKey);
+    if(useKey){
+      if(!settings.apiKey){typing.remove();setStatus('');
+        reply(L(lang,'Paste your API key in Settings, or set mode to "Auto" for free online answers.',
+          'Settings mein apni API key likhein, ya mode "Auto" kar dein — phir muft online jawab milega.'),null,lang);return;}
+      ans=await onlineKey(text,lang);
+    }else ans=await onlineFree(text,lang);
+    typing.remove();setStatus('');reply(ans,null,lang);
   }catch(e){
-    setStatus('');
-    if(settings.mode==='key'){reply(friendlyApiError(e));return;}
+    typing.remove();setStatus('');
+    if(settings.mode==='key'||(settings.mode==='auto'&&settings.apiKey)){reply(friendlyApiError(e,lang),null,lang);return;}
     const now=Date.now();
     if(now-lastLimitNotice>120000){lastLimitNotice=now;
-      reply('Online jawab abhi nahi aya — muft service slow/limit par hai. 1 minute ruk kar dobara poochein, ya Settings mein apni muft API key (Groq/Gemini) dal dein to jawab tez aur pakka milega. Tab tak offline hisaab, science ke aam sawal, notes aur reminder chalte rahenge.');
+      reply(L(lang,'Online answer did not come — the free service is slow/at its limit. Wait 1 minute and ask again, or add your own free API key (Groq/Gemini) in Settings for fast, reliable answers. Offline maths, science, notes and reminders still work.',
+        'Online jawab abhi nahi aya — muft service slow/limit par hai. 1 minute ruk kar dobara poochein, ya Settings mein apni muft API key (Groq/Gemini) dal dein to jawab tez aur pakka milega. Tab tak offline hisaab, science ke aam sawal, notes aur reminder chalte rahenge.'),null,lang);
     }else{
-      reply('Abhi bhi online jawab nahi aya. Thoda ruk kar dobara koshish karein — ya offline sawal poochein, maslan "gravity kya hai?"');
+      reply(L(lang,'Still no online answer. Wait a little and try again — or ask an offline question like "What is gravity?"',
+        'Abhi bhi online jawab nahi aya. Thoda ruk kar dobara koshish karein — ya offline sawal poochein, maslan "gravity kya hai?"'),null,lang);
     }
   }
+}
+function showTyping(lang){
+  const d=document.createElement('div');d.className='msg ai';
+  d.innerHTML='<div class="who">🤖 My AI Assistant</div><span class="typing"><i></i><i></i><i></i></span> '
+    +esc(L(lang,'Thinking...','Soch raha hoon...','سوچ رہا ہوں...'));
+  $('chat').appendChild(d);$('chat').scrollTop=$('chat').scrollHeight;return d;
 }
 function sendFromBox(){const v=$('inp').value;$('inp').value='';$('inp').style.height='auto';ask(v);}
 $('inp').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendFromBox();}});
@@ -555,20 +944,36 @@ window.onVoiceResult=t=>{
   if(callActive)$('callOrb').className='orb';
   setStatus('');
   if(t&&String(t).trim()){
-    if(callActive){$('callStatus').textContent='🤖 Soch raha hoon...';$('callText').textContent='Aap ne kaha: '+t;}
+    if(callActive){const lg=detectLang(t);
+      $('callStatus').textContent=L(lg,'🤖 Thinking...','🤖 Soch raha hoon...');
+      $('callText').textContent=L(lg,'You said: ','Aap ne kaha: ')+t;}
     ask(t);
   }else if(callActive){
     $('callStatus').textContent='Awaaz samajh nahi ayi';
     $('callText').textContent='🎤 wala button dabaa kar dobara bolein.';
   }
 };
-let voiceRetries=0;
+let voiceRetries=0, recogLang=null;
+function micLang(){
+  if(settings.lang==='en-US')return 'en-US';
+  if(settings.lang==='ur-PK')return 'ur-PK';
+  // Auto: pichli zubaan se suno; na samajh aaye to doosri zubaan try hogi
+  return recogLang||(sessionLang==='en'?'en-US':'ur-PK');
+}
+window.onVoicePartial=t=>{
+  if(!t)return;
+  if(callActive)$('callText').textContent='🎤 '+t;
+  setStatus('🎤 '+t);
+};
 window.onVoiceError=e=>{
   listening=false;$('mic').classList.remove('listening');
   const code=String(e);
   // 6=speech timeout, 7=no match: call mein khud dobara suno (2 dafa)
-  if(callActive&&(code==='6'||code==='7'||code==='no-speech')&&voiceRetries<2){
-    voiceRetries++;$('callStatus').textContent='🎤 Sun raha hoon... bolein';
+  if(callActive&&(code==='6'||code==='7'||code==='no-speech')&&voiceRetries<3){
+    voiceRetries++;
+    // Auto mode: Urdu na samjhe to English suno, English na samjhe to Urdu
+    if(settings.lang==='auto')recogLang=(micLang()==='ur-PK')?'en-US':'ur-PK';
+    $('callStatus').textContent='🎤 '+(micLang()==='en-US'?'Listening in English... speak':'Urdu mein sun raha hoon... bolein');
     setTimeout(()=>{if(callActive&&!listening)startMic()},600);return;
   }
   voiceRetries=0;
@@ -589,14 +994,17 @@ function startMic(){
     listening=true;$('mic').classList.add('listening');
     if(callActive){$('callStatus').textContent='🎤 Sun raha hoon... bolein';$('callOrb').className='orb listening';}
     setStatus('🎤 Sun raha hoon... bolein');
-    try{Android.startListening(settings.lang)}catch(e){window.onVoiceError(e)}return;
+    try{Android.startListening(micLang())}catch(e){window.onVoiceError(e)}return;
   }
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!SR){setStatus('Is browser mein voice typing nahi hai. Chrome istemal karein ya APK install karein.');
     if(callActive){$('callStatus').textContent='Voice is browser mein nahi hai';
       $('callText').textContent='Chrome browser istemal karein ya app (APK) install karein.';}return;}
-  recog=new SR();recog.lang=settings.lang;recog.interimResults=false;recog.maxAlternatives=1;
-  recog.onresult=e=>window.onVoiceResult(e.results[0][0].transcript);
+  recog=new SR();recog.lang=micLang();recog.interimResults=true;recog.maxAlternatives=1;
+  recog.onresult=e=>{let fin='',part='';
+    for(let i=e.resultIndex;i<e.results.length;i++){if(e.results[i].isFinal)fin+=e.results[i][0].transcript;else part+=e.results[i][0].transcript;}
+    if(part)window.onVoicePartial(part);
+    if(fin)window.onVoiceResult(fin);};
   recog.onerror=e=>window.onVoiceError(e.error);
   recog.onend=()=>{if(listening){listening=false;$('mic').classList.remove('listening');}};
   listening=true;$('mic').classList.add('listening');
@@ -610,24 +1018,41 @@ function stopMic(){
   if(recog)try{recog.stop()}catch(e){}
 }
 function toggleMic(){if(listening){stopMic();return;}voiceRetries=0;startMic();}
+let callTimerInt=null,callStartedAt=0;
 function startCall(){
-  showView('Chat');callActive=true;liveMode=true;voiceRetries=0;
+  showView('Chat');callActive=true;liveMode=true;voiceRetries=0;recogLang=null;
   $('callPanel').classList.add('open');
-  $('callStatus').textContent='📞 Call jud gayi';
-  $('callText').textContent='Assalam-o-Alaikum! Main sun raha hoon, bolein.';
+  callStartedAt=Date.now();
+  if(callTimerInt)clearInterval(callTimerInt);
+  const tick=()=>{const sec=Math.floor((Date.now()-callStartedAt)/1000);
+    $('callTimer').textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');};
+  tick();callTimerInt=setInterval(tick,1000);
+  const en=settings.lang==='en-US'||(settings.lang==='auto'&&sessionLang==='en');
+  $('callStatus').textContent=en?'📞 Call connected':'📞 Call jud gayi';
+  $('callText').textContent=en?'Hello! I am listening, please speak.':'Assalam-o-Alaikum! Main sun raha hoon, bolein.';
   // Pehle salaam bol kar, phir sunna shuru (onSpeakDone se)
-  speak('Assalam-o-Alaikum! Main My AI Assistant hoon. Bolein, main sun raha hoon.');
+  speak(en?'Hello! I am My AI Assistant. Please speak, I am listening. Speak English and I will reply in English.'
+          :'Assalam-o-Alaikum! Main My AI Assistant hoon. Bolein, main sun raha hoon. Urdu bolein to Urdu jawab, English bolein to English jawab.',
+        false,en?'en':'roman');
+}
+function sendCallText(){
+  const v=$('callInp').value.trim();if(!v)return;$('callInp').value='';
+  stopSpeaking();ask(v);
 }
 function talkNow(){voiceRetries=0;stopSpeaking();startMic();}
 function endCall(){
   callActive=false;liveMode=false;stopMic();stopSpeaking();
+  if(callTimerInt){clearInterval(callTimerInt);callTimerInt=null;}
   $('callPanel').classList.remove('open');setStatus('Call band ho gayi.');
 }
 function liveFromHome(){startCall();}
 
 /* ---------- Notes & reminders ---------- */
 function addReminder(text,mins){
-  const r={text:text,at:Date.now()+mins*60000};reminders.push(r);store.set('reminders',reminders);armReminder(r);renderSaved();
+  const r={id:Date.now()+Math.floor(Math.random()*1000),text:text,at:Date.now()+mins*60000};
+  reminders.push(r);store.set('reminders',reminders);armReminder(r);renderSaved();
+  // APK: app band ho tab bhi notification (Android alarm)
+  if(window.Android&&Android.scheduleReminder){try{Android.scheduleReminder(r.id,r.text,r.at)}catch(e){}}
   if('Notification' in window&&Notification.permission==='default')Notification.requestPermission();
 }
 function armReminder(r){
@@ -645,10 +1070,14 @@ function addRemUI(){const v=$('remText').value.trim(),m=parseFloat($('remMin').v
 function renderSaved(){
   let h='';
   notes.forEach((n,i)=>h+='<div class="item"><div>📝 '+esc(n.text)+'<div class="small">'+new Date(n.at).toLocaleString()+'</div></div><button class="del" onclick="delNote('+i+')">✕</button></div>');
-  reminders.filter(r=>r.at>Date.now()).forEach(r=>h+='<div class="item"><div>⏰ '+esc(r.text)+'<div class="small">'+new Date(r.at).toLocaleString()+'</div></div></div>');
+  reminders.filter(r=>r.at>Date.now()).forEach(r=>h+='<div class="item"><div>⏰ '+esc(r.text)+'<div class="small">'+new Date(r.at).toLocaleString()+'</div></div><button class="del" onclick="delReminder('+(r.id||0)+')">✕</button></div>');
   $('savedList').innerHTML=h||'<div class="note">Abhi kuch save nahi hai.</div>';
 }
 function delNote(i){notes.splice(i,1);store.set('notes',notes);renderSaved();}
+function delReminder(id){
+  reminders=reminders.filter(r=>(r.id||0)!==id);store.set('reminders',reminders);renderSaved();
+  if(window.Android&&Android.cancelReminder){try{Android.cancelReminder(id)}catch(e){}}
+}
 
 
 function openExternal(url){
@@ -662,7 +1091,7 @@ function apiPreset(which){
     alert('Groq ki website khul rahi hai. Sign in karke "Create API Key" dabayein, key copy karke wapas yahan paste karein, phir Save karein. Key app khud nahi bana sakti.');
     openExternal('https://console.groq.com/keys');
   }else{
-    $('apiUrl').value='https://generativelanguage.googleapis.com/v1beta/openai/chat/completions';
+    $('apiUrl').value='https://generativelanguage.googleapis.com/v1beta';
     $('apiModel').value='gemini-3.5-flash-lite';$('mode').value='key';
     alert('Google AI Studio khul raha hai. "Create API key" dabayein, key copy karke wapas yahan paste karein, phir Save karein. Key app khud nahi bana sakti.');
     openExternal('https://aistudio.google.com/apikey');
@@ -671,21 +1100,63 @@ function apiPreset(which){
 /* ---------- Panels / settings ---------- */
 function openPanel(id){closePanels();$(id).classList.add('open');renderSaved();
   $('mode').value=settings.mode;$('voiceOut').value=settings.voiceOut;$('lang').value=settings.lang;
+  $('voiceRate').value=settings.voiceRate||'0.98';$('theme').value=settings.theme||'dark';
   $('apiKey').value=settings.apiKey||'';$('apiUrl').value=settings.apiUrl;$('apiModel').value=settings.apiModel;}
 function closePanels(){document.querySelectorAll('.panel').forEach(p=>p.classList.remove('open'));}
 document.querySelectorAll('.panel').forEach(p=>p.addEventListener('click',e=>{if(e.target===p)closePanels();}));
 function saveSettings(){
   settings={mode:$('mode').value,voiceOut:$('voiceOut').value,lang:$('lang').value,
+    voiceRate:$('voiceRate').value,theme:$('theme').value,
     apiKey:$('apiKey').value.trim(),apiUrl:$('apiUrl').value.trim()||settings.apiUrl,apiModel:$('apiModel').value.trim()||settings.apiModel};
-  store.set('settings',settings);closePanels();modeLine();
-  addMsg('✅ Settings save ho gayin. Mode: '+settings.mode,'ai');
+  // Key dal di hai aur mode Auto hai to jawab key wali service (Gemini/Groq) se hi aaye
+  if(settings.apiKey&&settings.mode==='auto')settings.mode='key';
+  if(isGemini()&&GEMINI_OLD.includes((settings.apiModel||'').trim()))settings.apiModel=GEMINI_MODELS[0];
+  store.set('settings',settings);applyTheme();closePanels();modeLine();
+  addMsg('✅ Settings save ho gayin. Mode: '+settings.mode+(settings.mode==='key'?' (jawab aapki API key wali service se ayega)':''),'ai');
+}
+async function testApiKey(){
+  const out=$('keyTestOut');
+  const key=$('apiKey').value.trim();
+  if(!key){out.textContent='⚠️ Pehle API key paste karein, phir test karein.';return;}
+  const keep=Object.assign({},settings);
+  settings.apiKey=key;settings.apiUrl=$('apiUrl').value.trim()||settings.apiUrl;
+  settings.apiModel=$('apiModel').value.trim()||settings.apiModel;
+  out.textContent='🧪 Test ho raha hai...';
+  try{
+    const ans=await onlineKey('Say only: OK','en');
+    out.textContent='✅ Key kaam kar rahi hai! Jawab aya: '+String(ans).slice(0,80)+' — ab Save dabayein.';
+    store.set('settings',settings);
+  }catch(e){
+    out.textContent='❌ '+friendlyApiError(e,'roman');
+    settings.apiKey=keep.apiKey;settings.apiUrl=keep.apiUrl;settings.apiModel=keep.apiModel;
+  }
+}
+async function exportBackup(){
+  const data={app:'My AI Assistant',version:'1.3.0',exportedAt:new Date().toISOString(),
+    notes:notes,tasks:tasks,memory:memory,reminders:reminders.filter(r=>r.at>Date.now()),
+    settings:{mode:settings.mode,lang:settings.lang,voiceRate:settings.voiceRate,theme:settings.theme}};
+  await saveBlob(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),'my-ai-assistant-backup.json');
+  setStatus('✅ Backup Downloads mein save ho gaya (API key shamil nahi hai).');
+}
+function importBackup(inp){
+  const f=inp.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{try{
+      const d=JSON.parse(r.result);
+      if(Array.isArray(d.notes)){notes=d.notes;store.set('notes',notes);}
+      if(Array.isArray(d.tasks)){tasks=d.tasks;store.set('tasks',tasks);}
+      if(Array.isArray(d.memory)){memory=d.memory;store.set('memory',memory);}
+      if(Array.isArray(d.reminders)){reminders=d.reminders.filter(x=>x.at>Date.now());store.set('reminders',reminders);reminders.forEach(armReminder);}
+      renderSaved();renderHome();alert('✅ Backup wapas aa gaya: notes, tasks, memory, reminders.');
+    }catch(e){alert('❌ Yeh backup file theek nahi hai.');}};
+  r.readAsText(f);inp.value='';
 }
 function clearChat(){$('chat').innerHTML='';history=[];store.set('history',[]);closePanels();welcome();}
 function modeLine(){$('modeLine').textContent={auto:'Auto: Online Free + Offline',offline:'Sirf Offline mode',online:'Online Free mode',key:'Apni API key mode'}[settings.mode]+' • Voice • Notes • Reminder';}
 window.handleBack=()=>{if(callActive){endCall();return true;}const open=document.querySelector('.panel.open');if(open){closePanels();return true;}return false;};
 
 function welcome(){
-  addMsg('Assalam-o-Alaikum! Main My AI Assistant hoon (Zama) 🤖\n\nLikh kar ya 🎤 dabaa kar bol kar baat karein. 📞 dabaa kar AI Call par bol kar baat karein. Chat mein jawab sirf likha ayega.\n\nOffline: hisaab, notes, reminder, poster, joke.\nOnline: aam sawalon ke jawab aur tasveer.\n\n"Tum kya kar sakte ho?" likh kar poori list dekhein.','ai');
+  addMsg('Assalam-o-Alaikum! Main My AI Assistant hoon (Zama) 🤖\n\n🇵🇰 Urdu mein poochein to Urdu jawab, 🇬🇧 English mein poochein to English jawab.\nAsk in English, get an English reply. Ask in Urdu, get an Urdu reply.\n\nLikh kar ya 🎤 bol kar baat karein. 📞 AI Call bhi hai. Chat mein jawab sirf likha ayega.\n\n"Tum kya kar sakte ho?" ya "What can you do?" likh kar poori list dekhein.','ai');
 }
 
 /* ---------- Dashboard / Tasks / Memory / Files / Video Studio ---------- */
@@ -707,8 +1178,10 @@ function netLine(){
 window.addEventListener('online',netLine);window.addEventListener('offline',netLine);
 function renderHome(){
   const h=new Date().getHours();
-  $('greet').textContent=(h<12?'Subah bakhair! ☀️':h<17?'Assalam-o-Alaikum! 👋':'Sham bakhair! 🌙');
-  netLine();$('homeMode').textContent='Mode: '+settings.mode+' • Zubaan: '+settings.lang;
+  const nameMem=memory.find(x=>/naam|my name is/i.test(x));
+  const nm=nameMem?nameMem.replace(/.*?(naam|name is)\s*/i,'').replace(/\s+hai$/i,'').trim():'';
+  $('greet').textContent=(h<12?'Subah bakhair! ☀️':h<17?'Assalam-o-Alaikum! 👋':'Sham bakhair! 🌙')+(nm?' '+nm:'');
+  netLine();$('homeMode').textContent='Mode: '+settings.mode+' • Zubaan: '+(settings.lang==='auto'?'Auto (English=English, Urdu=Urdu)':settings.lang)+' • v1.3.0';
   $('stNotes').textContent=notes.length;
   $('stTasks').textContent=tasks.filter(t=>!t.done).length;
   $('stRem').textContent=reminders.filter(r=>r.at>Date.now()).length;
@@ -743,14 +1216,19 @@ function renderFiles(){
     let prev='';
     if(f.type.startsWith('image/'))prev='<img src="'+f.data+'" style="max-width:100%;border-radius:10px;margin-top:7px">';
     else if(f.type.startsWith('text/')||/\.(txt|md|csv|json)$/i.test(f.name)){
-      try{prev='<div class="small">'+esc(atob(f.data.split(',')[1]).slice(0,300))+'</div>'}catch(e){}
+      try{prev='<div class="small">'+esc(decodeURIComponent(escape(atob(f.data.split(',')[1]))).slice(0,300))+'</div>'}catch(e){}
     }
     return '<div class="item"><div>📄 <b>'+esc(f.name)+'</b><div class="small">'+Math.round(f.size/1024)+' KB</div>'+prev+'</div>'
-      +'<a href="'+f.data+'" download="'+esc(f.name)+'"><button class="del" style="background:#e8f2ec;color:#0b6e4f">⬇️</button></a>'
+      +'<button class="del" style="background:#e8f2ec;color:#0b6e4f" onclick="downloadFile('+i+')">⬇️</button>'
       +'<button class="del" onclick="delFile('+i+')">✕</button></div>';}).join('')
     :'<div class="note">Koi file save nahi hai.</div>';
 }
 function delFile(i){files.splice(i,1);store.set('files',files);renderFiles();}
+async function downloadFile(i){
+  const f=files[i];if(!f)return;
+  const blob=await (await fetch(f.data)).blob();
+  await saveBlob(blob,f.name);setStatus('✅ File Downloads mein save ho gayi: '+f.name);
+}
 function renderPerm(){
   const mic=window.Android?'APK: mic dabane par ijazat mangi jayegi':'Browser mic: 🎤 dabane par ijazat mangi jayegi';
   const notif=('Notification' in window)?('Notification: '+Notification.permission):'Notification: is browser mein nahi';
@@ -786,7 +1264,7 @@ function makeScript(){
   $('scriptOut').innerHTML='<pre class="script">'+esc(out)+'</pre>';
 }
 function copyScript(){if(!lastScript){alert('Pehle script banayein.');return;}
-  if(navigator.clipboard)navigator.clipboard.writeText(lastScript).then(()=>alert('Script copy ho gaya ✅'));else alert('Copy nahi hua, download kar lein.');}
+  copyText(lastScript,null);alert('Script copy ho gaya ✅');}
 function downloadScript(){if(!lastScript){alert('Pehle script banayein.');return;}
   const a=document.createElement('a');a.href='data:text/plain;charset=utf-8,'+encodeURIComponent(lastScript);
   a.download='video-script.txt';a.click();}
@@ -803,6 +1281,8 @@ function wrapText(x,text,cx,y,maxW,lh,maxLines){
   return lines.length;
 }
 function videoScenes(topic,style){
+  const custom=($('vLines')?$('vLines').value:'').split(/\n+/).map(x=>x.trim()).filter(Boolean);
+  if(custom.length)return custom.slice(0,10);
   if(style==='Wildlife documentary')return [
     topic+' — paharon ka khamosh badshah',
     'Subah ki pehli roshni mein woh jaagta hai',
@@ -836,7 +1316,8 @@ async function saveBlob(blob,name){
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),4000);return 'download';
 }
-let makingVideo=false;
+let makingVideo=false,videoCancelled=false;
+function cancelVideo(){videoCancelled=true;makingVideo=false;$('videoStatus').textContent='⏹️ Video rok di gayi.';$('cancelVidBtn').style.display='none';}
 async function makeVideo(){
   if(makingVideo)return;
   const topic=$('vTopic').value.trim()||'My AI Assistant';
@@ -846,7 +1327,7 @@ async function makeVideo(){
   const x=canvas.getContext('2d');
   if(!canvas.captureStream||typeof MediaRecorder==='undefined'){
     $('videoStatus').textContent='Is device/browser mein video record nahi ho sakta. Chrome ya APK try karein.';return;}
-  makingVideo=true;$('videoProg').style.display='block';$('videoProg').value=0;$('videoOut').innerHTML='';
+  makingVideo=true;videoCancelled=false;$('cancelVidBtn').style.display='block';$('videoProg').style.display='block';$('videoProg').value=0;$('videoOut').innerHTML='';
   // Background music (WebAudio) video ke andar record hogi
   let audioCtx=null,musicNodes=[];
   const stream=canvas.captureStream(30);
@@ -904,14 +1385,16 @@ async function makeVideo(){
     x.fillStyle='#22d3ee';x.fillRect(60,1215,600*Math.min(1,el/total),10);
     $('videoProg').value=Math.min(100,el/total*100);
     $('videoStatus').textContent='🎬 Video ban rahi hai... '+Math.ceil(el)+' / '+total+' second (screen band na karein)';
-    if(el<total&&makingVideo)requestAnimationFrame(draw);
+    if(el<total&&makingVideo&&!videoCancelled)requestAnimationFrame(draw);
     else{try{rec.stop()}catch(e){}}
   }
   rec.start(250);requestAnimationFrame(draw);
   await stopped;
   musicNodes.forEach(n=>{try{n.stop()}catch(e){}});
   if(audioCtx)try{audioCtx.close()}catch(e){}
-  makingVideo=false;$('videoProg').value=100;
+  makingVideo=false;$('cancelVidBtn').style.display='none';
+  if(videoCancelled){$('videoProg').style.display='none';return;}
+  $('videoProg').value=100;
   const type=mime&&mime.startsWith('video/mp4')?'video/mp4':'video/webm';
   const ext=type==='video/mp4'?'mp4':'webm';
   const blob=new Blob(chunks,{type});
@@ -930,6 +1413,7 @@ async function makeVideo(){
 }
 
 modeLine();renderSaved();renderHome();
+$('callInp').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();sendCallText();}});
 if(history.length){history.forEach(h=>addMsg(h.t,h.r==='u'?'me':'ai'));}else welcome();
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
