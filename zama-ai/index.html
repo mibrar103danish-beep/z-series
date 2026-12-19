@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<title>Zama AI Assistant</title>
+<title>My AI Assistant — Zama</title>
 <meta name="theme-color" content="#0b6e4f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -45,16 +45,38 @@ header p{margin:2px 0 0;font-size:12px;opacity:.92}
 .item div{flex:1;word-break:break-word}
 .del{background:#fdecec;color:#b71c1c;border:0;border-radius:9px;padding:6px 9px}
 .note{font-size:13px;line-height:1.6;color:#456;background:#f3f8f5;border-radius:12px;padding:11px;margin-top:13px}
+
+#nav{display:flex;background:#fff;border-top:1px solid #d7e4da;padding-bottom:env(safe-area-inset-bottom)}
+#nav button{flex:1;background:none;border:0;padding:8px 2px 7px;font-size:11px;color:#567;font-weight:600}
+#nav button span{display:block;font-size:21px}
+#nav button.on{color:#0b6e4f}
+.view{flex:1;overflow-y:auto;padding:14px 12px;display:none}
+.view.open{display:block}
+#viewChat{flex:1;display:none;flex-direction:column;min-height:0}
+#viewChat.open{display:flex}
+.card{background:#fff;border:1px solid #dcebe1;border-radius:16px;padding:14px;margin:0 0 11px}
+.card h3{margin:0 0 8px;font-size:16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:#f0f8f3;border-radius:14px;padding:12px;text-align:center}
+.stat b{font-size:24px;color:#0b6e4f;display:block}
+.stat small{color:#567}
+.qbtn{width:100%;text-align:left;background:#f0f8f3;border:1px solid #cfe6d8;border-radius:13px;padding:12px;font-size:15px;margin:0 0 8px;font-weight:600;color:#173}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#2e7d32;margin-right:6px}
+.dot.off{background:#c62828}
+.view label{font-size:13px;font-weight:700;color:#345;display:block;margin:12px 0 5px}
+.view input,.view select,.view textarea{width:100%;border:1.5px solid #c9dcd0;border-radius:12px;padding:11px;font-size:15px;font-family:inherit;background:#fff}
+.done{text-decoration:line-through;opacity:.55}
+pre.script{white-space:pre-wrap;background:#10201a;color:#e8f5ec;border-radius:14px;padding:13px;font-size:13.5px;line-height:1.6;overflow-x:auto}
 </style>
 </head>
 <body>
 <header>
   <div class="logo">Z</div>
-  <div><h1>Zama AI Assistant</h1><p id="modeLine">Offline + Online Free • Voice • Notes • Reminder</p></div>
+  <div><h1>My AI Assistant</h1><p id="modeLine">Offline + Online Free • Voice • Notes • Reminder</p></div>
   <button class="hbtn" onclick="openPanel('notesPanel')" title="Notes">📝</button>
   <button class="hbtn" onclick="openPanel('setPanel')" title="Settings">⚙️</button>
 </header>
-<div id="chips"></div>
+<div id="viewChat" class="open"><div id="chips"></div>
 <div id="chat"></div>
 <div id="status"></div>
 <div id="bar">
@@ -62,6 +84,77 @@ header p{margin:2px 0 0;font-size:12px;opacity:.92}
   <textarea id="inp" rows="1" placeholder="Message likhein ya 🎤 dabaa kar bolein..."></textarea>
   <button class="rbtn" id="send" onclick="sendFromBox()">➤</button>
 </div>
+
+</div>
+
+<div class="view" id="viewHome">
+  <div class="card"><h3 id="greet">Assalam-o-Alaikum! 👋</h3>
+  <div id="netLine"><span class="dot"></span>Online</div>
+  <div class="small" id="homeMode"></div></div>
+  <div class="grid">
+    <div class="stat"><b id="stNotes">0</b><small>Notes</small></div>
+    <div class="stat"><b id="stTasks">0</b><small>Tasks baqi</small></div>
+    <div class="stat"><b id="stRem">0</b><small>Reminders</small></div>
+    <div class="stat"><b id="stMem">0</b><small>Memory</small></div>
+  </div>
+  <div class="card" style="margin-top:11px"><h3>⚡ Quick Actions</h3>
+    <button class="qbtn" onclick="goChat('Tum kya kar sakte ho?')">💬 Chat shuru karein</button>
+    <button class="qbtn" onclick="liveFromHome()">📞 Live Voice Baat (call ki tarah)</button>
+    <button class="qbtn" onclick="showView('Video')">🎬 Video Studio — script aur scenes</button>
+    <button class="qbtn" onclick="showView('Tasks')">✅ Tasks dekhein</button>
+    <button class="qbtn" onclick="openPanel('notesPanel')">📝 Note / Reminder</button>
+  </div>
+  <div class="card"><h3>ℹ️ Online / Offline</h3><div class="note" style="margin:0">
+  <b>Offline</b> (internet ke baghair): hisaab, notes, tasks, reminder, memory, poster, video script template, joke, waqt/tareekh.<br>
+  <b>Online Free</b>: aam sawalon ke jawab aur tasveer — muft third-party service, kabhi slow/limit ho sakti hai.<br>
+  <b>Muse AI se direct link nahi hai</b> aur app ke andar koi API key nahi hai. Chahein to Settings mein apni API key dal sakte hain.</div></div>
+</div>
+
+<div class="view" id="viewVideo">
+  <div class="card"><h3>🎬 Video Studio</h3>
+  <div class="note" style="margin:0 0 6px">Sach: yeh app video khud <b>nahi</b> banati. Yeh script, scene-by-scene prompts aur captions tayyar karti hai — phir aap Google Flow / CapCut mein scenes bana kar jor sakte hain.</div>
+  <label>Video ka topic</label><input id="vTopic" placeholder="Maslan: Markhor — paharon ka badshah">
+  <label>Video ki lambai</label>
+  <select id="vLen"><option value="60">60 second (Short/Reel)</option><option value="128">~2 minute</option><option value="300">5 minute</option></select>
+  <label>Style</label>
+  <select id="vStyle"><option>Wildlife documentary</option><option>Facts / maloomat</option><option>Story / kahani</option><option>Product / app demo</option></select>
+  <button class="big" onclick="makeScript()">✍️ Script + Scenes Banao</button>
+  <button class="ghost" onclick="copyScript()">📋 Script Copy Karein</button>
+  <button class="ghost" onclick="downloadScript()">⬇️ Script Download (.txt)</button>
+  </div>
+  <div id="scriptOut"></div>
+</div>
+
+<div class="view" id="viewTasks">
+  <div class="card"><h3>✅ Tasks</h3>
+  <input id="taskText" placeholder="Naya task likhein...">
+  <button class="big" onclick="addTaskUI()">Task Add Karein</button></div>
+  <div id="taskList"></div>
+</div>
+
+<div class="view" id="viewMore">
+  <div class="card"><h3>🧠 Memory (yaad rakhi baatein)</h3>
+  <input id="memText" placeholder="Maslan: Mera naam Muhammad Ibrar hai">
+  <button class="big" onclick="addMemUI()">Yaad Rakho</button>
+  <div id="memList" style="margin-top:11px"></div></div>
+  <div class="card"><h3>📁 Files</h3>
+  <input type="file" id="fileIn" onchange="addFileUI(this)">
+  <div class="small">Text/image file phone mein hi save hogi (chhoti file, 1.5 MB tak).</div>
+  <div id="fileList" style="margin-top:11px"></div></div>
+  <div class="card"><h3>🔐 Permissions</h3>
+  <div id="permLine" class="note" style="margin:0 0 9px"></div>
+  <button class="qbtn" onclick="reqMic()">🎤 Mic ki ijazat dein</button>
+  <button class="qbtn" onclick="reqNotif()">🔔 Notification ki ijazat dein</button>
+  <button class="qbtn" onclick="openPanel('setPanel')">⚙️ Settings (mode, voice, apni API key)</button></div>
+</div>
+
+<nav id="nav">
+  <button id="navHome" onclick="showView('Home')"><span>🏠</span>Home</button>
+  <button id="navChat" class="on" onclick="showView('Chat')"><span>💬</span>Chat</button>
+  <button id="navVideo" onclick="showView('Video')"><span>🎬</span>Video</button>
+  <button id="navTasks" onclick="showView('Tasks')"><span>✅</span>Tasks</button>
+  <button id="navMore" onclick="showView('More')"><span>⋯</span>More</button>
+</nav>
 
 <div class="panel" id="notesPanel"><div class="sheet">
   <h2>📝 Notes aur Reminders</h2>
@@ -162,10 +255,19 @@ function offlineBrain(raw){
     const p=raw.replace(/.*?(tasveer|image|photo|picture)\s*(banao|bana do|draw|generate)?\s*[:\-]?\s*/i,'').trim()||'beautiful mountains sunset';
     return {image:p};}
   if(/poster/.test(t)){const p=raw.replace(/.*?poster\s*(banao|bana do)?\s*[:\-]?\s*/i,'').trim()||'Zama AI';return {poster:p};}
+
+  m=raw.match(/yaad rakho[:\s]+(.+)/i);
+  if(m){memory.unshift(m[1].trim());store.set('memory',memory);return '🧠 Yaad kar liya: "'+m[1].trim()+'"';}
+  if(/kya yaad hai|meri memory|memory dikhao/.test(t))return memory.length?('🧠 Mujhe yeh yaad hai:\n'+memory.map((x,i)=>(i+1)+'. '+x).join('\n')):'Memory khali hai. Kahein: "Yaad rakho: ..."';
+  if(/mera naam kya/.test(t)){const f=memory.find(x=>/naam/i.test(x));return f?('🧠 Aap ne bataya tha: '+f):'Aap ne abhi naam nahi bataya. Kahein: "Yaad rakho: mera naam ... hai"';}
+  m=raw.match(/task (?:add karo|banao|likho)[:\s]+(.+)/i);
+  if(m){tasks.unshift({text:m[1].trim(),done:false});store.set('tasks',tasks);return '✅ Task add ho gaya: "'+m[1].trim()+'"';}
+  if(/mere tasks|tasks dikhao/.test(t)){const a=tasks.filter(x=>!x.done);return a.length?('✅ Baqi tasks:\n'+a.map((x,i)=>(i+1)+'. '+x.text).join('\n')):'Koi baqi task nahi hai. 🎉';}
+  if(/video script|script banao/.test(t))return '🎬 Neeche Video tab kholein, topic likhein — script, scenes aur captions tayyar milenge. Sach yeh hai ke video main khud nahi banata, script ka dhacha deta hoon.';
   // greetings / identity
-  if(/assalam|salam|hello|hi\b|hey/.test(t)&&t.length<40)return 'Wa Alaikum Assalam! Main Zama AI Assistant hoon. Kahein, main aap ki kya madad karun? Aap bol kar bhi baat kar sakte hain 🎤';
+  if(/assalam|salam|hello|hi\b|hey/.test(t)&&t.length<40)return 'Wa Alaikum Assalam! Main My AI Assistant hoon (Zama). Kahein, main aap ki kya madad karun? Aap bol kar bhi baat kar sakte hain 🎤';
   if(/kaise ho|kaisa hai|how are you|kya haal/.test(t))return 'Alhamdulillah, main theek hoon! Aap sunayein, aaj kya karna hai — hisaab, note, reminder ya kuch aur?';
-  if(/tumhara naam|your name|tum kaun|who are you/.test(t))return 'Mera naam Zama AI Assistant hai. Main Muhammad Ibrar ke liye banaya gaya ek muft assistant hoon — offline bhi chalta hoon, online bhi.';
+  if(/tumhara naam|your name|tum kaun|who are you/.test(t))return 'Mera naam My AI Assistant hai (Zama). Main Muhammad Ibrar ke liye banaya gaya ek muft assistant hoon — offline bhi chalta hoon, online bhi.';
   if(/kya kar sakte|features|madad|help|commands/.test(t))return 'Main yeh kar sakta hoon:\n• Baat cheet (Urdu/English), bol kar bhi 🎤\n• Hisaab: "2500 ka 15%", "450*12+300"\n• Zakat: "500000 par zakat kitni?"\n• Notes: "Note likho: ..."\n• Reminder: "10 minute baad reminder lagao: dawai"\n• Waqt/tareekh, joke, dilchasp baat\n• Tasveer: "Tasveer banao: paharon par sunset" (online)\n• Poster: "Poster banao: ZamaSales" (offline)\n• Password, unit badalna (km/mile, kg/pound)\n• Online mode mein aam sawalon ke jawab bhi';
   if(/shukriya|thank/.test(t))return 'Koi baat nahi, khushi hui madad karke! Aur kuch chahiye to batayein.';
   if(/allah hafiz|khuda hafiz|bye/.test(t))return 'Allah Hafiz! Jab zaroorat ho, main hazir hoon.';
@@ -199,7 +301,8 @@ function offlineBrain(raw){
 
 /* ---------- Online ---------- */
 async function onlineFree(text){
-  const sys='You are Zama AI Assistant, a friendly free assistant. Reply in the same language as the user (Roman Urdu if they write Roman Urdu, English if English, Urdu script if Urdu script). Keep answers short and helpful.';
+  const sys='You are My AI Assistant (Zama). User memory: '+(memory.join('; ')||'none')+'. '+
+    'You are a friendly free assistant, a friendly free assistant. Reply in the same language as the user (Roman Urdu if they write Roman Urdu, English if English, Urdu script if Urdu script). Keep answers short and helpful.';
   const url='https://text.pollinations.ai/'+encodeURIComponent(sys+'\nUser: '+text)+'?model=openai';
   const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),25000);
   try{const r=await fetch(url,{signal:ctl.signal});clearTimeout(to);
@@ -210,7 +313,7 @@ async function onlineFree(text){
   catch(e){clearTimeout(to);throw e;}
 }
 async function onlineKey(text){
-  const msgs=[{role:'system',content:'You are Zama AI Assistant. Reply in user language (Roman Urdu/English/Urdu). Short helpful answers.'}];
+  const msgs=[{role:'system',content:'You are My AI Assistant (Zama). User memory: '+(memory.join('; ')||'none')+'. Reply in user language (Roman Urdu/English/Urdu). Short helpful answers.'}];
   history.slice(-8).forEach(h=>msgs.push({role:h.r==='u'?'user':'assistant',content:h.t}));
   msgs.push({role:'user',content:text});
   const r=await fetch(settings.apiUrl,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+settings.apiKey},
@@ -260,7 +363,7 @@ function makePoster(text){
   const words=text.split(/\s+/);let lines=[],line='';
   words.forEach(w=>{if((line+' '+w).length>14){lines.push(line);line=w}else line=line?line+' '+w:w});lines.push(line);
   lines.slice(0,5).forEach((l,i)=>x.fillText(l,450,400-(lines.length-1)*55+i*110));
-  x.font='600 40px system-ui,sans-serif';x.fillText('— Zama AI Assistant —',450,810);
+  x.font='600 40px system-ui,sans-serif';x.fillText('— My AI Assistant —',450,810);
   return c;
 }
 
@@ -332,9 +435,114 @@ function modeLine(){$('modeLine').textContent={auto:'Auto: Online Free + Offline
 window.handleBack=()=>{const open=document.querySelector('.panel.open');if(open){closePanels();return true;}return false;};
 
 function welcome(){
-  addMsg('Assalam-o-Alaikum! Main Zama AI Assistant hoon 🤖\n\nLikh kar ya 🎤 dabaa kar bol kar baat karein. 🎤 ko der tak dabane se live baat mode chalega.\n\nOffline: hisaab, notes, reminder, poster, joke.\nOnline: aam sawalon ke jawab aur tasveer.\n\n"Tum kya kar sakte ho?" likh kar poori list dekhein.','ai');
+  addMsg('Assalam-o-Alaikum! Main My AI Assistant hoon (Zama) 🤖\n\nLikh kar ya 🎤 dabaa kar bol kar baat karein. 🎤 ko der tak dabane se live baat mode chalega.\n\nOffline: hisaab, notes, reminder, poster, joke.\nOnline: aam sawalon ke jawab aur tasveer.\n\n"Tum kya kar sakte ho?" likh kar poori list dekhein.','ai');
 }
-modeLine();renderSaved();
+
+/* ---------- Dashboard / Tasks / Memory / Files / Video Studio ---------- */
+let tasks=store.get('tasks',[]), memory=store.get('memory',[]), files=store.get('files',[]);
+function showView(v){
+  ['Home','Chat','Video','Tasks','More'].forEach(x=>{
+    $('view'+x).classList.toggle('open',x===v);
+    $('nav'+x).classList.toggle('on',x===v);
+  });
+  $('bar').style.display=v==='Chat'?'flex':'none';
+  if(v==='Home')renderHome(); if(v==='Tasks')renderTasks(); if(v==='More'){renderMem();renderFiles();renderPerm();}
+  if(v==='Chat')$('chat').scrollTop=$('chat').scrollHeight;
+}
+function goChat(q){showView('Chat');if(q)ask(q);}
+function liveFromHome(){showView('Chat');liveMode=true;setStatus('📞 Live baat mode ON — bolein, jawab ke baad main phir sununga. Band karne ke liye 🎤 dabayein.');startMic();}
+function netLine(){
+  const on=navigator.onLine;
+  $('netLine').innerHTML='<span class="dot'+(on?'':' off')+'"></span>'+(on?'Online hai — online jawab aur tasveer chal sakti hai':'Offline hai — offline features chalte rahenge');
+}
+window.addEventListener('online',netLine);window.addEventListener('offline',netLine);
+function renderHome(){
+  const h=new Date().getHours();
+  $('greet').textContent=(h<12?'Subah bakhair! ☀️':h<17?'Assalam-o-Alaikum! 👋':'Sham bakhair! 🌙');
+  netLine();$('homeMode').textContent='Mode: '+settings.mode+' • Zubaan: '+settings.lang;
+  $('stNotes').textContent=notes.length;
+  $('stTasks').textContent=tasks.filter(t=>!t.done).length;
+  $('stRem').textContent=reminders.filter(r=>r.at>Date.now()).length;
+  $('stMem').textContent=memory.length;
+}
+function renderTasks(){
+  $('taskList').innerHTML=tasks.length?tasks.map((t,i)=>
+    '<div class="item"><input type="checkbox" style="width:22px;height:22px;flex:none" '+(t.done?'checked':'')+' onchange="toggleTask('+i+')">'
+    +'<div class="'+(t.done?'done':'')+'">'+esc(t.text)+'</div><button class="del" onclick="delTask('+i+')">✕</button></div>').join('')
+    :'<div class="note">Koi task nahi hai. Upar likh kar add karein, ya chat mein kahein: "Task add karo: ..."</div>';
+}
+function addTaskUI(){const v=$('taskText').value.trim();if(!v)return;tasks.unshift({text:v,done:false});store.set('tasks',tasks);$('taskText').value='';renderTasks();}
+function toggleTask(i){tasks[i].done=!tasks[i].done;store.set('tasks',tasks);renderTasks();}
+function delTask(i){tasks.splice(i,1);store.set('tasks',tasks);renderTasks();}
+function renderMem(){
+  $('memList').innerHTML=memory.length?memory.map((m,i)=>'<div class="item"><div>🧠 '+esc(m)+'</div><button class="del" onclick="delMem('+i+')">✕</button></div>').join('')
+    :'<div class="note">Memory khali hai. Chat mein kahein: "Yaad rakho: mera naam ... hai"</div>';
+}
+function addMemUI(){const v=$('memText').value.trim();if(!v)return;memory.unshift(v);store.set('memory',memory);$('memText').value='';renderMem();}
+function delMem(i){memory.splice(i,1);store.set('memory',memory);renderMem();}
+function addFileUI(inp){
+  const f=inp.files[0];if(!f)return;
+  if(f.size>1500000){alert('File bohat bari hai (1.5 MB se zyada). Chhoti file chunein.');return;}
+  const r=new FileReader();
+  r.onload=()=>{files.unshift({name:f.name,size:f.size,type:f.type,data:r.result,at:Date.now()});
+    try{store.set('files',files)}catch(e){files.shift();alert('Phone storage full hai, file save nahi hui.');return;}
+    renderFiles();};
+  r.readAsDataURL(f);inp.value='';
+}
+function renderFiles(){
+  $('fileList').innerHTML=files.length?files.map((f,i)=>{
+    let prev='';
+    if(f.type.startsWith('image/'))prev='<img src="'+f.data+'" style="max-width:100%;border-radius:10px;margin-top:7px">';
+    else if(f.type.startsWith('text/')||/\.(txt|md|csv|json)$/i.test(f.name)){
+      try{prev='<div class="small">'+esc(atob(f.data.split(',')[1]).slice(0,300))+'</div>'}catch(e){}
+    }
+    return '<div class="item"><div>📄 <b>'+esc(f.name)+'</b><div class="small">'+Math.round(f.size/1024)+' KB</div>'+prev+'</div>'
+      +'<a href="'+f.data+'" download="'+esc(f.name)+'"><button class="del" style="background:#e8f2ec;color:#0b6e4f">⬇️</button></a>'
+      +'<button class="del" onclick="delFile('+i+')">✕</button></div>';}).join('')
+    :'<div class="note">Koi file save nahi hai.</div>';
+}
+function delFile(i){files.splice(i,1);store.set('files',files);renderFiles();}
+function renderPerm(){
+  const mic=window.Android?'APK: mic dabane par ijazat mangi jayegi':'Browser mic: 🎤 dabane par ijazat mangi jayegi';
+  const notif=('Notification' in window)?('Notification: '+Notification.permission):'Notification: is browser mein nahi';
+  $('permLine').innerHTML=mic+'<br>'+notif+'<br>Data sirf is phone/browser mein save hota hai. Online mode mein sirf aapka message jawab ke liye bahar jata hai.';
+}
+function reqMic(){showView('Chat');startMic();}
+function reqNotif(){if('Notification' in window)Notification.requestPermission().then(renderPerm);else alert('Is browser mein notification nahi hai. APK mein reminder notification aata hai.');}
+
+/* Video Studio */
+let lastScript='';
+function makeScript(){
+  const topic=$('vTopic').value.trim()||'Mera topic';
+  const secs=+$('vLen').value, style=$('vStyle').value;
+  const scenes=Math.max(4,Math.round(secs/8)), per=Math.round(secs/scenes);
+  const hooks=['Rukiye! '+topic+' ke baare mein yeh baat aap ko hairan kar degi...',
+    'Kya aap jante hain? '+topic+' ki asal kahani kuch aur hai...',
+    topic+' — woh sach jo bohat kam log jante hain!'];
+  let out='🎬 VIDEO SCRIPT\nTopic: '+topic+'\nStyle: '+style+'\nLambai: ~'+secs+' second, '+scenes+' scenes (har scene ~'+per+' second)\n';
+  out+='\nHOOK (pehle 3 second):\n"'+hooks[0]+'"\n';
+  out+='\nTITLE: '+topic+' | Hairan Kun Haqaiq\n';
+  const beats=['Shuruaat — manzar aur sawal','Pehli khaas baat','Doosri khaas baat','Sab se hairan kun lamha','Wajah / samjhaya gaya sach','Aakhri baat aur sawal'];
+  for(let i=1;i<=scenes;i++){
+    const beat=beats[Math.min(beats.length-1,Math.floor((i-1)/scenes*beats.length))];
+    out+='\n— Scene '+i+' ('+per+' sec) — '+beat+'\n';
+    out+='Narration: ['+topic+' par is hisse ki 1-2 line yahan likhein]\n';
+    out+='Visual prompt (Flow ke liye): Cinematic shot about '+topic+', '+beat.toLowerCase()+', golden light, ultra detailed, vertical 9:16, no text, no logo\n';
+    out+='Caption (screen par): '+topic.split(' ').slice(0,4).join(' ')+' — Part '+i+'\n';
+  }
+  out+='\nENDING / CTA:\n"Agar video pasand ayi to follow karein, agli video mein aur hairan kun baatein!"\n';
+  out+='\nCAPTION (post ke liye):\n'+topic+' 🔥 Poori video dekhein! #facts #documentary #viral\n';
+  out+='\nNOTE: Yeh script ka dhacha hai. Har scene ki narration apni maloomat se bharein, phir Flow/CapCut mein scenes bana kar jorein. Video app khud nahi banati.';
+  lastScript=out;
+  $('scriptOut').innerHTML='<pre class="script">'+esc(out)+'</pre>';
+}
+function copyScript(){if(!lastScript){alert('Pehle script banayein.');return;}
+  if(navigator.clipboard)navigator.clipboard.writeText(lastScript).then(()=>alert('Script copy ho gaya ✅'));else alert('Copy nahi hua, download kar lein.');}
+function downloadScript(){if(!lastScript){alert('Pehle script banayein.');return;}
+  const a=document.createElement('a');a.href='data:text/plain;charset=utf-8,'+encodeURIComponent(lastScript);
+  a.download='video-script.txt';a.click();}
+
+modeLine();renderSaved();renderHome();
 if(history.length){history.forEach(h=>addMsg(h.t,h.r==='u'?'me':'ai'));}else welcome();
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
