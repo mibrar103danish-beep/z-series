@@ -138,7 +138,7 @@ function searchMedicines(s,query,limit){
  const scored=[];
  for(const m of s.medicines){
   const name=(m.name||'').toLowerCase(),gen=(m.generic||'').toLowerCase(),brand=(m.brand||'').toLowerCase(),
-        bar=(m.barcode||'').toLowerCase(),sku=(m.sku||'').toLowerCase(),mfr=(m.manufacturer||'').toLowerCase();
+        bar=(m.barcode||'').toLowerCase(),sku=(m.sku||'').toLowerCase(),mfr=((m.manufacturer||'')+' '+(m.strength||'')+' '+(m.form||'')+' '+(m.category||'')).toLowerCase();
   let score=-1;
   if(bar&&bar===q)score=0; else if(name.startsWith(q))score=1;
   else if(gen.startsWith(q)||brand.startsWith(q))score=2;
@@ -457,7 +457,7 @@ function vDash(){const r=C.report(S);const recent=[...S.sales].reverse().slice(0
  +'<div class="card"><h2>Recent Sales Invoices</h2>'+(recent.length?'<table><tr><th>Invoice</th><th>Customer</th><th class="r">Total</th><th class="r">Balance</th></tr>'
  +recent.map(i=>'<tr onclick="invView=\''+i.number+'\';view=\'invoices\';render()"><td>'+esc(i.number)+'<br><span class="muted">'+dmy(i.date)+'</span></td><td>'+esc(i.customer)+(i.cancelled?' <span class="warn">Cancelled</span>':'')+'</td><td class="r">'+rs(i.total)+'</td><td class="r">'+rs(i.balance)+'</td></tr>').join('')+'</table>'
  :'<p class="muted">No sales yet. Add medicines in Inventory, purchase stock, then make a New Sale.</p>')+'</div>';}
-const CATS=['All','Tablets','Capsules','Syrup','Injections','General'];
+const CATS=['All','Tablets','Capsules','Syrup','Sachet','Drops','Injections','Cream','General'];
 function catMatch(m,c){if(c==='All')return true;const x=(m.category||'').toLowerCase();
  return x.includes(c.toLowerCase().replace(/s$/,''))||(c==='Tablets'&&x.includes('tablet'));}
 function posResults(){let list;
@@ -477,7 +477,7 @@ function refreshPos(){const el=$('posList');if(el)el.innerHTML=posListHtml(posRe
 function posListHtml(list){if(!S.medicines.length)return '<div class="card">No medicines yet. <button class="btn" onclick="openAddMed()">＋ Add Medicine</button></div>';
  if(!list.length)return '<div class="card muted">No matching medicine in your saved inventory.</div>';
  return list.map(m=>{const b=fefoBatch(m.id);const st=stock(m.id);const inCart=cart.filter(l=>l.medId===m.id).reduce((a,l)=>a+l.qty,0);
-  return '<div class="medcard"><div style="flex:1" onclick="tapAdd(\''+m.id+'\')"><b>'+hl(m.name,posQ)+'</b>'+(m.nameUr?' <span class="muted">'+esc(m.nameUr)+'</span>':'')
+  return '<div class="medcard"><div style="flex:1" onclick="tapAdd(\''+m.id+'\')"><b>'+hl(m.name,posQ)+'</b>'+((m.strength||m.form)?' <span class="muted">'+esc([m.strength,m.form].filter(Boolean).join(' '))+'</span>':'')+(m.nameUr?' <span class="muted">'+esc(m.nameUr)+'</span>':'')
   +'<br><span class="muted">'+esc(m.generic||'')+(m.manufacturer?' • '+esc(m.manufacturer):'')+'</span>'
   +'<br><span class="pill '+(st<=0?'red':st<=m.minStock?'amber':'')+'">Stock '+st+'</span>'
   +(b?'<span class="pill">Batch '+esc(b.batchNo)+'</span><span class="pill">Exp '+dmy(b.expiry)+'</span>':'<span class="pill red">No unexpired batch</span>')
@@ -672,7 +672,7 @@ function vInventory(){const tabs=['All','Low Stock','Expiring','Returns'];
  +'<button class="btn btn2" onclick="pickTextFile(\'csv\')">⬆ Import CSV</button>'
  +'<button class="btn btn2" onclick="exportStockCsv()">⬇ Export Stock CSV</button></div>';}
 function invCard(m){const st=stock(m.id);const batches=S.batches.filter(b=>b.medicineId===m.id&&b.qty>0).sort((a,b)=>a.expiry.localeCompare(b.expiry));
- return '<div class="medcard"><div style="flex:1"><b>'+hl(m.name,invQ)+'</b>'+(m.nameUr?' <span class="muted">'+esc(m.nameUr)+'</span>':'')
+ return '<div class="medcard"><div style="flex:1"><b>'+hl(m.name,invQ)+'</b>'+((m.strength||m.form)?' <span class="muted">'+esc([m.strength,m.form].filter(Boolean).join(' '))+'</span>':'')+(m.nameUr?' <span class="muted">'+esc(m.nameUr)+'</span>':'')
  +'<br><span class="muted">'+esc(m.generic||'')+(m.manufacturer?' • '+esc(m.manufacturer):'')+'</span>'
  +'<br><span class="pill '+(st<=0?'red':st<=m.minStock?'amber':'')+'">Stock '+st+'</span>'
  +(m.rack?'<span class="pill">Rack '+esc(m.rack)+'</span>':'')
@@ -698,9 +698,11 @@ function openAddMed(id){try{editMed=id?medById(id):null;view='addmed';render();w
 function vAddMed(){const m=editMed||{};
  const strips=m.units&&m.units.Strip?m.units.Strip:10, box=m.units&&m.units.Box&&m.units.Strip?Math.round(m.units.Box/m.units.Strip):10;
  return '<div class="card"><h2>'+(editMed?'Edit':'Add New')+' Medicine</h2>'
- +'<label>Category</label><select id="m_cat">'+['Tablets','Capsules','Syrup','Injections','General'].map(c=>'<option '+(m.category===c?'selected':'')+'>'+c+'</option>').join('')+'</select>'
+ +'<label>Category</label><select id="m_cat">'+['Tablets','Capsules','Syrup','Sachet','Drops','Injections','Cream','General'].map(c=>'<option '+(m.category===c?'selected':'')+'>'+c+'</option>').join('')+'</select>'
  +'<label>Medicine name (English) *</label><input id="m_name" value="'+esc(m.name||'')+'">'
  +'<label>Medicine name (Urdu)</label><input id="m_nameUr" value="'+esc(m.nameUr||'')+'">'
+ +'<div class="row"><div><label>Strength / Pack (e.g. 250, 60ml)</label><input id="m_strength" value="'+esc(m.strength||'')+'"></div>'
+ +'<div><label>Form (Tablet, Syrup, Sachet…)</label><input id="m_form" value="'+esc(m.form||'')+'"></div></div>'
  +'<div class="row"><div><label>Generic / Formula</label><input id="m_generic" value="'+esc(m.generic||'')+'"></div>'
  +'<div><label>Company</label><input id="m_company" value="'+esc(m.manufacturer||'')+'"></div></div>'
  +'<div class="row"><div><label>Barcode</label><input id="m_barcode" value="'+esc(m.barcode||'')+'"></div>'
@@ -731,7 +733,7 @@ function autoRates(){const spb=num('m_spb')||1,tps=num('m_tps')||1,perBox=spb*tp
  +(pur>0?' • Profit '+((ret-pur)/pur*100).toFixed(1)+'%':'');}
 function saveMed(){try{const spb=num('m_spb')||1,tps=num('m_tps')||1;
  const data={name:val('m_name'),nameUr:val('m_nameUr'),generic:val('m_generic'),manufacturer:val('m_company'),
- category:val('m_cat'),barcode:val('m_barcode'),sku:val('m_sku'),rack:val('m_rack'),supplier:val('m_sup'),
+ category:val('m_cat'),strength:val('m_strength'),form:val('m_form'),barcode:val('m_barcode'),sku:val('m_sku'),rack:val('m_rack'),supplier:val('m_sup'),
  purchasePrice:num('m_pur'),retailPrice:num('m_ret'),wholesalePrice:num('m_who'),minStock:num('m_min'),
  units:{Piece:1,Strip:tps,Box:spb*tps}};
  if(editMed){C.updateMedicine(S,editMed.id,data);}
@@ -1121,7 +1123,7 @@ function aiLocalAnswer(raw){const q=raw.toLowerCase();const r=C.report(S);const 
 
 const BILL_OCR_SRC='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
 const BILL_OCR_OPTS={};
-/* ===== Bill Photo Automatic Entry (OCR) v1.5.2 =====
+/* ===== Bill Photo Automatic Entry (OCR) v1.5.3 =====
    Photo/scan supplier bill -> auto-rotate + enhance -> OCR -> parsed items
    -> REVIEW screen. Nothing is saved until user checks/corrects and taps Save.
    Handles sideways long thermal receipts: Name | STP(rate) | Qty | Disc% | Net */
@@ -1141,9 +1143,10 @@ function billNameClean(tokens){
  // drop leading OCR garbage tokens (symbols / 1-2 chars with no vowel) e.g. "Bl CURIT DROP"
  let parts=name.split(' ');
  while(parts.length>1&&parts[0].length<=2&&!/[AEIOUaeiou]/.test(parts[0])&&parts[1].length>=3&&parts[0]!=='D')parts.shift();
- const keep=/^(TAB|CAP|SYP|INJ|EXP|DROP|SACHE|SUNBLOCK|ML|MG)$/i;
+ const keep=/^(TAB|TABLET|CAP|CAPSULE|SYP|SYRUP|SUSP|INJ|INJECTION|EXP|DROP|DROPS|SACHE|SACHET|SUNBLOCK|CREAM|OINT|GEL|LOTION|ML|MG)$/i;
  while(parts.length>1){const last=parts[parts.length-1];
   if(keep.test(last))break;
+  if(/^\d+(\.\d+)?(ML|MG|MCG|G|IU|%)?$/i.test(last))break; // strength number naam ke saath rakho
   if(last.length<=3&&!/[AEIOUaeiou]/.test(last)){parts.pop();continue;}
   if(/^(Or|TT|el|wn|wm)$/i.test(last)){parts.pop();continue;}
   if(/^[A-Za-z]\d+$/.test(last)||(/^\d+[A-Za-z]$/.test(last)&&!/\d+(ML|MG)$/i.test(last))){parts.pop();continue;}
@@ -1159,7 +1162,8 @@ function billSolveRow(nums){
    if(q>10000||r>1000000)continue;
    const exp=r*q*(1-disc/100);if(exp<=0)continue;
    const err=Math.abs(exp-n)/Math.max(n,1);
-   const scalePen=(rs!==1?0.02:0)+(ns!==1?0.02:0)+(qs!==1?0.03:0);
+   const scalePen=(rs!==1?0.005:0)+(ns!==1?0.005:0)+(qs!==1?0.03:0)
+    +(r>2000?0.08:r>1000?0.04:r>500?0.015:0)+(n>50000?0.08:n>20000?0.03:0);
    cands.push({rate:Math.round(r*100)/100,qty:q,disc,net:Math.round(n*100)/100,err:err+scalePen+pen,rawErr:err});}};
  if(nums.length>=4)tryEq(nums[nums.length-4],nums[nums.length-3],nums[nums.length-2],nums[nums.length-1],0);
  if(nums.length>=3)tryEq(nums[nums.length-3],nums[nums.length-2],0,nums[nums.length-1],0.01);
@@ -1177,6 +1181,46 @@ function billSolveRow(nums){
  if(nums.length===1&&nums[0]>0){let net=nums[0];if(net>=20000&&net%100===0)net=net/100;
   return{rate:net,qty:1,disc:0,net,err:1,rawErr:1,lowconf:true};}
  return null;}
+
+const BILL_CATS=['Tablets','Capsules','Syrup','Sachet','Drops','Injections','Cream','General'];
+/* Bill item naam ko alag fields mein todo:
+   "AZITHROX 250 TAB" -> name Azithrox, strength 250, form Tablet, category Tablets
+   "MALFAN 60ML SYP"  -> Malfan, 60ml, Syrup, Syrup
+   "NIMBUS SUNBLOCK"  -> Nimbus, '', Sunblock, Cream
+   Naam mein sirf asal naam rehta hai; strength/form/category alag. */
+function billSplitName(raw){
+ const forms={TAB:['Tablet','Tablets'],TABLET:['Tablet','Tablets'],TABLETS:['Tablet','Tablets'],
+  CAP:['Capsule','Capsules'],CAPSULE:['Capsule','Capsules'],CAPSULES:['Capsule','Capsules'],
+  SYP:['Syrup','Syrup'],SYRUP:['Syrup','Syrup'],SUSP:['Syrup','Syrup'],SUSPENSION:['Syrup','Syrup'],
+  SACHE:['Sachet','Sachet'],SACHET:['Sachet','Sachet'],SACHETS:['Sachet','Sachet'],
+  DROP:['Drops','Drops'],DROPS:['Drops','Drops'],
+  INJ:['Injection','Injections'],INJECTION:['Injection','Injections'],INJECTIONS:['Injection','Injections'],
+  SUNBLOCK:['Sunblock','Cream'],CREAM:['Cream','Cream'],OINT:['Ointment','Cream'],OINTMENT:['Ointment','Cream'],
+  GEL:['Gel','Cream'],LOTION:['Lotion','Cream'],SOAP:['Soap','General'],SHAMPOO:['Shampoo','General'],
+  POWDER:['Powder','General'],SPRAY:['Spray','General'],INHALER:['Inhaler','General']};
+ const expand=t=>{const u=t.toUpperCase();let m;
+  if(forms[u])return[t];
+  if(m=u.match(/^(\d+(?:\.\d+)?)(ML|MG)?(TAB|CAP|SYP|INJ|SACHE|SACHET|DROP|DROPS)$/))return[m[1]+(m[2]||''),m[3]];
+  if(m=u.match(/^(.{2,}?)(GO|6O)(ML)(SYP|SYRUP)$/))return[m[1],'60ml',m[4]];
+  if(m=u.match(/^(.{2,}?)(\d+(?:\.\d+)?)(ML|MG)?(TAB|CAP|SYP|INJ|SACHE|SACHET|DROP|DROPS)$/))return[m[1],m[2]+(m[3]||''),m[4]];
+  if(m=u.match(/^(.{3,}?[A-Z])(SAGHE|SACHE|SACHET|SUNBLOCK|TABNEW|TABLET|CAPSULE|SYRUP|DROPS|DROP|SYP|TAB|CAP|INJ)$/))
+   return[m[1],m[2]==='SAGHE'?'SACHE':m[2]==='TABNEW'?'TAB':m[2]];
+  return[t];};
+ const toks=String(raw||'').replace(/[_]+/g,' ').split(/\s+/).filter(Boolean).flatMap(expand);
+ const nameParts=[],strengthParts=[];let form='',category='General';
+ for(let i=0;i<toks.length;i++){
+  const t=toks[i],u=t.toUpperCase().replace(/\.$/,'');
+  if(forms[u]){if(!form){form=forms[u][0];category=forms[u][1];}continue;}
+  if(/^(EXP|NEW)$/i.test(u))continue; // "ALGAPHAN TAB NEW EXP" ka fazool hissa
+  let m;
+  if(m=u.match(/^(\d+(?:\.\d+)?)(ML|MG|MCG|G|IU|%)$/)){strengthParts.push(m[1]+m[2].toLowerCase());continue;}
+  if(/^\d+(?:\.\d+)?$/.test(u)){strengthParts.push(u);continue;}
+  if(/^(ML|MG|MCG|IU)$/.test(u)&&strengthParts.length){strengthParts[strengthParts.length-1]+=u.toLowerCase();continue;}
+  nameParts.push(t);
+ }
+ const title=w=>w.length<=1?w.toUpperCase():w.charAt(0).toUpperCase()+w.slice(1).toLowerCase();
+ const name=nameParts.map(title).join(' ').trim();
+ return {name:name||String(raw||'').trim(),strength:strengthParts.join(' '),form,category};}
 function parseBillText(text){
  const out={supplier:'',invoiceNo:'',date:'',total:0,discount:0,tax:0,items:[],expectedItems:0,raw:text||''};
  const lines=String(text||'').split(/\n+/).map(l=>l.replace(/\s+/g,' ').trim()).filter(Boolean);
@@ -1185,12 +1229,13 @@ function parseBillText(text){
  let discSum=0;
  for(const line of lines){
   const low=line.toLowerCase();let m;
-  if(!out.invoiceNo&&(m=line.match(/\b(?:inv\w*|av)\s*(?:no\w*|#|number)?\s*[:\-]?\s*([A-Z0-9][A-Z0-9\-\/]{2,})/i))&&/\d/.test(m[1]))out.invoiceNo=m[1];
+  if(!out.invoiceNo&&(m=line.match(/\b(?:inv\w*|av)\s*(?:no\w*|#|number)?[^A-Za-z0-9]{0,3}([A-Z0-9][A-Z0-9\-\/]{2,})/i))&&/\d/.test(m[1]))out.invoiceNo=m[1];
   if(!out.date&&(m=line.match(/(\d{1,2})[\s\-\/.](jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*[\s\-\/.](\d{4})/i)))
    out.date=m[3]+'-'+String(months[m[2].toLowerCase()]).padStart(2,'0')+'-'+String(+m[1]).padStart(2,'0');
   if(!out.date&&(m=line.match(/(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})/))){
    let d=+m[1],mo=+m[2];if(mo>12&&d<=12){const t=d;d=mo;mo=t;}
    if(d>=1&&d<=31&&mo>=1&&mo<=12)out.date=m[3]+'-'+String(mo).padStart(2,'0')+'-'+String(d).padStart(2,'0');}
+  if(!out.expectedItems&&(m=line.match(/items?\s*[:\-]\s*(\d{1,3})\b/i)))out.expectedItems=+m[1];
   if(/total/.test(low)&&!/sub/.test(low)){
    if(m=line.match(/items?\s*[:\-]?\s*(\d{1,3})\b/i))out.expectedItems=+m[1];
    const ns=(line.match(/[\d,]+(?:\.\d+)?/g)||[]).map(num).filter(v=>v>0);
@@ -1202,7 +1247,7 @@ function parseBillText(text){
   // standalone grand-total line: one big number only
   const toks=line.split(' ').filter(t=>/[A-Za-z0-9]/.test(t));
   const allNums=toks.map(billNumTok);
-  if(toks.length<=2&&allNums.every(v=>v!==null)&&allNums.length){
+  if(toks.length<=4&&allNums.every(v=>v!==null)&&allNums.length){
    const joined=parseFloat(toks.join('').replace(/,/g,'').replace(/:/g,''))||0;
    const v=Math.max(joined,Math.max.apply(null,allNums));if(v>500)out.total=Math.max(out.total,v);continue;}
   // expiry / batch tokens inside the line
@@ -1216,13 +1261,14 @@ function parseBillText(text){
   while(i>=0){const v=billNumTok(rtoks[i]);
    if(v!==null){tail.unshift(v);i--;continue;}
    // skip up to 2 short garbage tokens sitting between number columns
-   if(tail.length&&skipped<3&&rtoks[i].length<=3&&
+   if(tail.length&&skipped<3&&rtoks[i].length<=3&&!/^(TAB|CAP|SYP|INJ|EXP|GEL)$/i.test(rtoks[i])&&
       ((i>0&&billNumTok(rtoks[i-1])!==null)||(i>1&&rtoks[i-1].length<=3&&billNumTok(rtoks[i-2])!==null))){skipped++;i--;continue;}
    break;}
   if(!tail.length){
    const nm=billNameClean(rtoks);
-   if(nm&&nm.length<=12&&/[A-Za-z]{2}/.test(nm)&&out.items.length&&!/\d/.test(nm))
-    out.items[out.items.length-1].name+=' '+nm;
+   if(nm&&nm.length<=12&&/[A-Za-z]{2}/.test(nm)&&out.items.length&&!/\d/.test(nm)){
+    const last=out.items[out.items.length-1];last.fullName=(last.fullName||last.name)+' '+nm;
+    Object.assign(last,billSplitName(last.fullName));}
    continue;}
   // variants: as-is, and with split decimal merged ("1884 52" -> 1884.52)
   const variants=[{nums:tail,consumed:tail.length+skipped}];
@@ -1245,10 +1291,11 @@ function parseBillText(text){
   }
   if(!best)continue;
   const s=best.sol;
-  if(s.net>0&&s.rate*s.qty>s.net)discSum+=s.rate*s.qty-s.net;
-  out.items.push({name:best.name,qty:s.qty,rate:s.rate,net:s.net,batch,expiry,include:true,lowconf:!!s.lowconf});
+  if(!s.lowconf&&s.net>0&&s.rate*s.qty>s.net)discSum+=s.rate*s.qty-s.net;
+  out.items.push(Object.assign(billSplitName(best.name),{fullName:best.name,qty:s.qty,rate:s.rate,disc:s.disc||0,net:s.net,batch,expiry,include:true,lowconf:!!s.lowconf}));
  }
- if(!out.discount&&discSum>0.5)out.discount=Math.round(discSum*100)/100;
+ if(!out.discount&&discSum>0.5&&discSum<=out.items.reduce((a,i)=>a+i.net,0))
+  out.discount=Math.round(discSum*100)/100;
  // supplier: only a clean business-looking line, never OCR garbage
  for(const line of lines){
   if(/(invoice|customer|total|date|inv\b|name|stp|qty|disc|net|counter)/i.test(line))continue;
@@ -1259,7 +1306,12 @@ function parseBillText(text){
  return out;}
 function billScore(parsed,text){
  const kw=(String(text).match(/invoice|total|qty|disc|net|stp|items/gi)||[]).length;
- return parsed.items.length*10+Math.min(kw,8)*3+parsed.items.filter(i=>!i.lowconf).length*4;}
+ const bad=parsed.items.filter(i=>i.net>50000||i.rate>5000||!(i.qty>0)).length;
+ const netSum=parsed.items.reduce((a,i)=>a+(+i.net||0),0);
+ const totalBonus=(parsed.total&&Math.abs(netSum-parsed.total)<=Math.max(10,parsed.total*0.02))?25:0;
+ const catBonus=parsed.items.filter(i=>i.category&&i.category!=='General').length*2;
+ return parsed.items.length*10+Math.min(kw,8)*3+parsed.items.filter(i=>!i.lowconf).length*4
+  +catBonus+totalBonus-bad*20;}
 function billLoadImage(dataUrl){return new Promise((res,rej)=>{const img=new Image();
  img.onload=()=>res(img);img.onerror=()=>rej(new Error('Photo load nahi hui'));img.src=dataUrl;});}
 function billCropBox(img){
@@ -1280,7 +1332,7 @@ function billCropBox(img){
   return{x:Math.max(0,(minX-mx)/sw*img.naturalWidth),y:Math.max(0,(minY-my)/sh*img.naturalHeight),
    w:Math.min(img.naturalWidth,(bw+2*mx)/sw*img.naturalWidth),h:Math.min(img.naturalHeight,(bh+2*my)/sh*img.naturalHeight)};
  }catch(e){return null;}}
-function billMakeCanvas(img,box,deg,maxSide){
+function billMakeCanvas(img,box,deg,maxSide,sharp){
  const sx=box?box.x:0,sy=box?box.y:0,sw=box?box.w:img.naturalWidth,sh=box?box.h:img.naturalHeight;
  const rot=(deg===90||deg===-90);
  const rw=rot?sh:sw,rh=rot?sw:sh;
@@ -1290,6 +1342,7 @@ function billMakeCanvas(img,box,deg,maxSide){
  const x=c.getContext('2d');
  x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
  x.translate(c.width/2,c.height/2);x.rotate(deg*Math.PI/180);
+ if(sharp){try{x.filter='contrast(1.45) brightness(1.06)';}catch(e){}}
  x.drawImage(img,sx,sy,sw,sh,-sw*scale/2,-sh*scale/2,sw*scale,sh*scale);
  // color contrast stretch (thermal print is faint; color OCRs better than gray)
  try{const id=x.getImageData(0,0,c.width,c.height),d=id.data;
@@ -1332,7 +1385,16 @@ async function runBillOcr(dataUrl){
   const full=billMakeCanvas(img,box,best.deg,2200);
   const {data}=await worker.recognize(full);
   const parsed=parseBillText(data.text||'');
-  billReview=billScore(parsed,data.text||'')>=best.score?parsed:best.parsed;
+  let winner=billScore(parsed,data.text||'')>=best.score?{parsed,score:billScore(parsed,data.text||'')}:best;
+  const weak=winner.parsed.items.length<Math.max(3,(winner.parsed.expectedItems||12))
+   ||winner.parsed.items.filter(i=>i.lowconf).length>=3;
+  if(weak){ // saaya/fold wali photo: zyada contrast wala ek aur pass, behtar result chuno
+   billOcrStatus='📷 Bill parh raha hoon… saaf karke dobara check kar raha hoon';render();
+   const sharpC=billMakeCanvas(img,box,best.deg,2200,true);
+   const r2=await worker.recognize(sharpC);
+   const p2=parseBillText(r2.data.text||'');
+   if(billScore(p2,r2.data.text||'')>winner.score)winner={parsed:p2,score:billScore(p2,r2.data.text||'')};}
+  billReview=winner.parsed;
   const n=billReview.items.length,exp=billReview.expectedItems;
   billOcrStatus=n
    ?'✅ '+n+' items mile'+(exp&&exp!==n?' (bill par '+exp+' items likhe hain — jo reh gaya woh neeche + Item se add kar lein)':'')
@@ -1343,29 +1405,52 @@ async function runBillOcr(dataUrl){
 function billReviewHtml(){
  if(billOcrBusy||billOcrStatus)return '<div class="card" style="background:#fffbeb;border:2px solid #f59e0b"><p id="billOcrStatus"><b>'+esc(billOcrStatus)+'</b></p></div>'+(billReview?billReviewForm():'');
  return billReview?billReviewForm():'';}
+function billNetCalc(it){return Math.round((+it.qty||0)*(+it.rate||0)*(1-(+it.disc||0)/100)*100)/100;}
+function billItemEdit(i,field,value){const it=billReview.items[i];if(!it)return;it[field]=value;
+ if(field==='qty'||field==='rate'||field==='disc')it.net=billNetCalc(it);
+ if(field==='net'){const q=+it.qty||0;if(q>0){it.rate=Math.round((+value||0)/q*100)/100;it.disc=0;}}
+ render();}
 function billReviewForm(){const b=billReview;if(!b)return '';
- const itemsTotal=b.items.filter(i=>i.include).reduce((a,i)=>a+(+i.qty||0)*(+i.rate||0),0);
- const netTotal=itemsTotal-(+b.discount||0)+(+b.tax||0);
+ const inc=b.items.filter(i=>i.include);
+ const gross=inc.reduce((a,i)=>a+(+i.qty||0)*(+i.rate||0),0);
+ const netTotal=inc.reduce((a,i)=>a+(i.net!=null?+i.net:billNetCalc(i)),0);
+ const discTotal=Math.max(0,Math.round((gross-netTotal)*100)/100);
+ const grand=netTotal+(+b.tax||0);
+ const inp='style="width:100%;min-width:64px;padding:8px"';
  return '<div class="card" style="border:2px solid #16a34a"><h3>🧾 Bill Review — Save se pehle check karein</h3>'
- +'<p class="muted">OCR ne jo parha woh neeche hai ('+b.items.length+' items'+(b.expectedItems?', bill par '+b.expectedItems+' likhe hain':'')+'). Naam, qty, rate theek karke Save dabayein. Jo item nahi chahiye uska tick hata dein. Save se pehle kuch bhi stock mein add nahi hoga.</p>'
+ +'<p class="muted">Bill wali sequence mein '+b.items.length+' items'+(b.expectedItems?' (bill par '+b.expectedItems+' items likhe hain)':'')
+ +'. Naam mein sirf medicine ka naam hai — strength aur category (Tablet/Syrup/Sachet…) alag column mein hain. Qty, Rate, Disc ya Net badlein to hisaab khud theek ho jayega. Jo item nahi chahiye uska tick hata dein. Save se pehle kuch bhi stock mein add nahi hoga.</p>'
  +'<div class="row"><div><label>Supplier</label><input id="br_sup" placeholder="Supplier ka naam likhein" value="'+esc(b.supplier)+'"></div>'
  +'<div><label>Invoice no</label><input id="br_inv" value="'+esc(b.invoiceNo)+'"></div>'
  +'<div><label>Date</label><input id="br_date" type="date" value="'+(b.date||today())+'"></div></div>'
- +(b.items.length?b.items.map((it,i)=>'<div class="card" style="background:'+(it.lowconf?'#fff7ed':'#f6faf7')+'">'
-   +'<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" style="width:auto" '+(it.include?'checked':'')+' onchange="billReview.items['+i+'].include=this.checked;render()"> <b>Item '+(i+1)+(it.lowconf?' ⚠ check karein':'')+'</b></label>'
-   +'<label>Medicine name</label><input value="'+esc(it.name)+'" onchange="billReview.items['+i+'].name=this.value">'
-   +'<div class="row"><div><label>Qty</label><input type="number" value="'+it.qty+'" onchange="billReview.items['+i+'].qty=parseFloat(this.value)||0;render()"></div>'
-   +'<div><label>Rate / piece</label><input type="number" value="'+it.rate+'" onchange="billReview.items['+i+'].rate=parseFloat(this.value)||0;render()"></div>'
-   +'<div><label>Amount</label><input value="'+rs((+it.qty||0)*(+it.rate||0))+'" disabled></div></div>'
-   +'<div class="row"><div><label>Batch no</label><input value="'+esc(it.batch)+'" onchange="billReview.items['+i+'].batch=this.value"></div>'
-   +'<div><label>Expiry</label><input type="date" value="'+it.expiry+'" onchange="billReview.items['+i+'].expiry=this.value"></div></div>'
-   +'<button class="btn btn2" onclick="billReview.items.splice('+i+',1);render()">🗑 Yeh item hata dein</button></div>').join('')
+ +(b.items.length?'<div style="overflow-x:auto"><table style="min-width:680px"><tr><th>✓</th><th>#</th><th>Name</th><th>Strength</th><th>Category</th><th class="r">Qty</th><th class="r">Rate (STP)</th><th class="r">Disc %</th><th class="r">Net</th><th></th></tr>'
+  +b.items.map((it,i)=>'<tr style="background:'+(it.lowconf?'#fff7ed':'transparent')+'">'
+   +'<td><input type="checkbox" style="width:auto" '+(it.include?'checked':'')+' onchange="billReview.items['+i+'].include=this.checked;render()"></td>'
+   +'<td>'+(i+1)+(it.lowconf?'<br>⚠':'')+'</td>'
+   +'<td><input '+inp+' value="'+esc(it.name)+'" onchange="billItemEdit('+i+',\'name\',this.value)">'
+   +(it.fullName&&it.fullName.toLowerCase()!==it.name.toLowerCase()?'<br><span class="muted" style="font-size:11px">Bill par: '+esc(it.fullName)+'</span>':'')
+   +'<br><span class="muted" style="font-size:11px">Batch</span> <input style="width:90px;padding:5px" value="'+esc(it.batch||'')+'" onchange="billReview.items['+i+'].batch=this.value">'
+   +' <span class="muted" style="font-size:11px">Expiry</span> <input type="date" style="width:130px;padding:5px" value="'+(it.expiry||'')+'" onchange="billReview.items['+i+'].expiry=this.value"></td>'
+   +'<td><input '+inp+' value="'+esc(it.strength||'')+'" onchange="billItemEdit('+i+',\'strength\',this.value)"></td>'
+   +'<td><select '+inp+' onchange="billItemEdit('+i+',\'category\',this.value)">'
+   +BILL_CATS.map(c=>'<option '+(it.category===c?'selected':'')+'>'+c+'</option>').join('')+'</select>'
+   +(it.form?'<br><span class="muted" style="font-size:11px">'+esc(it.form)+'</span>':'')+'</td>'
+   +'<td><input '+inp+' type="number" value="'+it.qty+'" onchange="billItemEdit('+i+',\'qty\',parseFloat(this.value)||0)"></td>'
+   +'<td><input '+inp+' type="number" value="'+it.rate+'" onchange="billItemEdit('+i+',\'rate\',parseFloat(this.value)||0)"></td>'
+   +'<td><input '+inp+' type="number" value="'+(it.disc||0)+'" onchange="billItemEdit('+i+',\'disc\',parseFloat(this.value)||0)"></td>'
+   +'<td><input '+inp+' type="number" value="'+(it.net!=null?it.net:billNetCalc(it))+'" onchange="billItemEdit('+i+',\'net\',parseFloat(this.value)||0)"></td>'
+   +'<td><button class="uchip" title="Item hata dein" onclick="billReview.items.splice('+i+',1);render()">🗑</button></td></tr>').join('')
+  +'<tr><td colspan="5" class="r"><b>Total ('+inc.length+' items)</b></td>'
+  +'<td class="r"><b>'+inc.reduce((a,i)=>a+(+i.qty||0),0)+'</b></td><td></td>'
+  +'<td class="r"><b>'+rs(discTotal)+'</b></td><td class="r"><b>'+rs(netTotal)+'</b></td><td></td></tr>'
+  +'</table></div>'
   :'<p class="muted">Koi item nahi mila.</p>')
- +'<button class="btn btn2" onclick="billReview.items.push({name:\'\',qty:1,rate:0,batch:\'\',expiry:\'\',include:true});render()">+ Item haath se add karein</button>'
- +'<div class="row"><div><label>Discount</label><input id="br_disc" type="number" value="'+(b.discount||0)+'" onchange="billReview.discount=parseFloat(this.value)||0;render()"></div>'
+ +'<button class="btn btn2" onclick="billReview.items.push({name:\'\',strength:\'\',form:\'\',category:\'General\',qty:1,rate:0,disc:0,net:0,batch:\'\',expiry:\'\',include:true});render()">+ Item haath se add karein</button>'
+ +'<div class="row"><div><label>Discount (bill se)</label><input value="'+rs(discTotal)+'" disabled></div>'
  +'<div><label>Tax</label><input id="br_tax" type="number" value="'+(b.tax||0)+'" onchange="billReview.tax=parseFloat(this.value)||0;render()"></div>'
  +'<div><label>Paid amount</label><input id="br_paid" type="number" value="0"></div></div>'
- +'<p class="r">Items total <b>'+rs(itemsTotal)+'</b> • Discount ke baad <b>'+rs(netTotal)+'</b>'+(b.total?' • Bill par total <b>'+rs(b.total)+'</b>'+(Math.abs(netTotal-b.total)>Math.max(5,b.total*0.01)?' ⚠ farq hai, items check karein':' ✅ mil gaya'):'')+'</p>'
+ +'<p class="r">Items Net total <b>'+rs(netTotal)+'</b>'+(+b.tax?' • Tax ke baad <b>'+rs(grand)+'</b>':'')
+ +(b.total?' • Bill par total <b>'+rs(b.total)+'</b>'+(Math.abs(grand-b.total)>Math.max(5,b.total*0.01)?' ⚠ farq hai, items check karein':' ✅ mil gaya'):'')+'</p>'
  +'<button class="btn" onclick="saveBillReview()">✅ Check Ho Gaya — Purchase Save Karein (Stock Barhega)</button>'
  +'<button class="btn btn2" onclick="billReview=null;billOcrStatus=\'\';render()">Cancel — Kuch Save Nahi Hoga</button>'
  +'<details><summary class="muted">OCR ka parha hua text dekhein</summary><pre style="white-space:pre-wrap;font-size:12px">'+esc(b.raw||'')+'</pre></details></div>';}
@@ -1377,16 +1462,27 @@ function saveBillReview(){try{
   throw new Error('Supplier ka sahi naam likhein (OCR wala naam saaf nahi tha)');
  const chosen=b.items.filter(i=>i.include&&i.name.trim()&&+i.qty>0);
  if(!chosen.length)throw new Error('Kam az kam ek item tick karein');
+ const gross=chosen.reduce((a,i)=>a+(+i.qty||0)*(+i.rate||0),0);
+ const netSum=chosen.reduce((a,i)=>a+(i.net!=null?+i.net:billNetCalc(i)),0);
+ const discount=Math.max(0,Math.round((gross-netSum)*100)/100);
  const items=chosen.map(it=>{
-  let med=S.medicines.find(m=>m.name.toLowerCase()===it.name.trim().toLowerCase())
-   ||S.medicines.find(m=>m.name.toLowerCase().includes(it.name.trim().toLowerCase())||it.name.trim().toLowerCase().includes(m.name.toLowerCase()));
-  if(!med)med=C.addMedicine(S,{name:it.name.trim(),category:'Tablets',purchasePrice:+it.rate||0,retailPrice:0,wholesalePrice:0,units:{Piece:1}});
+  const nm=it.name.trim().toLowerCase(),st=String(it.strength||'').trim().toLowerCase();
+  let med=S.medicines.find(m=>(m.name||'').trim().toLowerCase()===nm
+     &&String(m.strength||'').trim().toLowerCase()===st
+     &&(m.category===it.category||!m.category||m.category==='General'||it.category==='General'))
+   ||S.medicines.find(m=>{const sp=billSplitName(m.name);
+     return sp.name.toLowerCase()===nm&&String(sp.strength).toLowerCase()===st;});
+  if(!med)med=C.addMedicine(S,{name:it.name.trim(),strength:it.strength||'',form:it.form||'',
+   category:it.category||'General',purchasePrice:+it.rate||0,retailPrice:0,wholesalePrice:0,units:{Piece:1}});
+  else{if(!med.strength&&it.strength)med.strength=it.strength;
+   if(!med.form&&it.form)med.form=it.form;
+   if((!med.category||med.category==='General')&&it.category&&it.category!=='General')med.category=it.category;}
   return {medicineId:med.id,qty:+it.qty,unit:'Piece',batchNo:it.batch||'—',
    expiry:it.expiry||'2099-12-31',purchasePrice:+it.rate||0,retailPrice:med.retailPrice};});
  const inv=C.purchase(S,{supplier:sup,
   invoiceNo:(document.getElementById('br_inv')||{}).value||b.invoiceNo,
   date:(document.getElementById('br_date')||{}).value||b.date||today(),items,
-  discount:num('br_disc'),tax:num('br_tax'),paid:num('br_paid')});
+  discount,tax:num('br_tax'),paid:num('br_paid')});
  if(purPhoto)inv.photo=purPhoto;
  billReview=null;billOcrStatus='';purPhoto='';save();
  msg('✅ Bill entry save ho gayi: '+inv.number+' total '+rs(inv.total)+' — stock barh gaya, balance '+rs(inv.balance));
