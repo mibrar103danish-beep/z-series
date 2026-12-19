@@ -332,7 +332,7 @@ const dmy=d=>{if(!d)return'';const p=String(d).slice(0,10).split('-');return p.l
 const today=()=>new Date().toISOString().slice(0,10);
 function save(){localStorage.setItem(KEY,JSON.stringify(S));}
 function msg(t){const m=$('msg');m.textContent=t;m.style.display='block';clearTimeout(m._t);m._t=setTimeout(()=>m.style.display='none',4000);}
-function val(id){return $(id)?$(id).value.trim():'';}function num(id){return parseFloat(val(id))||0;}
+function val(id){return $(id)?$(id).value.trim():'';}function num(id){return parseFloat(val(id).replace(/[^0-9.\-]/g,''))||0;}
 function hl(text,q){text=esc(text);if(!q)return text;const i=text.toLowerCase().indexOf(q.toLowerCase());if(i<0)return text;return text.slice(0,i)+'<mark>'+text.slice(i,i+q.length)+'</mark>'+text.slice(i+q.length);}
 function medById(id){return S.medicines.find(m=>m.id===id);}
 function stock(id){return C.stockOf(S,id,true);}
@@ -1125,7 +1125,7 @@ const BILL_OCR_SOURCES=[
  {src:'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js',opts:{workerPath:'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js',corePath:'https://cdn.jsdelivr.net/npm/tesseract.js-core@v5',langPath:'https://tessdata.projectnaptha.com/4.0.0',gzip:true,cacheMethod:'write'}},
  {src:'https://unpkg.com/tesseract.js@5.1.1/dist/tesseract.min.js',opts:{workerPath:'https://unpkg.com/tesseract.js@5.1.1/dist/worker.min.js',corePath:'https://unpkg.com/tesseract.js-core@v5',langPath:'https://tessdata.projectnaptha.com/4.0.0',gzip:true,cacheMethod:'write'}},
  {src:'https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.1.1/tesseract.min.js',opts:{workerPath:'https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.1.1/worker.min.js',corePath:'https://cdn.jsdelivr.net/npm/tesseract.js-core@v5',langPath:'https://tessdata.projectnaptha.com/4.0.0',gzip:true,cacheMethod:'write'}}];
-/* ===== Bill Photo Automatic Entry (OCR) v1.5.5 =====
+/* ===== Bill Photo Automatic Entry (OCR) v1.5.6 =====
    Photo/scan supplier bill -> auto-rotate + enhance -> OCR -> parsed items
    -> REVIEW screen. Nothing is saved until user checks/corrects and taps Save.
    Handles sideways long thermal receipts: Name | STP(rate) | Qty | Disc% | Net */
@@ -1224,8 +1224,18 @@ function billSplitName(raw){
  const name=nameParts.map(title).join(' ').trim();
  const okStr=strengthParts.filter(v=>{const n=parseFloat(v);return n>0&&n<=2000;});
  return {name:name||String(raw||'').trim(),strength:okStr.slice(0,1).join(' '),form,category};}
+function billSaneTotal(cands,netSum){
+ const cs=(cands||[]).map(v=>+v||0).filter(v=>v>0&&v<=5000000);
+ if(!cs.length)return 0;
+ if(!(netSum>0))return Math.min.apply(null,cs);
+ cs.sort((a,b)=>Math.abs(a-netSum)-Math.abs(b-netSum));
+ const best=cs[0];
+ // Bill total items ke net ke qareeb hona chahiye; bohat bara/chhota OCR number garbage hai
+ if(best>netSum*4+2000||best<netSum*0.25)return 0;
+ return best;}
 function parseBillText(text){
  const out={supplier:'',invoiceNo:'',date:'',total:0,discount:0,tax:0,items:[],expectedItems:0,raw:text||''};
+ const totalCands=[];const addTotal=v=>{v=+v||0;if(v>500&&v<=5000000)totalCands.push(v);};
  const lines=String(text||'').split(/\n+/).map(l=>l.replace(/\s+/g,' ').trim()).filter(Boolean);
  const num=s=>parseFloat(String(s).replace(/,/g,''))||0;
  const months={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
@@ -1242,7 +1252,7 @@ function parseBillText(text){
   if(/total/.test(low)&&!/sub/.test(low)){
    if(m=line.match(/items?\s*[:\-]?\s*(\d{1,3})\b/i))out.expectedItems=+m[1];
    const ns=(line.match(/[\d,]+(?:\.\d+)?/g)||[]).map(num).filter(v=>v>0);
-   if(ns.length)out.total=Math.max(out.total,ns[ns.length-1]);
+   ns.forEach(addTotal);
    continue;}
   if(/^(discount|disc\.?)\b/.test(low)){const ns=line.match(/[\d,]+(?:\.\d+)?/g);if(ns)out.discount=num(ns[ns.length-1]);continue;}
   if(/^(tax|gst|vat)\b/.test(low)){const ns=line.match(/[\d,]+(?:\.\d+)?/g);if(ns)out.tax=num(ns[ns.length-1]);continue;}
@@ -1251,8 +1261,14 @@ function parseBillText(text){
   const toks=line.split(' ').filter(t=>/[A-Za-z0-9]/.test(t));
   const allNums=toks.map(billNumTok);
   if(toks.length<=4&&allNums.every(v=>v!==null)&&allNums.length){
-   const joined=parseFloat(toks.join('').replace(/,/g,'').replace(/:/g,''))||0;
-   const v=Math.max(joined,Math.max.apply(null,allNums));if(v>500)out.total=Math.max(out.total,v);continue;}
+   // Sirf asal thousands pattern jodo ("28 505" / "1 234 567"); alag columns
+   // ("1600 200 320") jodne se 16,000,200,320,000 jaisa garbage total banta tha.
+   const clean=toks.map(t=>t.replace(/,/g,''));
+   const thousands=clean.length>1&&/^\d{1,3}$/.test(clean[0])&&clean.slice(1).every(t=>/^\d{3}(\.\d+)?$/.test(t));
+   if(toks.length===1||thousands||toks.some(t=>/[,\.]\d/.test(t))){
+    const v=thousands?parseFloat(clean.join('')):Math.max.apply(null,allNums);
+    addTotal(v);continue;}
+   continue;}
   // expiry / batch tokens inside the line
   let expiry='',batch='',rest=line;
   if(m=rest.match(/(?:exp(?:iry)?\.?\s*[:\-]?\s*)(\d{1,2})[\/\-.](\d{4})/i)){expiry=m[2]+'-'+String(+m[1]).padStart(2,'0')+'-28';rest=rest.replace(m[0],' ');}
@@ -1306,6 +1322,9 @@ function parseBillText(text){
   const idx=(typeof billSameItem==='function')?dedup.findIndex(x=>billSameItem(x,it)):-1;
   if(idx>=0)dedup[idx]=billBetterItem(dedup[idx],it);else dedup.push(it);}
  out.items=dedup;
+ out.total=billSaneTotal(totalCands,out.items.reduce((a,i)=>a+(+i.net||0),0));
+ if(out.discount>0&&out.items.length&&out.discount>out.items.reduce((a,i)=>a+(+i.net||0),0))out.discount=0;
+ if(out.tax>0&&out.total&&out.tax>out.total)out.tax=0;
  // supplier: only a clean business-looking line, never OCR garbage
  for(const line of lines){
   if(/(invoice|customer|total|date|inv\b|name|stp|qty|disc|net|counter)/i.test(line))continue;
@@ -1460,13 +1479,14 @@ function billMergeParsed(base,extra){
  if(!base.supplier&&extra.supplier)base.supplier=extra.supplier;
  if(!base.invoiceNo&&extra.invoiceNo)base.invoiceNo=extra.invoiceNo;
  if(!base.date&&extra.date)base.date=extra.date;
- base.total=Math.max(base.total||0,extra.total||0);
+ base.total=billSaneTotal([base.total,extra.total],base.items.reduce((a,i)=>a+(+i.net||0),0));
  base.expectedItems=Math.max(base.expectedItems||0,extra.expectedItems||0);
  base.tax=base.tax||extra.tax||0;
  base.raw=((base.raw||'')+'\n---\n'+(extra.raw||'')).slice(-30000);
  return billPrune(base);}
 function billFinalClean(p){
  if(!p||!p.items.length)return p;
+ p.total=billSaneTotal([p.total],p.items.reduce((a,i)=>a+(+i.net||0),0));
  p.items=p.items.filter(x=>!billGarbage(x,p.total));
  if(p.total){
   let net=p.items.reduce((a,i)=>a+(+i.net||0),0);
@@ -1575,7 +1595,7 @@ function billReviewHtml(){
  +'</div>'+(billReview?billReviewForm():'');
  return billReview?billReviewForm():'';}
 function billNetCalc(it){return Math.round((+it.qty||0)*(+it.rate||0)*(1-(+it.disc||0)/100)*100)/100;}
-function billItemEdit(i,field,value){const it=billReview.items[i];if(!it)return;it[field]=value;
+function billItemEdit(i,field,value){const it=billReview.items[i];if(!it)return;it[field]=value;billReview.discountEdit=null;
  if(field==='qty'||field==='rate'||field==='disc')it.net=billNetCalc(it);
  if(field==='net'){const q=+it.qty||0;if(q>0){it.rate=Math.round((+value||0)/q*100)/100;it.disc=0;}}
  render();}
@@ -1589,9 +1609,10 @@ function billReviewForm(){const b=billReview;if(!b)return '';
  return '<div class="card" style="border:2px solid #16a34a"><h3>🧾 Bill Review — Save se pehle check karein</h3>'
  +'<p class="muted">Bill wali sequence mein '+b.items.length+' items'+(b.expectedItems?' (bill par '+b.expectedItems+' items likhe hain)':'')
  +'. Naam mein sirf medicine ka naam hai — strength aur category (Tablet/Syrup/Sachet…) alag column mein hain. Qty, Rate, Disc ya Net badlein to hisaab khud theek ho jayega. Jo item nahi chahiye uska tick hata dein. Save se pehle kuch bhi stock mein add nahi hoga.</p>'
- +'<div class="row"><div><label>Supplier</label><input id="br_sup" placeholder="Supplier ka naam likhein" value="'+esc(b.supplier)+'"></div>'
- +'<div><label>Invoice no</label><input id="br_inv" value="'+esc(b.invoiceNo)+'"></div>'
- +'<div><label>Date</label><input id="br_date" type="date" value="'+(b.date||today())+'"></div></div>'
+ // Supplier/invoice/date likhte hi save ho jate hain taake render par na uren
+ +'<div class="row"><div><label>Supplier *</label><input id="br_sup" placeholder="Supplier ka naam likhein" value="'+esc(b.supplier)+'" oninput="billReview.supplier=this.value;var o=document.getElementById(\'br_sup2\');if(o)o.value=this.value"></div>'
+ +'<div><label>Invoice no</label><input id="br_inv" value="'+esc(b.invoiceNo)+'" oninput="billReview.invoiceNo=this.value"></div>'
+ +'<div><label>Date</label><input id="br_date" type="date" value="'+(b.date||today())+'" onchange="billReview.date=this.value"></div></div>'
  +(b.items.length?'<div style="overflow-x:auto"><table style="min-width:680px"><tr><th>✓</th><th>#</th><th>Name</th><th>Strength</th><th>Category</th><th class="r">Qty</th><th class="r">Rate (STP)</th><th class="r">Disc %</th><th class="r">Net</th><th></th></tr>'
   +b.items.map((it,i)=>'<tr style="background:'+(it.lowconf?'#fff7ed':'transparent')+'">'
    +'<td><input type="checkbox" style="width:auto" '+(it.include?'checked':'')+' onchange="billReview.items['+i+'].include=this.checked;render()"></td>'
@@ -1616,9 +1637,11 @@ function billReviewForm(){const b=billReview;if(!b)return '';
   :'<p class="muted">Koi item nahi mila.</p>')
  +'<button class="btn btn2" onclick="billReview.items.push({name:\'\',strength:\'\',form:\'\',category:\'General\',qty:1,rate:0,disc:0,net:0,batch:\'\',expiry:\'\',include:true});render()">+ Item haath se add karein</button>'
  +'<button class="btn btn2" onclick="billAppend=true;pickImageFile(\'billocr\')">📷 Ek Aur Bill Photo Add Karein (50+ items / doosra page)</button>'
- +'<div class="row"><div><label>Discount (bill se)</label><input value="'+rs(discTotal)+'" disabled></div>'
- +'<div><label>Tax</label><input id="br_tax" type="number" value="'+(b.tax||0)+'" onchange="billReview.tax=parseFloat(this.value)||0;render()"></div>'
- +'<div><label>Paid amount</label><input id="br_paid" type="number" value="0"></div></div>'
+ +'<div class="row"><div><label>Discount (bill se, PKR)</label><input id="br_disc" type="number" step="0.01" value="'+(b.discountEdit!=null?b.discountEdit:discTotal)+'" oninput="billReview.discountEdit=parseFloat(String(this.value).replace(/[^0-9.\-]/g,\'\'))||0"></div>'
+ +'<div><label>Tax</label><input id="br_tax" type="number" value="'+(b.tax||0)+'" oninput="billReview.tax=parseFloat(this.value)||0" onchange="render()"></div>'
+ +'<div><label>Paid amount</label><input id="br_paid" type="number" value="'+(b.paid||0)+'" oninput="billReview.paid=parseFloat(this.value)||0"></div></div>'
+ // Save button ke paas bhi supplier khaana, taake neeche scroll par naam wazeh dikhe
+ +'<div class="row"><div><label>Supplier * (save ke liye lazmi)</label><input id="br_sup2" placeholder="Supplier ka naam likhein" value="'+esc(b.supplier)+'" oninput="billReview.supplier=this.value;var o=document.getElementById(\'br_sup\');if(o)o.value=this.value"></div></div>'
  +'<p class="r">Items Net total <b>'+rs(netTotal)+'</b>'+(+b.tax?' • Tax ke baad <b>'+rs(grand)+'</b>':'')
  +(b.total?' • Bill par total <b>'+rs(b.total)+'</b>'+(Math.abs(grand-b.total)>Math.max(5,b.total*0.01)?' ⚠ farq hai, items check karein':' ✅ mil gaya'):'')+'</p>'
  +'<button class="btn" onclick="saveBillReview()">✅ Check Ho Gaya — Purchase Save Karein (Stock Barhega)</button>'
@@ -1626,15 +1649,23 @@ function billReviewForm(){const b=billReview;if(!b)return '';
  +'<details><summary class="muted">OCR ka parha hua text dekhein</summary><pre style="white-space:pre-wrap;font-size:12px">'+esc(b.raw||'')+'</pre></details></div>';}
 function saveBillReview(){try{
  const b=billReview;if(!b)throw new Error('Bill review khaali hai');
- const sup=((document.getElementById('br_sup')||{}).value||b.supplier||'').trim();
+ const sup=(((document.getElementById('br_sup2')||{}).value||'').trim()
+  ||((document.getElementById('br_sup')||{}).value||'').trim()||b.supplier||'').trim();
+ b.supplier=sup;
  const alpha=(sup.match(/[A-Za-z]/g)||[]).length;
- if(alpha<3||alpha/sup.length<0.5||/(customer|invoice|counter sale)/i.test(sup))
-  throw new Error('Supplier ka sahi naam likhein (OCR wala naam saaf nahi tha)');
+ // Naam likha ho to save na ruke: "A-1 Traders", "123 Medical" sab chalenge.
+ // Sirf khaali ya bilkul garbage naam par roko, aur khaane par le jao.
+ if(alpha<2||/^(customer|invoice|counter sale)$/i.test(sup)){
+  const el=document.getElementById('br_sup2')||document.getElementById('br_sup');
+  if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.focus();el.style.border='2px solid #dc2626';}
+  throw new Error('Supplier ka naam likhein — upar/neeche supplier wala khaana khaali hai');}
  const chosen=b.items.filter(i=>i.include&&i.name.trim()&&+i.qty>0);
  if(!chosen.length)throw new Error('Kam az kam ek item tick karein');
  const gross=chosen.reduce((a,i)=>a+(+i.qty||0)*(+i.rate||0),0);
  const netSum=chosen.reduce((a,i)=>a+(i.net!=null?+i.net:billNetCalc(i)),0);
- const discount=Math.max(0,Math.round((gross-netSum)*100)/100);
+ const discEl=document.getElementById('br_disc');
+ const discParsed=discEl?parseFloat(String(discEl.value).replace(/[^0-9.\-]/g,'')):NaN;
+ const discount=Math.min(gross,Math.max(0,Math.round((isNaN(discParsed)?(gross-netSum):discParsed)*100)/100));
  const items=chosen.map(it=>{
   const nm=it.name.trim().toLowerCase(),st=String(it.strength||'').trim().toLowerCase();
   let med=S.medicines.find(m=>(m.name||'').trim().toLowerCase()===nm
