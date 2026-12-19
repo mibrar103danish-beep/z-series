@@ -112,7 +112,7 @@ button:active{transform:scale(.97)}button{transition:transform .12s ease,filter 
 <body>
 <header>
   <div class="logo">Z</div>
-  <div><h1>My AI Assistant<span class="ver">v1.3.0</span></h1><p id="modeLine">Offline + Online Free • Voice • Notes • Reminder</p></div>
+  <div><h1>My AI Assistant<span class="ver">v1.3.1</span></h1><p id="modeLine">Offline + Online Free • Voice • Notes • Reminder</p></div>
   <button class="hbtn" onclick="toggleTheme()" title="Light / Dark">🌗</button>
   <button class="hbtn" onclick="openPanel('notesPanel')" title="Notes">📝</button>
   <button class="hbtn" onclick="openPanel('setPanel')" title="Settings">⚙️</button>
@@ -481,8 +481,12 @@ function offlineBrain(raw,lang){
       :say('No reminders set.','Koi reminder nahi laga hua.','کوئی یاد دہانی نہیں لگی ہوئی۔');}
 
   // ---- image / poster ----
-  if(/tasveer|image|photo|picture/.test(t)&&/banao|bana do|draw|generate|make|create/.test(t)){
-    const p=raw.replace(/.*?(tasveer|image|photo|picture)\s*(banao|bana do|draw|generate|make|create)?\s*(of|ki|ka)?\s*[:\-]?\s*/i,'').trim()||'beautiful mountains sunset';
+  if((/tasveer|image|photo|picture/.test(t)&&/banao|bana do|draw|generate|make|create/.test(t))
+     ||/^\s*(draw|paint|sketch)\s+/i.test(raw)||/image of\s+/i.test(raw)){
+    let p=raw.replace(/^\s*(please\s+)?(draw|paint|sketch|make|create|generate)\s+(an?\s+|the\s+)?(image|picture|photo|tasveer)?\s*(of|ki|ka)?\s*/i,'')
+             .replace(/.*?(tasveer|image|photo|picture)\s*(banao|bana do|draw|generate|make|create)?\s*(of|ki|ka)?\s*[:\-]?\s*/i,'')
+             .trim();
+    if(!p||/^(banao|make|create)$/i.test(p))p='beautiful mountains sunset';
     return {image:p};}
   if(/poster/.test(t)&&/banao|bana do|make|create|poster/.test(t)){
     const p=raw.replace(/.*?poster\s*(banao|bana do|make|create)?\s*[:\-]?\s*/i,'').trim()||'Zama AI';return {poster:p};}
@@ -782,6 +786,8 @@ function friendlyApiError(e,lang){
   if(st===429||/quota|rate limit|resource_exhausted/i.test(m))
     return L(lang,'Free limit finished (429). Wait a little and ask again. The limit resets tomorrow.',
       'Muft limit khatam ho gayi hai (429). Thodi der ruk kar dobara poochein. Kal limit dobara mil jayegi.');
+  if(st===400)return L(lang,'Request error (400)'+(m?': '+m.slice(0,140):'')+'. The app already retried without history. If it keeps happening, make a new key in Google AI Studio and paste it again in Settings.',
+    'Request error (400)'+(m?': '+m.slice(0,140):'')+'. App ne bina history ke bhi dobara koshish ki hai. Bar bar aaye to Google AI Studio se nayi key bana kar Settings mein dobara paste karein.');
   if(st>=500)return L(lang,'The service is down/slow right now ('+st+'). Try again in a little while.',
     'Service abhi band/slow hai ('+st+'). Thodi der baad dobara koshish karein.');
   if(!st)return L(lang,'No internet connection. Turn internet on and ask again.',
@@ -804,6 +810,23 @@ async function weatherAnswer(city,lang){
     '🌦️ Weather in '+name+': '+desc+', '+Math.round(c.temperature_2m)+'°C now. Humidity '+c.relative_humidity_2m+'%, wind '+Math.round(c.wind_speed_10m)+' km/h. Today: '+Math.round(d.temperature_2m_min[0])+'–'+Math.round(d.temperature_2m_max[0])+'°C, rain chance '+(d.precipitation_probability_max[0]??0)+'%. Tomorrow: '+Math.round(d.temperature_2m_min[1])+'–'+Math.round(d.temperature_2m_max[1])+'°C.',
     '🌦️ '+name+' ka mausam: '+desc+', abhi '+Math.round(c.temperature_2m)+'°C hai. Nami '+c.relative_humidity_2m+'%, hawa '+Math.round(c.wind_speed_10m)+' km/h. Aaj: '+Math.round(d.temperature_2m_min[0])+'–'+Math.round(d.temperature_2m_max[0])+'°C, baarish ka imkaan '+(d.precipitation_probability_max[0]??0)+'%. Kal: '+Math.round(d.temperature_2m_min[1])+'–'+Math.round(d.temperature_2m_max[1])+'°C.');
 }
+function geminiContents(hist,text){
+  // Gemini 400 deta hai agar history user/model baari baari na ho — is liye saaf karo
+  const out=[];
+  (hist||[]).forEach(h=>{
+    const role=h.r==='u'?'user':'model',txt=String(h.t||'').trim();
+    if(!txt)return;
+    if(!out.length&&role==='model')return; // pehla hamesha user
+    if(out.length&&out[out.length-1].role===role){
+      out[out.length-1].parts[0].text+='\n'+txt;return;
+    }
+    out.push({role:role,parts:[{text:txt}]});
+  });
+  if(out.length&&out[out.length-1].role==='user')out[out.length-1].parts[0].text+='\n'+text;
+  else out.push({role:'user',parts:[{text:text}]});
+  return out;
+}
+function cleanApiKey(k){return String(k||'').replace(/[\s"']/g,'');}
 async function onlineKey(text,lang){
   const sys='You are My AI Assistant (Zama). User memory: '+(memory.join('; ')||'none')+'. '+langInstruction(lang||detectLang(text))+' Short helpful answers.';
   const hist=history.slice(-8);
@@ -812,13 +835,11 @@ async function onlineKey(text,lang){
     const tried=[];const cur=(settings.apiModel||'').trim();
     if(cur&&!GEMINI_OLD.includes(cur))tried.push(cur);
     GEMINI_MODELS.forEach(m=>{if(!tried.includes(m))tried.push(m);});
-    const contents=[];
-    hist.forEach(h=>contents.push({role:h.r==='u'?'user':'model',parts:[{text:h.t}]}));
-    contents.push({role:'user',parts:[{text:text}]});
+    const contents=geminiContents(hist,text);
     let lastErr=null;
     for(const model of tried){
       const r=await fetchWithTimeout('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',
-        {method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':settings.apiKey.trim()},
+        {method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':cleanApiKey(settings.apiKey)},
          body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:contents})},45000);
       const txt=await r.text();
       if(r.ok){
@@ -829,6 +850,22 @@ async function onlineKey(text,lang){
         lastErr=apiErr(502,'empty');continue;
       }
       lastErr=apiErr(r.status,txt);
+      if(r.status===400&&!/api key/i.test(lastErr.body)){
+        // 400 aksar history ki wajah se hota hai: sirf sawal bhej kar dobara try
+        const r2=await fetchWithTimeout('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',
+          {method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':cleanApiKey(settings.apiKey)},
+           body:JSON.stringify({contents:[{role:'user',parts:[{text:sys+'\n\nUser: '+text}]}]})},45000);
+        const txt2=await r2.text();
+        if(r2.ok){
+          const j2=JSON.parse(txt2);
+          const parts2=j2.candidates&&j2.candidates[0]&&j2.candidates[0].content&&j2.candidates[0].content.parts;
+          const ans2=parts2?parts2.map(x=>x.text||'').join('').trim():'';
+          if(ans2)return ans2;
+        }
+        lastErr=apiErr(r2.status,txt2);
+        if(r2.status!==404)throw lastErr;
+        continue;
+      }
       // Sirf model wala masla ho to agla model try karo; key/limit par ruk jao
       if(r.status!==404&&!/not found|not supported|no longer available/i.test(lastErr.body))throw lastErr;
     }
@@ -837,11 +874,50 @@ async function onlineKey(text,lang){
   const msgs=[{role:'system',content:sys}];
   hist.forEach(h=>msgs.push({role:h.r==='u'?'user':'assistant',content:h.t}));
   msgs.push({role:'user',content:text});
-  const r=await fetchWithTimeout(settings.apiUrl,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+settings.apiKey.trim()},
+  const r=await fetchWithTimeout(settings.apiUrl,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+cleanApiKey(settings.apiKey)},
     body:JSON.stringify({model:settings.apiModel,messages:msgs})},45000);
   const txt=await r.text();
   if(!r.ok)throw apiErr(r.status,txt);
   const j=JSON.parse(txt);return j.choices[0].message.content.trim();
+}
+async function loadImageRetry(prompt,img,note,lang){
+  for(let attempt=1;attempt<=4;attempt++){
+    note.textContent=L(lang,'Making image... attempt '+attempt+'/4 ⏳','Tasveer ban rahi hai... koshish '+attempt+'/4 ⏳');
+    try{
+      const url='https://image.pollinations.ai/prompt/'+encodeURIComponent(prompt)
+        +'?width=512&height=512&nologo=true&seed='+Math.floor(Math.random()*99999);
+      const r=await fetchWithTimeout(url,{},90000);
+      if(r.status===429)throw new Error('ratelimit');
+      if(!r.ok)throw new Error('http'+r.status);
+      const blob=await r.blob();
+      if(!blob.type.startsWith('image/')||blob.size<3000)throw new Error('notimage');
+      img.src=URL.createObjectURL(blob);
+      note.textContent=L(lang,'✅ Image ready. Long-press to save.','✅ Tasveer tayyar hai. Der tak dabaa kar save karein.');
+      const dl=document.createElement('button');dl.className='big';
+      dl.textContent=L(lang,'⬇️ Save Image','⬇️ Tasveer Save Karein');
+      dl.onclick=async()=>{await saveBlob(blob,'zama-image-'+Date.now()+'.jpg');
+        setStatus(L(lang,'✅ Image saved to Downloads.','✅ Tasveer Downloads mein save ho gayi.'));};
+      note.parentNode.appendChild(dl);
+      return;
+    }catch(e){
+      if(attempt<4)await new Promise(r=>setTimeout(r,attempt*5000));
+    }
+  }
+  note.textContent=L(lang,'❌ Image did not load — free service is busy/limit. Wait 1 minute and ask again, e.g. "Make an image of a cat".',
+    '❌ Tasveer nahi bani — muft service busy/limit par hai. 1 minute ruk kar dobara kahein, maslan "Tasveer banao: billi".');
+}
+/* Online jawab ki zubaan check: English sawal par Roman Urdu jawab aaye to ek dafa dobara sahi zubaan mein mangao */
+async function ensureLang(ans,text,lang,retryFn){
+  const got=detectLang(ans);
+  if(lang==='en'&&got!=='en'){
+    try{const again=await retryFn('IMPORTANT: Reply ONLY in English. Translate and answer this in English: '+text);
+      if(again&&detectLang(again)==='en')return again;}catch(e){}
+  }
+  if(lang==='roman'&&got==='en'){
+    try{const again=await retryFn('IMPORTANT: Sirf Roman Urdu mein jawab dein, English mein nahi. Sawal: '+text);
+      if(again&&detectLang(again)==='roman')return again;}catch(e){}
+  }
+  return ans;
 }
 let askQueue=Promise.resolve();
 function ask(text){
@@ -868,14 +944,13 @@ async function askNow(text){
     return;
   }
   if(off&&off.image){
-    const img=document.createElement('img');img.alt=off.image;img.loading='lazy';
+    const img=document.createElement('img');img.alt=off.image;
     const note=document.createElement('div');note.className='small';
-    note.textContent=L(lang,'Making image... please wait ⏳','Tasveer ban rahi hai... thodi der ruken ⏳');
-    img.onload=()=>{note.textContent=L(lang,'✅ Image ready. Long-press to save.','✅ Tasveer tayyar hai. Der tak dabaa kar save karein.');};
-    img.onerror=()=>{note.textContent=L(lang,'❌ Image failed — check internet and try again.','❌ Tasveer nahi bani — internet check karke dobara koshish karein.');};
-    img.src='https://image.pollinations.ai/prompt/'+encodeURIComponent(off.image)+'?width=768&height=768&nologo=true';
     const wrap=document.createElement('div');wrap.appendChild(img);wrap.appendChild(note);
-    reply(L(lang,'🎨 Making an image: "'+off.image+'" (free online service)','🎨 Tasveer bana raha hoon: "'+off.image+'" (online muft service)'),wrap,lang);return;
+    reply(L(lang,'🎨 Making an image: "'+off.image+'" (free online service, may take a little time)',
+                 '🎨 Tasveer bana raha hoon: "'+off.image+'" (online muft service, thodi der lag sakti hai)'),wrap,lang);
+    loadImageRetry(off.image,img,note,lang);
+    return;
   }
   if(off&&off.poster){
     const wrap=document.createElement('div');const cv=makePoster(off.poster);wrap.appendChild(cv);
@@ -899,8 +974,8 @@ async function askNow(text){
       if(!settings.apiKey){typing.remove();setStatus('');
         reply(L(lang,'Paste your API key in Settings, or set mode to "Auto" for free online answers.',
           'Settings mein apni API key likhein, ya mode "Auto" kar dein — phir muft online jawab milega.'),null,lang);return;}
-      ans=await onlineKey(text,lang);
-    }else ans=await onlineFree(text,lang);
+      ans=await ensureLang(await onlineKey(text,lang),text,lang,q=>onlineKey(q,lang));
+    }else ans=await ensureLang(await onlineFree(text,lang),text,lang,q=>onlineFree(q,lang));
     typing.remove();setStatus('');reply(ans,null,lang);
   }catch(e){
     typing.remove();setStatus('');
@@ -1181,7 +1256,7 @@ function renderHome(){
   const nameMem=memory.find(x=>/naam|my name is/i.test(x));
   const nm=nameMem?nameMem.replace(/.*?(naam|name is)\s*/i,'').replace(/\s+hai$/i,'').trim():'';
   $('greet').textContent=(h<12?'Subah bakhair! ☀️':h<17?'Assalam-o-Alaikum! 👋':'Sham bakhair! 🌙')+(nm?' '+nm:'');
-  netLine();$('homeMode').textContent='Mode: '+settings.mode+' • Zubaan: '+(settings.lang==='auto'?'Auto (English=English, Urdu=Urdu)':settings.lang)+' • v1.3.0';
+  netLine();$('homeMode').textContent='Mode: '+settings.mode+' • Zubaan: '+(settings.lang==='auto'?'Auto (English=English, Urdu=Urdu)':settings.lang)+' • v1.3.1';
   $('stNotes').textContent=notes.length;
   $('stTasks').textContent=tasks.filter(t=>!t.done).length;
   $('stRem').textContent=reminders.filter(r=>r.at>Date.now()).length;
