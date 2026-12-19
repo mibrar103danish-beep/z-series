@@ -118,6 +118,7 @@ button:active{transform:scale(.97)}button{transition:transform .12s ease,filter 
 <header>
   <div class="logo">E</div>
   <div><h1>E<span class="ver">v1.4.0</span></h1><p id="modeLine">Chat karein — Urdu ya English</p></div>
+  <button class="hbtn" onclick="newChat()" title="New chat / Nayi chat">✎</button>
   <button class="hbtn" onclick="openHistory()" title="Chat History">🕘</button>
   <button class="hbtn" onclick="showView('More')" title="More">⋯</button>
 </header>
@@ -220,7 +221,7 @@ button:active{transform:scale(.97)}button{transition:transform .12s ease,filter 
     <button class="ghost" onclick="restoreAutoBackup()">↩️ Auto Backup Wapas Layein</button>
     <button class="ghost" onclick="clearHistory()">🗑️ Saari History Delete</button>
   </div>
-  <div id="histList" style="margin-top:11px"></div></div>
+  <button class="big" onclick="newChat()">✎ New Chat / Nayi Chat</button><div id="chatList" style="margin-top:11px"></div><div id="histList" style="margin-top:11px"></div></div>
   <div class="card"><h3>🧠 Memory (yaad rakhi baatein)</h3>
   <input id="memText" placeholder="Maslan: Mera naam Muhammad Ibrar hai">
   <button class="big" onclick="addMemUI()">Yaad Rakho</button>
@@ -372,6 +373,67 @@ let history=(store.get('history',[])||[]).filter(h=>h&&h.t).slice(-HIST_MAX)
   .map((h,i)=>({r:h.r==='u'?'u':'a',t:String(h.t),ts:h.ts||(Date.now()-(100000-i*1000))}));
 function saveHistory(){history=history.slice(-HIST_MAX);store.set('history',history);scheduleAutoBackup();}
 function pushHistory(r,text){history.push({r:r,t:String(text).slice(0,4000),ts:Date.now()});saveHistory();if(typeof updateChips==='function')updateChips();}
+/* ---- ChatGPT jaisi alag alag chats ---- */
+let chats=store.get('chats',null);
+let currentChatId=store.get('currentChatId',null);
+function saveChats(){chats=chats.slice(-100);store.set('chats',chats);store.set('currentChatId',currentChatId);}
+if(!Array.isArray(chats)){
+  chats=history.length?[{id:Date.now(),title:'Purani chat',ts:history[0].ts,msgs:history.slice()}]:[];
+  currentChatId=chats.length?chats[0].id:null;saveChats();
+}
+function curChat(){return chats.find(c=>c.id===currentChatId)||null;}
+function ensureChat(){
+  let c=curChat();
+  if(!c){c={id:Date.now()+Math.floor(Math.random()*999),title:'Nayi chat',ts:Date.now(),msgs:[]};
+    chats.push(c);currentChatId=c.id;saveChats();}
+  return c;
+}
+const _pushHistory=pushHistory;
+pushHistory=function(r,text){
+  _pushHistory(r,text);
+  const c=ensureChat();const msg=history[history.length-1];
+  if(msg)c.msgs.push(msg);
+  if(c.msgs.length>500)c.msgs=c.msgs.slice(-500);
+  if(r==='u'&&(c.title==='Nayi chat'||c.title==='Purani chat'))
+    c.title=String(text).trim().slice(0,42)||'Nayi chat';
+  c.ts=Date.now();saveChats();
+};
+function newChat(){
+  const c={id:Date.now()+Math.floor(Math.random()*999),title:'Nayi chat',ts:Date.now(),msgs:[]};
+  chats.push(c);currentChatId=c.id;saveChats();
+  showView('Chat');$('chat').innerHTML='';welcome();updateChips();
+  setStatus('✎ Nayi chat shuru ho gayi. Purani chat 🕘 mein mehfooz hai.');
+}
+function openChat(id){
+  const c=chats.find(x=>x.id===id);if(!c)return;
+  currentChatId=id;saveChats();showView('Chat');rebuildChat();
+  setStatus('💬 Chat khul gayi: '+c.title);
+}
+function renameChat(id){
+  const c=chats.find(x=>x.id===id);if(!c)return;
+  const t=prompt('Chat ka naya naam likhein:',c.title);
+  if(t&&t.trim()){c.title=t.trim().slice(0,60);saveChats();renderHistory();}
+}
+function deleteChat(id){
+  const c=chats.find(x=>x.id===id);if(!c)return;
+  if(!confirm('Yeh chat delete kar dein? "'+c.title+'" ('+c.msgs.length+' messages)'))return;
+  chats=chats.filter(x=>x.id!==id);
+  if(currentChatId===id){currentChatId=chats.length?chats[chats.length-1].id:null;rebuildChat();}
+  saveChats();renderHistory();
+}
+function renderChatList(q){
+  const el=$('chatList');if(!el)return;
+  const rows=chats.slice().reverse().filter(c=>!q||c.title.toLowerCase().includes(q)
+    ||c.msgs.some(m=>m.t.toLowerCase().includes(q)));
+  el.innerHTML='<h3 style="margin:4px 0 8px">💬 Meri Chats ('+chats.length+')</h3>'
+    +(rows.length?rows.map(c=>'<div class="item"><div><b>'+esc(c.title)+'</b>'
+      +(c.id===currentChatId?' <span class="small">● khuli hui</span>':'')
+      +'<div class="small">'+c.msgs.length+' messages • '+fmtWhen(c.ts)+'</div></div>'
+      +'<button class="del" style="background:rgba(34,211,238,.18);color:#a5f3fc" onclick="openChat('+c.id+')">Kholein</button>'
+      +'<button class="del" style="background:rgba(167,139,250,.18);color:#ddd6fe" onclick="renameChat('+c.id+')">✎</button>'
+      +'<button class="del" onclick="deleteChat('+c.id+')">✕</button></div>').join('')
+    :'<div class="note">Koi chat nahi mili.</div>');
+}
 let listening=false, liveMode=false, recog=null, callActive=false, speakDoneTimer=null, lastLimitNotice=0;
 let contacts=store.get('contacts',{})||{}; let wakeMode=false;
 if(!store.get('v120chatVoiceFix',false)){settings.voiceOut='0';store.set('settings',settings);store.set('v120chatVoiceFix',true);}
@@ -1600,7 +1662,7 @@ async function testApiKey(){
 }
 function backupData(){
   return {app:'E',version:'1.4.0',exportedAt:new Date().toISOString(),
-    history:history,notes:notes,tasks:tasks,memory:memory,
+    history:history,chats:chats,currentChatId:currentChatId,notes:notes,tasks:tasks,memory:memory,
     reminders:reminders.filter(r=>r.at>Date.now()),
     alarms:alarms.map(a=>({id:a.id,label:a.label,at:a.at,daily:!!a.daily})),
     settings:{mode:settings.mode,lang:settings.lang,voiceRate:settings.voiceRate,theme:settings.theme}};
@@ -1637,7 +1699,11 @@ function applyBackup(d,replace){
     else{const seen=new Set(history.map(h=>h.ts+'|'+h.r+'|'+h.t));
       incoming.forEach(h=>{if(!seen.has(h.ts+'|'+h.r+'|'+h.t))history.push(h);});
       history.sort((a,b)=>a.ts-b.ts);history=history.slice(-HIST_MAX);}
-    store.set('history',history);rebuildChat();
+    store.set('history',history);
+    if(Array.isArray(d.chats)&&d.chats.length){chats=d.chats;currentChatId=d.currentChatId||chats[chats.length-1].id;}
+    else{chats=history.length?[{id:Date.now(),title:'Purani chat',ts:Date.now(),msgs:history.slice()}]:[];
+      currentChatId=chats.length?chats[0].id:null;}
+    saveChats();rebuildChat();
   }
   if(Array.isArray(d.notes)){notes=d.notes;store.set('notes',notes);}
   if(Array.isArray(d.tasks)){tasks=d.tasks;store.set('tasks',tasks);}
@@ -1651,6 +1717,7 @@ function applyBackup(d,replace){
 function fmtWhen(ts){try{return new Date(ts).toLocaleString([],{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}catch(e){return ''}}
 function renderHistory(){
   const list=$('histList');if(!list)return;
+  renderChatList((($('histSearch')||{}).value||'').trim().toLowerCase());
   const q=(($('histSearch')||{}).value||'').trim().toLowerCase();
   const rows=history.map((h,i)=>({h,i})).filter(x=>!q||x.h.t.toLowerCase().includes(q)).slice(-200).reverse();
   const snap=store.get('autoBackup',null);
@@ -1672,7 +1739,7 @@ function delHist(i){
 function clearHistory(){
   if(!history.length){alert('History pehle se khali hai.');return;}
   if(!confirm('Saari chat history ('+history.length+' messages) delete kar dein? Memory, notes aur tasks rehenge. Yeh wapas nahi ayegi — pehle backup download kar lein.'))return;
-  history=[];store.set('history',[]);store.set('autoBackup',null);idbSet('autoBackup',null);
+  history=[];chats=[];currentChatId=null;saveChats();store.set('history',[]);store.set('autoBackup',null);idbSet('autoBackup',null);
   rebuildChat();renderHistory();renderHome();
   setStatus('🗑️ Chat history delete ho gayi. Memory aur notes mehfooz hain.');
 }
@@ -1686,7 +1753,9 @@ async function exportHistoryTxt(){
 }
 function rebuildChat(){
   $('chat').innerHTML='';
-  if(history.length)history.slice(-100).forEach(h=>addMsg(h.t,h.r==='u'?'me':'ai'));
+  const c=(typeof curChat==='function')?curChat():null;
+  const msgs=c?c.msgs:history;
+  if(msgs.length)msgs.slice(-100).forEach(h=>addMsg(h.t,h.r==='u'?'me':'ai'));
   else welcome();
   updateChips();
 }
