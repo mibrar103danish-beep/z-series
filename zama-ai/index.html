@@ -106,13 +106,17 @@ body.light .ghost{background:#fff;color:#24365e}
 body.light .hbtn{color:#24365e;background:#fff}
 body.light #callPanel .sheet{background:radial-gradient(700px 420px at 50% 8%,rgba(139,92,246,.30),transparent 62%),linear-gradient(180deg,#f4f8ff,#e6efff)}
 body.light #callText{color:#334a7a}
+.histMeta{font-size:11px;color:var(--mut);margin-bottom:3px}
+.histRow .del{flex:none}
+#histSearch{margin-bottom:10px}
+.histBtns{display:flex;gap:8px;flex-wrap:wrap}.histBtns button{flex:1;min-width:130px}
 button:active{transform:scale(.97)}button{transition:transform .12s ease,filter .12s ease}button:hover{filter:brightness(1.08)}
 </style>
 </head>
 <body>
 <header>
   <div class="logo">Z</div>
-  <div><h1>My AI Assistant<span class="ver">v1.3.1</span></h1><p id="modeLine">Offline + Online Free • Voice • Notes • Reminder</p></div>
+  <div><h1>My AI Assistant<span class="ver">v1.3.2</span></h1><p id="modeLine">Offline + Online Free • Voice • Notes • Reminder</p></div>
   <button class="hbtn" onclick="toggleTheme()" title="Light / Dark">🌗</button>
   <button class="hbtn" onclick="openPanel('notesPanel')" title="Notes">📝</button>
   <button class="hbtn" onclick="openPanel('setPanel')" title="Settings">⚙️</button>
@@ -138,6 +142,8 @@ button:active{transform:scale(.97)}button{transition:transform .12s ease,filter 
     <div class="stat"><b id="stTasks">0</b><small>Tasks baqi</small></div>
     <div class="stat"><b id="stRem">0</b><small>Reminders</small></div>
     <div class="stat"><b id="stMem">0</b><small>Memory</small></div>
+    <div class="stat"><b id="stHist">0</b><small>Chat messages save</small></div>
+    <div class="stat"><b id="stBackup">—</b><small>Auto backup</small></div>
   </div>
   <div class="card" style="margin-top:11px"><h3>⚡ Quick Actions</h3>
     <button class="qbtn" onclick="goChat('Tum kya kar sakte ho?')">💬 Chat shuru karein / Start chat</button>
@@ -147,6 +153,7 @@ button:active{transform:scale(.97)}button{transition:transform .12s ease,filter 
     <button class="qbtn" onclick="showView('Video')">🎬 Video Studio — script aur scenes</button>
     <button class="qbtn" onclick="showView('Tasks')">✅ Tasks dekhein</button>
     <button class="qbtn" onclick="openPanel('notesPanel')">📝 Note / Reminder</button>
+    <button class="qbtn" onclick="showView('More');setTimeout(()=>document.getElementById('histCard').scrollIntoView({behavior:'smooth'}),80)">🕘 Chat History — purani baatein, search, export</button>
   </div>
   <div class="card"><h3>ℹ️ Online / Offline</h3><div class="note" style="margin:0">
   <b>Offline</b> (internet ke baghair): hisaab, notes, tasks, reminder, memory, poster, video script template, joke, waqt/tareekh.<br>
@@ -185,6 +192,19 @@ button:active{transform:scale(.97)}button{transition:transform .12s ease,filter 
 </div>
 
 <div class="view" id="viewMore">
+  <div class="card" id="histCard"><h3>🕘 Chat History (permanently save)</h3>
+  <div class="note" style="margin:0 0 10px">Har message khud save hota hai — app band karke dobara kholein to chat wapas aa jati hai. <b>2000 messages</b> tak save rehte hain, aur ek doosri copy bhi phone ke andar rakhi jati hai taake ek jagah se ur jaye to doosri se wapas aa jaye.<br><b>⚠️ Sach:</b> yeh save sirf isi phone/browser mein hai. Browser ka data clear karein, app uninstall karein ya phone badlein to history ur sakti hai. Is liye <b>Backup Download karke file mehfooz jagah rakhein</b> — wohi asal hifazat hai.</div>
+  <div class="small" id="histInfo"></div>
+  <input id="histSearch" placeholder="🔍 History mein dhondein / Search chat..." oninput="renderHistory()">
+  <div class="histBtns">
+    <button class="ghost" onclick="exportHistoryTxt()">⬇️ History Export (.txt)</button>
+    <button class="ghost" onclick="exportBackup()">⬇️ Poora Backup (.json)</button>
+  </div>
+  <div class="histBtns">
+    <button class="ghost" onclick="restoreAutoBackup()">↩️ Auto Backup Wapas Layein</button>
+    <button class="ghost" onclick="clearHistory()">🗑️ Saari History Delete</button>
+  </div>
+  <div id="histList" style="margin-top:11px"></div></div>
   <div class="card"><h3>🧠 Memory (yaad rakhi baatein)</h3>
   <input id="memText" placeholder="Maslan: Mera naam Muhammad Ibrar hai">
   <button class="big" onclick="addMemUI()">Yaad Rakho</button>
@@ -266,7 +286,8 @@ Phir upar Chat mode mein <b>"Meri apni API key"</b> chunein aur Save karein. Gem
   <button class="ghost" onclick="testApiKey()">🧪 API Key Test Karein</button>
   <div id="keyTestOut" class="small"></div>
   <button class="big" onclick="saveSettings()">Save Karein</button>
-  <button class="ghost" onclick="exportBackup()">⬇️ Backup Download (notes/tasks/memory — key nahi)</button>
+  <button class="ghost" onclick="exportBackup()">⬇️ Backup Download (chat history + notes/tasks/memory — key nahi)</button>
+  <div class="note"><b>💾 Chat save:</b> history khud permanently save hoti hai aur auto backup bhi banta rehta hai. Lekin browser data clear / app uninstall / phone badalne se ur sakti hai — backup file download karke mehfooz rakhein.</div>
   <label>Backup wapas layein / Restore</label><input type="file" id="backupIn" accept=".json" onchange="importBackup(this)">
   <button class="ghost" onclick="clearChat()">Chat Saaf Karein</button>
   <div class="note"><b>Sach / limits:</b> Yeh Muse AI nahi hai. Offline mode mein tayyar jawab, hisaab, notes, reminder aur tools chalte hain. Online Free ek muft third-party service hai — kabhi slow ya band ho sakti hai, aur online mode mein aapka message internet par jata hai. Phone control, doosri apps kholna/band karna aur asal video banana is app mein nahi hai. Tasveer online muft service se banti hai, kabhi galat bhi ban sakti hai.</div>
@@ -275,7 +296,31 @@ Phir upar Chat mode mein <b>"Meri apni API key"</b> chunein aur Save karein. Gem
 
 <script>
 const $=id=>document.getElementById(id);
-const store={get(k,d){try{const v=localStorage.getItem('zamaai_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('zamaai_'+k,JSON.stringify(v))}catch(e){}}};
+const store={get(k,d){try{const v=localStorage.getItem('zamaai_'+k);return v?JSON.parse(v):d}catch(e){return d}},
+ set(k,v){try{localStorage.setItem('zamaai_'+k,JSON.stringify(v))}catch(e){
+   // storage full: purani answer cache saaf karke dobara koshish
+   try{localStorage.removeItem('zamaai_answerCache');localStorage.setItem('zamaai_'+k,JSON.stringify(v))}catch(e2){}
+ }
+  if(['history','memory','notes','tasks','reminders','autoBackup'].includes(k))idbSet(k,v);
+ }};
+/* ---- Doosri copy: IndexedDB mirror (localStorage ur jaye to yahan se wapas) ---- */
+let _idb=null;
+function idbOpen(){return new Promise(res=>{
+  if(_idb)return res(_idb);
+  if(!window.indexedDB)return res(null);
+  try{const rq=indexedDB.open('zamaai-db',1);
+    rq.onupgradeneeded=()=>{try{rq.result.createObjectStore('kv')}catch(e){}};
+    rq.onsuccess=()=>{_idb=rq.result;res(_idb)};
+    rq.onerror=()=>res(null);
+  }catch(e){res(null)}
+});}
+async function idbSet(k,v){try{const db=await idbOpen();if(!db)return;
+  db.transaction('kv','readwrite').objectStore('kv').put(JSON.parse(JSON.stringify(v)),k);}catch(e){}}
+async function idbGet(k){try{const db=await idbOpen();if(!db)return null;
+  return await new Promise(res=>{const rq=db.transaction('kv','readonly').objectStore('kv').get(k);
+    rq.onsuccess=()=>res(rq.result===undefined?null:rq.result);rq.onerror=()=>res(null);});
+}catch(e){return null}}
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 let settings=Object.assign({mode:'auto',voiceOut:'0',lang:'auto',voiceRate:'0.98',theme:'dark',apiKey:'',apiUrl:'https://api.openai.com/v1/chat/completions',apiModel:'gpt-4o-mini'},store.get('settings',{}));
 let sessionLang=store.get('sessionLang','roman'); // 'en' | 'roman' | 'ur'
 if(!store.get('v130fix',false)){store.set('answerCache',{});settings.voiceOut='0';if(settings.lang==='ur-PK')settings.lang='auto';store.set('settings',settings);store.set('v130fix',true);}
@@ -304,7 +349,12 @@ function langInstruction(lang){
   if(lang==='ur')return 'IMPORTANT: The user asked in Urdu script. Reply ENTIRELY in Urdu script (اردو) only.';
   return 'IMPORTANT: The user asked in Roman Urdu. Reply ENTIRELY in Roman Urdu (Urdu written in English letters), like the user. Do not reply in English.';
 }
-let notes=store.get('notes',[]), reminders=store.get('reminders',[]), history=store.get('history',[]).slice(-30);
+let notes=store.get('notes',[]), reminders=store.get('reminders',[]);
+const HIST_MAX=2000;
+let history=(store.get('history',[])||[]).filter(h=>h&&h.t).slice(-HIST_MAX)
+  .map((h,i)=>({r:h.r==='u'?'u':'a',t:String(h.t),ts:h.ts||(Date.now()-(100000-i*1000))}));
+function saveHistory(){history=history.slice(-HIST_MAX);store.set('history',history);scheduleAutoBackup();}
+function pushHistory(r,text){history.push({r:r,t:String(text).slice(0,4000),ts:Date.now()});saveHistory();}
 let listening=false, liveMode=false, recog=null, callActive=false, speakDoneTimer=null, lastLimitNotice=0;
 if(!store.get('v120chatVoiceFix',false)){settings.voiceOut='0';store.set('settings',settings);store.set('v120chatVoiceFix',true);}
 // v1.2.1 Gemini fix: purana band model khud badal do (user ko kuch karna nahi)
@@ -395,7 +445,7 @@ function reply(text,extra,lang){
   const c=document.createElement('button');c.className='copybtn';c.textContent=L(useLang,'📋 Copy','📋 Copy karein','📋 کاپی کریں');
   c.onclick=()=>copyText(String(text),c);acts.appendChild(c);
   d.appendChild(acts);
-  history.push({r:'a',t:String(text).slice(0,500)});store.set('history',history.slice(-30));
+  pushHistory('a',text);
   if(liveMode)speak(text,false,useLang);
   return d;
 }
@@ -928,7 +978,7 @@ function ask(text){
 }
 async function askNow(text){
   const lang=detectLang(text);sessionLang=lang;store.set('sessionLang',lang);
-  addMsg(text,'me');history.push({r:'u',t:text.slice(0,500)});store.set('history',history.slice(-30));
+  addMsg(text,'me');pushHistory('u',text);
   const off=offlineBrain(text,lang);
   if(off&&off.switchLang){
     sessionLang=off.switchLang;store.set('sessionLang',sessionLang);
@@ -1206,32 +1256,110 @@ async function testApiKey(){
     settings.apiKey=keep.apiKey;settings.apiUrl=keep.apiUrl;settings.apiModel=keep.apiModel;
   }
 }
-async function exportBackup(){
-  const data={app:'My AI Assistant',version:'1.3.0',exportedAt:new Date().toISOString(),
-    notes:notes,tasks:tasks,memory:memory,reminders:reminders.filter(r=>r.at>Date.now()),
+function backupData(){
+  return {app:'My AI Assistant',version:'1.3.2',exportedAt:new Date().toISOString(),
+    history:history,notes:notes,tasks:tasks,memory:memory,
+    reminders:reminders.filter(r=>r.at>Date.now()),
     settings:{mode:settings.mode,lang:settings.lang,voiceRate:settings.voiceRate,theme:settings.theme}};
-  await saveBlob(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),'my-ai-assistant-backup.json');
-  setStatus('✅ Backup Downloads mein save ho gaya (API key shamil nahi hai).');
+}
+async function exportBackup(){
+  await saveBlob(new Blob([JSON.stringify(backupData(),null,2)],{type:'application/json'}),
+    'my-ai-assistant-backup-'+new Date().toISOString().slice(0,10)+'.json');
+  store.set('lastBackupDownload',Date.now());
+  setStatus('✅ Backup save ho gaya — chat history, notes, tasks, memory sab shamil (API key nahi). File mehfooz jagah rakhein.');
+  renderHome();renderHistory();
+}
+/* ---- Auto backup: khud banta hai, phone ke andar doosri copy ---- */
+let _autoBkTimer=null;
+function scheduleAutoBackup(){
+  if(_autoBkTimer)clearTimeout(_autoBkTimer);
+  _autoBkTimer=setTimeout(()=>{
+    try{const snap=backupData();snap.auto=true;store.set('autoBackup',snap);}catch(e){}
+    renderHome();
+  },2500);
+}
+async function restoreAutoBackup(){
+  let snap=store.get('autoBackup',null);
+  if(!snap||!Array.isArray(snap.history))snap=await idbGet('autoBackup');
+  if(!snap||!Array.isArray(snap.history)||!snap.history.length){
+    alert('Abhi koi auto backup nahi bana. Kuch chat karein, backup khud ban jayega.');return;}
+  if(!confirm('Auto backup ('+new Date(snap.exportedAt).toLocaleString()+') wapas layein? Maujooda chat us se badal jayegi.'))return;
+  applyBackup(snap,true);
+  alert('✅ Auto backup wapas aa gaya: '+history.length+' messages.');
+}
+function applyBackup(d,replace){
+  if(Array.isArray(d.history)){
+    const incoming=d.history.filter(h=>h&&h.t).map(h=>({r:h.r==='u'?'u':'a',t:String(h.t),ts:h.ts||Date.now()}));
+    if(replace)history=incoming.slice(-HIST_MAX);
+    else{const seen=new Set(history.map(h=>h.ts+'|'+h.r+'|'+h.t));
+      incoming.forEach(h=>{if(!seen.has(h.ts+'|'+h.r+'|'+h.t))history.push(h);});
+      history.sort((a,b)=>a.ts-b.ts);history=history.slice(-HIST_MAX);}
+    store.set('history',history);rebuildChat();
+  }
+  if(Array.isArray(d.notes)){notes=d.notes;store.set('notes',notes);}
+  if(Array.isArray(d.tasks)){tasks=d.tasks;store.set('tasks',tasks);}
+  if(Array.isArray(d.memory)){memory=d.memory;store.set('memory',memory);}
+  if(Array.isArray(d.reminders)){reminders=d.reminders.filter(x=>x.at>Date.now());
+    store.set('reminders',reminders);reminders.forEach(armReminder);}
+  renderSaved();renderHome();renderHistory();renderMem();
+}
+function fmtWhen(ts){try{return new Date(ts).toLocaleString([],{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}catch(e){return ''}}
+function renderHistory(){
+  const list=$('histList');if(!list)return;
+  const q=(($('histSearch')||{}).value||'').trim().toLowerCase();
+  const rows=history.map((h,i)=>({h,i})).filter(x=>!q||x.h.t.toLowerCase().includes(q)).slice(-200).reverse();
+  const snap=store.get('autoBackup',null);
+  const lastDl=store.get('lastBackupDownload',0);
+  $('histInfo').innerHTML='💾 <b>'+history.length+'</b> messages save hain (max '+HIST_MAX+'). '
+    +(snap?'Auto backup: '+fmtWhen(Date.parse(snap.exportedAt)||0)+'. ':'')
+    +(lastDl?'Backup file download: '+fmtWhen(lastDl)+'.':'<b>Backup file abhi download nahi ki — ek dafa download karke mehfooz rakhein.</b>')
+    +(q?' Search mein '+rows.length+' mile.':'');
+  list.innerHTML=rows.length?rows.map(x=>
+    '<div class="item histRow"><div><div class="histMeta">'+(x.h.r==='u'?'🧑 Aap':'🤖 Assistant')+' • '+fmtWhen(x.h.ts)+'</div>'
+    +esc(x.h.t.slice(0,600))+(x.h.t.length>600?'…':'')+'</div>'
+    +'<button class="del" title="Yeh message delete karein" onclick="delHist('+x.i+')">✕</button></div>').join('')
+    :'<div class="note">'+(q?'Is lafz ki koi chat nahi mili.':'Abhi koi chat save nahi hai.')+'</div>';
+}
+function delHist(i){
+  if(!history[i])return;
+  history.splice(i,1);saveHistory();renderHistory();rebuildChat();renderHome();
+}
+function clearHistory(){
+  if(!history.length){alert('History pehle se khali hai.');return;}
+  if(!confirm('Saari chat history ('+history.length+' messages) delete kar dein? Memory, notes aur tasks rehenge. Yeh wapas nahi ayegi — pehle backup download kar lein.'))return;
+  history=[];store.set('history',[]);store.set('autoBackup',null);idbSet('autoBackup',null);
+  rebuildChat();renderHistory();renderHome();
+  setStatus('🗑️ Chat history delete ho gayi. Memory aur notes mehfooz hain.');
+}
+async function exportHistoryTxt(){
+  if(!history.length){alert('History khali hai, export karne ko kuch nahi.');return;}
+  const lines=['My AI Assistant — Chat History','Export: '+new Date().toLocaleString(),'Messages: '+history.length,''];
+  history.forEach(h=>{lines.push('['+fmtWhen(h.ts)+'] '+(h.r==='u'?'Aap / You':'My AI Assistant')+':');lines.push(h.t);lines.push('');});
+  await saveBlob(new Blob([lines.join('\n')],{type:'text/plain;charset=utf-8'}),
+    'my-ai-chat-history-'+new Date().toISOString().slice(0,10)+'.txt');
+  setStatus('✅ Chat history .txt file mein save ho gayi.');
+}
+function rebuildChat(){
+  $('chat').innerHTML='';
+  if(history.length)history.slice(-100).forEach(h=>addMsg(h.t,h.r==='u'?'me':'ai'));
+  else welcome();
 }
 function importBackup(inp){
   const f=inp.files[0];if(!f)return;
   const r=new FileReader();
   r.onload=()=>{try{
       const d=JSON.parse(r.result);
-      if(Array.isArray(d.notes)){notes=d.notes;store.set('notes',notes);}
-      if(Array.isArray(d.tasks)){tasks=d.tasks;store.set('tasks',tasks);}
-      if(Array.isArray(d.memory)){memory=d.memory;store.set('memory',memory);}
-      if(Array.isArray(d.reminders)){reminders=d.reminders.filter(x=>x.at>Date.now());store.set('reminders',reminders);reminders.forEach(armReminder);}
-      renderSaved();renderHome();alert('✅ Backup wapas aa gaya: notes, tasks, memory, reminders.');
+      applyBackup(d,false);
+      alert('✅ Backup wapas aa gaya: chat history ('+history.length+' messages), notes, tasks, memory, reminders.');
     }catch(e){alert('❌ Yeh backup file theek nahi hai.');}};
   r.readAsText(f);inp.value='';
 }
-function clearChat(){$('chat').innerHTML='';history=[];store.set('history',[]);closePanels();welcome();}
+function clearChat(){closePanels();clearHistory();}
 function modeLine(){$('modeLine').textContent={auto:'Auto: Online Free + Offline',offline:'Sirf Offline mode',online:'Online Free mode',key:'Apni API key mode'}[settings.mode]+' • Voice • Notes • Reminder';}
 window.handleBack=()=>{if(callActive){endCall();return true;}const open=document.querySelector('.panel.open');if(open){closePanels();return true;}return false;};
 
 function welcome(){
-  addMsg('Assalam-o-Alaikum! Main My AI Assistant hoon (Zama) 🤖\n\n🇵🇰 Urdu mein poochein to Urdu jawab, 🇬🇧 English mein poochein to English jawab.\nAsk in English, get an English reply. Ask in Urdu, get an Urdu reply.\n\nLikh kar ya 🎤 bol kar baat karein. 📞 AI Call bhi hai. Chat mein jawab sirf likha ayega.\n\n"Tum kya kar sakte ho?" ya "What can you do?" likh kar poori list dekhein.','ai');
+  addMsg('Assalam-o-Alaikum! Main My AI Assistant hoon (Zama) 🤖\n\n🇵🇰 Urdu mein poochein to Urdu jawab, 🇬🇧 English mein poochein to English jawab.\nAsk in English, get an English reply. Ask in Urdu, get an Urdu reply.\n\nLikh kar ya 🎤 bol kar baat karein. 📞 AI Call bhi hai. Chat mein jawab sirf likha ayega.\n💾 Aapki chat khud permanently save hoti hai — More mein Chat History se purani baatein, search aur backup milega.\n\n"Tum kya kar sakte ho?" ya "What can you do?" likh kar poori list dekhein.','ai');
 }
 
 /* ---------- Dashboard / Tasks / Memory / Files / Video Studio ---------- */
@@ -1242,7 +1370,7 @@ function showView(v){
     $('nav'+x).classList.toggle('on',x===v);
   });
   $('bar').style.display=v==='Chat'?'flex':'none';
-  if(v==='Home')renderHome(); if(v==='Tasks')renderTasks(); if(v==='More'){renderMem();renderFiles();renderPerm();}
+  if(v==='Home')renderHome(); if(v==='Tasks')renderTasks(); if(v==='More'){renderHistory();renderMem();renderFiles();renderPerm();}
   if(v==='Chat')$('chat').scrollTop=$('chat').scrollHeight;
 }
 function goChat(q){showView('Chat');if(q)ask(q);}
@@ -1256,11 +1384,14 @@ function renderHome(){
   const nameMem=memory.find(x=>/naam|my name is/i.test(x));
   const nm=nameMem?nameMem.replace(/.*?(naam|name is)\s*/i,'').replace(/\s+hai$/i,'').trim():'';
   $('greet').textContent=(h<12?'Subah bakhair! ☀️':h<17?'Assalam-o-Alaikum! 👋':'Sham bakhair! 🌙')+(nm?' '+nm:'');
-  netLine();$('homeMode').textContent='Mode: '+settings.mode+' • Zubaan: '+(settings.lang==='auto'?'Auto (English=English, Urdu=Urdu)':settings.lang)+' • v1.3.1';
+  netLine();$('homeMode').textContent='Mode: '+settings.mode+' • Zubaan: '+(settings.lang==='auto'?'Auto (English=English, Urdu=Urdu)':settings.lang)+' • v1.3.2';
   $('stNotes').textContent=notes.length;
   $('stTasks').textContent=tasks.filter(t=>!t.done).length;
   $('stRem').textContent=reminders.filter(r=>r.at>Date.now()).length;
   $('stMem').textContent=memory.length;
+  if($('stHist'))$('stHist').textContent=history.length;
+  if($('stBackup')){const snap=store.get('autoBackup',null);
+    $('stBackup').textContent=snap?fmtWhen(Date.parse(snap.exportedAt)||0).split(',')[0]:'—';}
 }
 function renderTasks(){
   $('taskList').innerHTML=tasks.length?tasks.map((t,i)=>
@@ -1489,7 +1620,25 @@ async function makeVideo(){
 
 modeLine();renderSaved();renderHome();
 $('callInp').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();sendCallText();}});
-if(history.length){history.forEach(h=>addMsg(h.t,h.r==='u'?'me':'ai'));}else welcome();
+rebuildChat();
+(async()=>{
+  // localStorage ur gaya ho to IndexedDB wali doosri copy se wapas lao
+  try{
+    const idbHist=await idbGet('history');
+    if(Array.isArray(idbHist)&&idbHist.length>history.length){
+      history=idbHist.filter(h=>h&&h.t).slice(-HIST_MAX)
+        .map(h=>({r:h.r==='u'?'u':'a',t:String(h.t),ts:h.ts||Date.now()}));
+      store.set('history',history);rebuildChat();renderHome();
+      setStatus('💾 Chat history doosri copy se wapas aa gayi ('+history.length+' messages).');
+    }else if(history.length){idbSet('history',history);}
+    const idbMem=await idbGet('memory');
+    if(Array.isArray(idbMem)&&idbMem.length&&!memory.length){memory=idbMem;store.set('memory',memory);renderHome();}
+  }catch(e){}
+  scheduleAutoBackup();
+  const lastDl=store.get('lastBackupDownload',0);
+  if(history.length>=20&&(!lastDl||Date.now()-lastDl>7*864e5))
+    setStatus('💾 Chat save hai ('+history.length+' messages). Backup file download karke mehfooz rakhein — More → Chat History.');
+})();
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
