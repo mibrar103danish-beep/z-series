@@ -1,6 +1,6 @@
 /* ZamaSales PWA service worker — offline cache */
-const CACHE = 'zamasales-web-v7';
-const CORE = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
+const CACHE = 'zamasales-web-v8';
+const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png','./icon-512.png','./icon-maskable-512.png'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));
 });
