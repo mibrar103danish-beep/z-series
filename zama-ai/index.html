@@ -219,7 +219,7 @@ video.preview{width:min(100%,360px);aspect-ratio:9/16;background:#000;border-rad
 <b>Muft key banayein:</b><br>
 1) <b>Groq</b> (tez, muft): neeche button dabayein → sign in → Create API Key → copy karke yahan paste karein.<br>
 2) <b>Google Gemini</b> (muft): button dabayein → Create API key → copy/paste karein.<br>
-Phir upar Chat mode mein <b>"Meri apni API key"</b> chunein aur Save karein.</div>
+Phir upar Chat mode mein <b>"Meri apni API key"</b> chunein aur Save karein. Gemini ka model khud <b>gemini-3.5-flash-lite</b> lag jayega — agar woh na chale to app khud doosray models try kar legi, aap ko kuch badalna nahi.</div>
 <button class="ghost" onclick="apiPreset('groq')">⚡ Groq muft key banayein (link khulega)</button>
 <button class="ghost" onclick="apiPreset('gemini')">✨ Google Gemini muft key banayein (link khulega)</button>
 <label>Apni API key yahan paste karein</label>
@@ -241,6 +241,13 @@ let settings=Object.assign({mode:'auto',voiceOut:'0',lang:'ur-PK',apiKey:'',apiU
 let notes=store.get('notes',[]), reminders=store.get('reminders',[]), history=store.get('history',[]).slice(-30);
 let listening=false, liveMode=false, recog=null, callActive=false, speakDoneTimer=null, lastLimitNotice=0;
 if(!store.get('v120chatVoiceFix',false)){settings.voiceOut='0';store.set('settings',settings);store.set('v120chatVoiceFix',true);}
+// v1.2.1 Gemini fix: purana band model khud badal do (user ko kuch karna nahi)
+const GEMINI_MODELS=['gemini-3.5-flash-lite','gemini-3.8-flash','gemini-3.6-flash','gemini-3.1-flash-lite'];
+const GEMINI_OLD=['gemini-2.0-flash','gemini-2.0-flash-lite','gemini-2.5-flash','gemini-2.5-pro','gemini-2.5-flash-lite','gemini-1.5-flash','gemini-1.5-pro','gemini-pro'];
+function isGemini(){return /generativelanguage\.googleapis\.com/.test(settings.apiUrl||'');}
+if(isGemini()&&GEMINI_OLD.includes((settings.apiModel||'').trim())){
+  settings.apiModel=GEMINI_MODELS[0];store.set('settings',settings);
+}
 
 const CHIPS=['Assalam-o-Alaikum','Aaj ki tareekh batao','2500 ka 15% kitna hai?','Note likho: kal bazaar jana hai','10 minute baad reminder lagao: dawai leni hai','Ek joke sunao','Tasveer banao: paharon par sunset','Poster banao: ZamaSales','Password banao','Tum kya kar sakte ho?'];
 CHIPS.forEach(c=>{const b=document.createElement('button');b.className='chip';b.textContent=c;b.onclick=()=>ask(c);$('chips').appendChild(b)});
@@ -438,16 +445,61 @@ async function onlineFree(text){
   }
   throw lastErr||new Error('fail');
 }
-async function onlineKey(text){
-  const msgs=[{role:'system',content:'You are My AI Assistant (Zama). User memory: '+(memory.join('; ')||'none')+'. Reply in user language (Roman Urdu/English/Urdu). Short helpful answers.'}];
-  history.slice(-8).forEach(h=>msgs.push({role:h.r==='u'?'user':'assistant',content:h.t}));
-  msgs.push({role:'user',content:text});
-  const r=await fetch(settings.apiUrl,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+settings.apiKey},
-    body:JSON.stringify({model:settings.apiModel,messages:msgs})});
-  if(!r.ok)throw new Error('API HTTP '+r.status);
-  const j=await r.json();return j.choices[0].message.content.trim();
+function apiErr(status,bodyText){
+  let msg='';try{const j=JSON.parse(bodyText);msg=(j.error&&(j.error.message||j.error.status))||'';}catch(e){msg=String(bodyText||'').slice(0,160);}
+  const e=new Error(msg||('HTTP '+status));e.status=status;e.body=msg;return e;
 }
-
+function friendlyApiError(e){
+  const st=e&&e.status, m=String((e&&e.body)||(e&&e.message)||'');
+  if(st===404||/not found|not supported|no longer available/i.test(m))
+    return 'Model nahi mila (404). App ne khud doosray Gemini models bhi try kiye, phir bhi jawab nahi aya. Settings mein Gemini wala button dobara dabaa kar Save karein, phir sawal poochein.';
+  if(st===400&&/api key/i.test(m)||st===401||st===403||/API_KEY_INVALID|api key not valid/i.test(m))
+    return 'API key theek nahi lagi ('+(st||'')+'). Key adhoori copy hui ho sakti hai ya band ho chuki hai. Google AI Studio se nayi key bana kar Settings mein paste karein aur Save karein. Key chat mein kisi ko mat bhejein.';
+  if(st===429||/quota|rate limit|resource_exhausted/i.test(m))
+    return 'Muft limit khatam ho gayi hai (429). Thodi der ruk kar dobara poochein. Kal limit dobara mil jayegi.';
+  if(st>=500)return 'Service abhi band/slow hai ('+st+'). Thodi der baad dobara koshish karein.';
+  if(!st)return 'Internet se rabta nahi hua. Internet on karke dobara poochein.';
+  return 'Jawab nahi aya (error '+st+'). Settings check karke dobara koshish karein.';
+}
+async function onlineKey(text){
+  const sys='You are My AI Assistant (Zama). User memory: '+(memory.join('; ')||'none')+'. Reply in user language (Roman Urdu/English/Urdu). Short helpful answers.';
+  const hist=history.slice(-8);
+  if(isGemini()){
+    // Gemini ka asal raasta: nayi AQ. keys yahin chalti hain (x-goog-api-key)
+    const tried=[];const cur=(settings.apiModel||'').trim();
+    if(cur&&!GEMINI_OLD.includes(cur))tried.push(cur);
+    GEMINI_MODELS.forEach(m=>{if(!tried.includes(m))tried.push(m);});
+    const contents=[];
+    hist.forEach(h=>contents.push({role:h.r==='u'?'user':'model',parts:[{text:h.t}]}));
+    contents.push({role:'user',parts:[{text:text}]});
+    let lastErr=null;
+    for(const model of tried){
+      const r=await fetchWithTimeout('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',
+        {method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':settings.apiKey.trim()},
+         body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:contents})},45000);
+      const txt=await r.text();
+      if(r.ok){
+        const j=JSON.parse(txt);
+        const parts=j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts;
+        const ans=parts?parts.map(x=>x.text||'').join('').trim():'';
+        if(ans){if(settings.apiModel!==model){settings.apiModel=model;store.set('settings',settings);}return ans;}
+        lastErr=apiErr(502,'empty');continue;
+      }
+      lastErr=apiErr(r.status,txt);
+      // Sirf model wala masla ho to agla model try karo; key/limit par ruk jao
+      if(r.status!==404&&!/not found|not supported|no longer available/i.test(lastErr.body))throw lastErr;
+    }
+    throw lastErr||new Error('fail');
+  }
+  const msgs=[{role:'system',content:sys}];
+  hist.forEach(h=>msgs.push({role:h.r==='u'?'user':'assistant',content:h.t}));
+  msgs.push({role:'user',content:text});
+  const r=await fetchWithTimeout(settings.apiUrl,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+settings.apiKey.trim()},
+    body:JSON.stringify({model:settings.apiModel,messages:msgs})},45000);
+  const txt=await r.text();
+  if(!r.ok)throw apiErr(r.status,txt);
+  const j=JSON.parse(txt);return j.choices[0].message.content.trim();
+}
 async function ask(text){
   text=(text||'').trim();if(!text)return;
   addMsg(text,'me');history.push({r:'u',t:text.slice(0,500)});store.set('history',history.slice(-30));
@@ -471,6 +523,7 @@ async function ask(text){
     setStatus('');reply(ans);
   }catch(e){
     setStatus('');
+    if(settings.mode==='key'){reply(friendlyApiError(e));return;}
     const now=Date.now();
     if(now-lastLimitNotice>120000){lastLimitNotice=now;
       reply('Online jawab abhi nahi aya — muft service slow/limit par hai. 1 minute ruk kar dobara poochein, ya Settings mein apni muft API key (Groq/Gemini) dal dein to jawab tez aur pakka milega. Tab tak offline hisaab, science ke aam sawal, notes aur reminder chalte rahenge.');
@@ -610,7 +663,7 @@ function apiPreset(which){
     openExternal('https://console.groq.com/keys');
   }else{
     $('apiUrl').value='https://generativelanguage.googleapis.com/v1beta/openai/chat/completions';
-    $('apiModel').value='gemini-2.0-flash';$('mode').value='key';
+    $('apiModel').value='gemini-3.5-flash-lite';$('mode').value='key';
     alert('Google AI Studio khul raha hai. "Create API key" dabayein, key copy karke wapas yahan paste karein, phir Save karein. Key app khud nahi bana sakti.');
     openExternal('https://aistudio.google.com/apikey');
   }
