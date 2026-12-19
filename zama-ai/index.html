@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Zama AI Assistant</title>
+<meta name="theme-color" content="#0b6e4f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:#e9f2ec;color:#14201a;height:100dvh;display:flex;flex-direction:column}
+header{background:linear-gradient(135deg,#0b6e4f,#0a4d8f);color:#fff;padding:12px 14px;display:flex;align-items:center;gap:10px}
+.logo{width:44px;height:44px;border-radius:14px;background:#fff;color:#0b6e4f;font-weight:900;font-size:24px;display:flex;align-items:center;justify-content:center;flex:none}
+header h1{font-size:19px;margin:0}
+header p{margin:2px 0 0;font-size:12px;opacity:.92}
+.hbtn{margin-left:auto;background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:10px;padding:9px 11px;font-size:17px}
+.hbtn+.hbtn{margin-left:6px}
+#chips{display:flex;gap:7px;overflow-x:auto;padding:9px 10px;background:#fff;border-bottom:1px solid #d7e4da;scrollbar-width:none}
+#chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid #bcd8c6;background:#f0f8f3;color:#0b6e4f;border-radius:999px;padding:7px 12px;font-size:13px;font-weight:600}
+#chat{flex:1;overflow-y:auto;padding:14px 12px 8px}
+.msg{max-width:86%;padding:11px 13px;border-radius:17px;margin:0 0 10px;line-height:1.55;font-size:15.5px;white-space:pre-wrap;word-break:break-word;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.me{background:#0b6e4f;color:#fff;margin-left:auto;border-bottom-right-radius:5px}
+.ai{background:#fff;border-bottom-left-radius:5px}
+.ai img{max-width:100%;border-radius:12px;display:block;margin-top:8px}
+.ai canvas{max-width:100%;border-radius:12px;display:block;margin-top:8px}
+.small{font-size:11.5px;opacity:.75;margin-top:5px}
+#status{text-align:center;font-size:12.5px;color:#456;padding:2px 8px;min-height:19px}
+#bar{display:flex;gap:8px;padding:9px 10px calc(9px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #d7e4da;align-items:flex-end}
+#inp{flex:1;border:1.5px solid #bcd8c6;border-radius:22px;padding:12px 15px;font-size:16px;outline:none;resize:none;max-height:110px;font-family:inherit}
+.rbtn{width:49px;height:49px;border-radius:50%;border:0;font-size:21px;flex:none;color:#fff;background:#0a4d8f}
+#send{background:#0b6e4f}
+#mic.listening{background:#d32f2f;animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:scale(1.12)}}
+.panel{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;z-index:9}
+.panel.open{display:block}
+.sheet{position:absolute;left:0;right:0;bottom:0;top:9%;background:#fff;border-radius:22px 22px 0 0;padding:16px;overflow-y:auto}
+.sheet h2{margin:0 0 12px;font-size:19px}
+.sheet label{font-size:13px;font-weight:700;color:#345;display:block;margin:13px 0 5px}
+.sheet input,.sheet select,.sheet textarea{width:100%;border:1.5px solid #c9dcd0;border-radius:12px;padding:11px;font-size:15px;font-family:inherit}
+.big{width:100%;background:#0b6e4f;color:#fff;border:0;border-radius:13px;padding:13px;font-size:16px;font-weight:700;margin-top:15px}
+.ghost{width:100%;background:#eef4f0;color:#234;border:0;border-radius:13px;padding:12px;font-size:15px;margin-top:9px}
+.item{background:#f3f8f5;border:1px solid #dcebe1;border-radius:13px;padding:11px 12px;margin:0 0 9px;display:flex;gap:9px;align-items:flex-start}
+.item div{flex:1;word-break:break-word}
+.del{background:#fdecec;color:#b71c1c;border:0;border-radius:9px;padding:6px 9px}
+.note{font-size:13px;line-height:1.6;color:#456;background:#f3f8f5;border-radius:12px;padding:11px;margin-top:13px}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">Z</div>
+  <div><h1>Zama AI Assistant</h1><p id="modeLine">Offline + Online Free • Voice • Notes • Reminder</p></div>
+  <button class="hbtn" onclick="openPanel('notesPanel')" title="Notes">📝</button>
+  <button class="hbtn" onclick="openPanel('setPanel')" title="Settings">⚙️</button>
+</header>
+<div id="chips"></div>
+<div id="chat"></div>
+<div id="status"></div>
+<div id="bar">
+  <button class="rbtn" id="mic" onclick="toggleMic()" title="Bol kar likhein">🎤</button>
+  <textarea id="inp" rows="1" placeholder="Message likhein ya 🎤 dabaa kar bolein..."></textarea>
+  <button class="rbtn" id="send" onclick="sendFromBox()">➤</button>
+</div>
+
+<div class="panel" id="notesPanel"><div class="sheet">
+  <h2>📝 Notes aur Reminders</h2>
+  <label>Naya note</label><textarea id="noteText" rows="2" placeholder="Note likhein..."></textarea>
+  <button class="big" onclick="addNoteUI()">Note Save Karein</button>
+  <label>Reminder (minute baad)</label>
+  <input id="remText" placeholder="Maslan: Dawai leni hai">
+  <input id="remMin" type="number" min="1" value="10" style="margin-top:8px">
+  <button class="big" onclick="addRemUI()">⏰ Reminder Lagayein</button>
+  <h2 style="margin-top:22px">Save Shuda</h2><div id="savedList"></div>
+  <button class="ghost" onclick="closePanels()">Band Karein</button>
+</div></div>
+
+<div class="panel" id="setPanel"><div class="sheet">
+  <h2>⚙️ Settings</h2>
+  <label>Chat mode</label>
+  <select id="mode">
+    <option value="auto">Auto — pehle Online Free, na chale to Offline</option>
+    <option value="offline">Sirf Offline (internet nahi chahiye)</option>
+    <option value="online">Sirf Online Free</option>
+    <option value="key">Meri apni API key</option>
+  </select>
+  <label>Jawab bol kar sunaye (voice)</label>
+  <select id="voiceOut"><option value="1">Haan, bol kar sunao</option><option value="0">Nahi, sirf likha jawab</option></select>
+  <label>Bolne / sunne ki zubaan</label>
+  <select id="lang"><option value="ur-PK">Urdu</option><option value="en-US">English</option></select>
+  <label>Apni API key (optional, sirf aapke phone mein save hoti hai)</label>
+  <input id="apiKey" type="password" placeholder="sk-... (khali chor sakte hain)">
+  <label>API address (OpenAI-compatible)</label>
+  <input id="apiUrl" placeholder="https://api.openai.com/v1/chat/completions">
+  <label>Model</label>
+  <input id="apiModel" placeholder="gpt-4o-mini">
+  <button class="big" onclick="saveSettings()">Save Karein</button>
+  <button class="ghost" onclick="clearChat()">Chat Saaf Karein</button>
+  <div class="note"><b>Sach / limits:</b> Yeh Muse AI nahi hai. Offline mode mein tayyar jawab, hisaab, notes, reminder aur tools chalte hain. Online Free ek muft third-party service hai — kabhi slow ya band ho sakti hai, aur online mode mein aapka message internet par jata hai. Phone control, doosri apps kholna/band karna aur asal video banana is app mein nahi hai. Tasveer online muft service se banti hai, kabhi galat bhi ban sakti hai.</div>
+  <button class="ghost" onclick="closePanels()">Band Karein</button>
+</div></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem('zamaai_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('zamaai_'+k,JSON.stringify(v))}catch(e){}}};
+let settings=Object.assign({mode:'auto',voiceOut:'1',lang:'ur-PK',apiKey:'',apiUrl:'https://api.openai.com/v1/chat/completions',apiModel:'gpt-4o-mini'},store.get('settings',{}));
+let notes=store.get('notes',[]), reminders=store.get('reminders',[]), history=store.get('history',[]).slice(-30);
+let listening=false, liveMode=false, recog=null;
+
+const CHIPS=['Assalam-o-Alaikum','Aaj ki tareekh batao','2500 ka 15% kitna hai?','Note likho: kal bazaar jana hai','10 minute baad reminder lagao: dawai leni hai','Ek joke sunao','Tasveer banao: paharon par sunset','Poster banao: ZamaSales','Password banao','Tum kya kar sakte ho?'];
+CHIPS.forEach(c=>{const b=document.createElement('button');b.className='chip';b.textContent=c;b.onclick=()=>ask(c);$('chips').appendChild(b)});
+
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function addMsg(text,who,extra){
+  const d=document.createElement('div');d.className='msg '+who;d.innerHTML=esc(text);
+  if(extra)d.appendChild(extra);
+  $('chat').appendChild(d);$('chat').scrollTop=$('chat').scrollHeight;return d;
+}
+function setStatus(t){$('status').textContent=t||''}
+function speak(text){
+  if(settings.voiceOut!=='1')return;
+  const clean=String(text).replace(/[*#_✅🎤⏰📝]/g,'').slice(0,600);
+  if(window.Android&&Android.speak){try{Android.speak(clean,settings.lang);return}catch(e){}}
+  if('speechSynthesis' in window){
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(clean);u.lang=settings.lang;u.rate=0.98;
+    const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.startsWith(settings.lang.slice(0,2)));
+    if(v)u.voice=v;speechSynthesis.speak(u);
+  }
+}
+function reply(text,extra){addMsg(text,'ai',extra);history.push({r:'a',t:String(text).slice(0,500)});store.set('history',history.slice(-30));speak(text);
+  if(liveMode)setTimeout(()=>{if(liveMode&&!listening)startMic()},900);}
+
+/* ---------- Offline brain ---------- */
+const JOKES=['Teacher: Homework kyun nahi kiya? Student: Sir, bijli nahi thi. Teacher: To mombatti jala lete. Student: Sir, maachis mandir mein thi. Teacher: Kyun? Student: Sir, pooja ke liye rakhi thi. Teacher: To utha lete. Student: Sir, nahaya nahi tha. Teacher: Kyun nahi nahaya? Student: Sir, paani nahi tha. Teacher: Paani kyun nahi tha? Student: Sir, motor nahi chalti thi. Teacher: Motor kyun nahi chalti thi? Student: Sir, bataya to tha — bijli nahi thi! 😄',
+'Doctor: Aap ko araam ki sakht zaroorat hai, main neend ki goli de raha hoon. Mareez: Kab khaun? Doctor: Yeh aap ke liye nahi, aap ki biwi ke liye hai! 😄',
+'Pappu: Ammi, aaj school mein sab ne mujhe genius kaha. Ammi: Kyun? Pappu: Teacher ne poocha 2+2 kitne, main ne kaha 5 — teacher boli, genius ho, ek number zyada bataya! 😄'];
+const FACTS=['Insaan ka dil roz takreeban 1 lakh dafa dharakta hai.','Shehad kabhi kharab nahi hota — hazaaron saal purana shehad bhi khane ke qabil mila hai.','Octopus ke teen dil hote hain.','Chand par aap ka wazan zameen ke muqable mein 6 guna kam hoga.','Bans (bamboo) duniya ki sab se tez barhne wali ghaas hai — ek din mein 90 cm tak barh sakti hai.'];
+const DICT={hello:'Assalam-o-Alaikum / Salam',thank:'Shukriya',water:'Paani',food:'Khana',house:'Ghar',book:'Kitaab',friend:'Dost',love:'Mohabbat',morning:'Subah',night:'Raat',paani:'Water',khana:'Food',ghar:'House',kitaab:'Book',dost:'Friend',subah:'Morning',raat:'Night',shukriya:'Thank you',mohabbat:'Love'};
+
+function fmt(n){return Number.isInteger(n)?n.toLocaleString('en-PK'):n.toLocaleString('en-PK',{maximumFractionDigits:2})}
+function safeCalc(expr){
+  const e=expr.replace(/,/g,'').replace(/[x×]/gi,'*').replace(/÷/g,'/').replace(/\^/g,'**');
+  if(!/^[\d\s.+\-*/() %*]+$/.test(e))return null;
+  try{const v=Function('"use strict";return('+e.replace(/(\d+(?:\.\d+)?)%/g,'($1/100)')+')')();
+    return (typeof v==='number'&&isFinite(v))?v:null}catch(err){return null}
+}
+function offlineBrain(raw){
+  const t=' '+raw.toLowerCase().trim()+' ';
+  const num=(t.match(/-?\d+(?:\.\d+)?/g)||[]).map(Number);
+  // notes / reminders commands
+  let m=raw.match(/note (?:likho|banao|save karo)[:\s]+(.+)/i);
+  if(m){notes.unshift({text:m[1].trim(),at:Date.now()});store.set('notes',notes);return '✅ Note save ho gaya: "'+m[1].trim()+'"';}
+  if(/mere notes|notes dikhao|notes batao/.test(t))return notes.length?('📝 Aap ke notes:\n'+notes.map((n,i)=>(i+1)+'. '+n.text).join('\n')):'Abhi koi note save nahi hai. Kahein: "Note likho: ..."';
+  m=raw.match(/(\d+)\s*(minute|min|ghanta|hour|second|sec)[^:]*reminder[^:]*[:\s]+(.+)/i)||raw.match(/reminder[^:]*?(\d+)\s*(minute|min|ghanta|hour)[^:]*[:\s]+(.+)/i);
+  if(m){const mins=/ghanta|hour/.test(m[2])?+m[1]*60:/second|sec/.test(m[2])?+m[1]/60:+m[1];
+    addReminder(m[3].trim(),mins);return '⏰ Reminder lag gaya: "'+m[3].trim()+'" — '+m[1]+' '+m[2]+' baad yaad dilaunga. (App khuli rakhein)';}
+  if(/reminder.*(dikhao|batao|list)/.test(t)){const act=reminders.filter(r=>r.at>Date.now());
+    return act.length?('⏰ Reminders:\n'+act.map(r=>'• '+r.text+' — '+new Date(r.at).toLocaleTimeString()).join('\n')):'Koi reminder nahi laga hua.';}
+  // image / poster handled by caller via markers
+  if(/tasveer|image|photo|picture/.test(t)&&/banao|bana do|draw|generate/.test(t)){
+    const p=raw.replace(/.*?(tasveer|image|photo|picture)\s*(banao|bana do|draw|generate)?\s*[:\-]?\s*/i,'').trim()||'beautiful mountains sunset';
+    return {image:p};}
+  if(/poster/.test(t)){const p=raw.replace(/.*?poster\s*(banao|bana do)?\s*[:\-]?\s*/i,'').trim()||'Zama AI';return {poster:p};}
+  // greetings / identity
+  if(/assalam|salam|hello|hi\b|hey/.test(t)&&t.length<40)return 'Wa Alaikum Assalam! Main Zama AI Assistant hoon. Kahein, main aap ki kya madad karun? Aap bol kar bhi baat kar sakte hain 🎤';
+  if(/kaise ho|kaisa hai|how are you|kya haal/.test(t))return 'Alhamdulillah, main theek hoon! Aap sunayein, aaj kya karna hai — hisaab, note, reminder ya kuch aur?';
+  if(/tumhara naam|your name|tum kaun|who are you/.test(t))return 'Mera naam Zama AI Assistant hai. Main Muhammad Ibrar ke liye banaya gaya ek muft assistant hoon — offline bhi chalta hoon, online bhi.';
+  if(/kya kar sakte|features|madad|help|commands/.test(t))return 'Main yeh kar sakta hoon:\n• Baat cheet (Urdu/English), bol kar bhi 🎤\n• Hisaab: "2500 ka 15%", "450*12+300"\n• Zakat: "500000 par zakat kitni?"\n• Notes: "Note likho: ..."\n• Reminder: "10 minute baad reminder lagao: dawai"\n• Waqt/tareekh, joke, dilchasp baat\n• Tasveer: "Tasveer banao: paharon par sunset" (online)\n• Poster: "Poster banao: ZamaSales" (offline)\n• Password, unit badalna (km/mile, kg/pound)\n• Online mode mein aam sawalon ke jawab bhi';
+  if(/shukriya|thank/.test(t))return 'Koi baat nahi, khushi hui madad karke! Aur kuch chahiye to batayein.';
+  if(/allah hafiz|khuda hafiz|bye/.test(t))return 'Allah Hafiz! Jab zaroorat ho, main hazir hoon.';
+  if(/joke|latifa|hansa/.test(t))return JOKES[Math.floor(Math.random()*JOKES.length)];
+  if(/fact|dilchasp|maloomat batao/.test(t))return '💡 '+FACTS[Math.floor(Math.random()*FACTS.length)];
+  if(/waqt|time kya|kitne baje/.test(t))return 'Abhi waqt hai: '+new Date().toLocaleTimeString('en-PK',{hour:'numeric',minute:'2-digit'})+' ⏰';
+  if(/tareekh|date|aaj kya din|konsa din/.test(t))return 'Aaj '+new Date().toLocaleDateString('en-PK',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' hai. 📅';
+  if(/coin|toss|sikka/.test(t))return '🪙 Sikka uchhala: '+(Math.random()<0.5?'Head (Chand) aya!':'Tail aya!');
+  if(/password/.test(t)){const c='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%';let p='';for(let i=0;i<14;i++)p+=c[Math.floor(Math.random()*c.length)];return '🔐 Mazboot password: '+p+'\nIse kahin mehfooz likh lein, kisi ko na dein.';}
+  if(/zakat/.test(t)&&num.length)return 'Zakat (2.5%) Rs. '+fmt(num[0])+' par = Rs. '+fmt(num[0]*0.025)+' banti hai. (Nisab aur saal guzarne ki shart apne mufti sahab se confirm kar lein.)';
+  let pc=t.match(/([\d,.]+)\s*(?:ka|ki|of)?\s*([\d.]+)\s*%/);
+  if(pc){const a=parseFloat(pc[1].replace(/,/g,'')),b=parseFloat(pc[2]);return fmt(a)+' ka '+b+'% = '+fmt(a*b/100);}
+  if(/bmi/.test(t)&&num.length>=2){const bmi=num[0]/Math.pow(num[1]/100,2);return 'Aap ka BMI takreeban '+bmi.toFixed(1)+' hai ('+(bmi<18.5?'wazan kam':bmi<25?'theek wazan':bmi<30?'wazan zyada':'motapa')+'). Wazan '+num[0]+' kg, qad '+num[1]+' cm par.';}
+  const conv=[[/([\d.]+)\s*km/,v=>fmt(v)+' km = '+fmt(v*0.621371)+' mile'],[/([\d.]+)\s*mile/,v=>fmt(v)+' mile = '+fmt(v*1.60934)+' km'],
+    [/([\d.]+)\s*kg/,v=>fmt(v)+' kg = '+fmt(v*2.20462)+' pound'],[/([\d.]+)\s*pound|([\d.]+)\s*lb/,v=>fmt(v)+' pound = '+fmt(v*0.453592)+' kg'],
+    [/([\d.]+)\s*(?:celsius|°c)/,v=>fmt(v)+'°C = '+fmt(v*9/5+32)+'°F'],[/([\d.]+)\s*(?:fahrenheit|°f)/,v=>fmt(v)+'°F = '+fmt((v-32)*5/9)+'°C'],
+    [/([\d.]+)\s*inch/,v=>fmt(v)+' inch = '+fmt(v*2.54)+' cm'],[/([\d.]+)\s*feet|([\d.]+)\s*ft/,v=>fmt(v)+' feet = '+fmt(v*30.48)+' cm']];
+  for(const[re,f]of conv){const mm=t.match(re);if(mm)return f(parseFloat(mm[1]||mm[2]));}
+  let tr=t.match(/(?:tarjuma|translate|matlab|meaning)[^a-z]*([a-z]+)/);
+  if(tr&&DICT[tr[1]])return '"'+tr[1]+'" ka matlab: '+DICT[tr[1]];
+  // table / pahara
+  let tb=t.match(/(\d+)\s*(?:ka\s*)?(?:table|pahara)/);
+  if(tb){const n=+tb[1];let s=n+' ka pahara:\n';for(let i=1;i<=10;i++)s+=n+' x '+i+' = '+(n*i)+'\n';return s.trim();}
+  // calculator
+  const expr=raw.replace(/hisaab|calculate|kitna hota hai|kitne hote hain|barabar|=|\?/gi,'').trim();
+  if(/^[\d\s.+\-*/x×÷() %^]+$/.test(expr)&&/\d/.test(expr)&&/[+\-*/x×÷^]/.test(expr)){
+    const v=safeCalc(expr);if(v!==null)return expr+' = '+fmt(v)+' ✅';}
+  if(/umr|age/.test(t)&&num.length&&num[0]>1900)return 'Agar paidaish '+num[0]+' mein hui to ab umr takreeban '+(new Date().getFullYear()-num[0])+' saal hai.';
+  return null;
+}
+
+/* ---------- Online ---------- */
+async function onlineFree(text){
+  const sys='You are Zama AI Assistant, a friendly free assistant. Reply in the same language as the user (Roman Urdu if they write Roman Urdu, English if English, Urdu script if Urdu script). Keep answers short and helpful.';
+  const url='https://text.pollinations.ai/'+encodeURIComponent(sys+'\nUser: '+text)+'?model=openai';
+  const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),25000);
+  try{const r=await fetch(url,{signal:ctl.signal});clearTimeout(to);
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    const txt=(await r.text()).trim();if(!txt)throw new Error('empty');
+    if(/Free limit reached/i.test(txt))throw new Error('ratelimit');
+    return txt;}
+  catch(e){clearTimeout(to);throw e;}
+}
+async function onlineKey(text){
+  const msgs=[{role:'system',content:'You are Zama AI Assistant. Reply in user language (Roman Urdu/English/Urdu). Short helpful answers.'}];
+  history.slice(-8).forEach(h=>msgs.push({role:h.r==='u'?'user':'assistant',content:h.t}));
+  msgs.push({role:'user',content:text});
+  const r=await fetch(settings.apiUrl,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+settings.apiKey},
+    body:JSON.stringify({model:settings.apiModel,messages:msgs})});
+  if(!r.ok)throw new Error('API HTTP '+r.status);
+  const j=await r.json();return j.choices[0].message.content.trim();
+}
+
+async function ask(text){
+  text=(text||'').trim();if(!text)return;
+  addMsg(text,'me');history.push({r:'u',t:text.slice(0,500)});store.set('history',history.slice(-30));
+  const off=offlineBrain(text);
+  if(off&&off.image){
+    const img=document.createElement('img');img.alt=off.image;img.loading='lazy';
+    img.src='https://image.pollinations.ai/prompt/'+encodeURIComponent(off.image)+'?width=768&height=768&nologo=true';
+    img.onerror=()=>setStatus('Tasveer nahi bani — internet check karke dobara koshish karein.');
+    reply('🎨 Tasveer bana raha hoon: "'+off.image+'" (online muft service, thodi der lag sakti hai)',img);return;
+  }
+  if(off&&off.poster){reply('🖼️ Poster tayyar hai. Tasveer par der tak dabaa kar save kar sakte hain.',makePoster(off.poster));return;}
+  if(off){reply(off);return;}
+  if(settings.mode==='offline'){reply('Yeh sawal mere offline jawabon mein nahi hai. Settings mein mode "Auto / Online Free" kar dein to internet se jawab la dunga. Ya "tum kya kar sakte ho" likh kar meri list dekh lein.');return;}
+  setStatus('Soch raha hoon... ⏳');
+  try{
+    let ans;
+    if(settings.mode==='key'){
+      if(!settings.apiKey){setStatus('');reply('Settings mein apni API key likhein, ya mode "Auto" kar dein — phir muft online jawab milega.');return;}
+      ans=await onlineKey(text);
+    }else ans=await onlineFree(text);
+    setStatus('');reply(ans);
+  }catch(e){
+    setStatus('');
+    reply(e&&e.message==='ratelimit'
+      ? 'Muft online service ki limit aa gayi hai (takreeban har 45 second mein 1 jawab). Thodi der ruk kar dobara poochein. Tab tak offline hisaab, notes aur reminder chalte rahenge.'
+      : 'Online jawab nahi aya (internet ya muft service ka masla). Offline main hisaab, notes, reminder, waqt, joke aur tools mein madad kar sakta hoon. Thodi der baad dobara koshish karein.');
+  }
+}
+function sendFromBox(){const v=$('inp').value;$('inp').value='';$('inp').style.height='auto';ask(v);}
+$('inp').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendFromBox();}});
+$('inp').addEventListener('input',e=>{e.target.style.height='auto';e.target.style.height=Math.min(110,e.target.scrollHeight)+'px';});
+
+function makePoster(text){
+  const c=document.createElement('canvas');c.width=900;c.height=900;const x=c.getContext('2d');
+  const g=x.createLinearGradient(0,0,900,900);g.addColorStop(0,'#0b6e4f');g.addColorStop(1,'#0a4d8f');
+  x.fillStyle=g;x.fillRect(0,0,900,900);
+  x.fillStyle='rgba(255,255,255,.14)';for(let i=0;i<26;i++){x.beginPath();x.arc(Math.random()*900,Math.random()*900,18+Math.random()*70,0,7);x.fill();}
+  x.fillStyle='#fff';x.textAlign='center';x.font='900 92px system-ui,sans-serif';
+  const words=text.split(/\s+/);let lines=[],line='';
+  words.forEach(w=>{if((line+' '+w).length>14){lines.push(line);line=w}else line=line?line+' '+w:w});lines.push(line);
+  lines.slice(0,5).forEach((l,i)=>x.fillText(l,450,400-(lines.length-1)*55+i*110));
+  x.font='600 40px system-ui,sans-serif';x.fillText('— Zama AI Assistant —',450,810);
+  return c;
+}
+
+/* ---------- Voice in ---------- */
+window.onVoiceResult=t=>{listening=false;$('mic').classList.remove('listening');setStatus('');if(t)ask(t);};
+window.onVoiceError=e=>{listening=false;$('mic').classList.remove('listening');
+  setStatus('Awaaz samajh nahi ayi. Dobara 🎤 dabayein ya likh dein.');if(liveMode)liveMode=false;};
+function startMic(){
+  if(window.Android&&Android.startListening){listening=true;$('mic').classList.add('listening');setStatus('🎤 Sun raha hoon... bolein');
+    try{Android.startListening(settings.lang)}catch(e){window.onVoiceError(e)}return;}
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){setStatus('Is browser mein voice typing nahi hai. Chrome istemal karein ya likh kar bhejein.');return;}
+  recog=new SR();recog.lang=settings.lang;recog.interimResults=false;
+  recog.onresult=e=>window.onVoiceResult(e.results[0][0].transcript);
+  recog.onerror=e=>window.onVoiceError(e.error);
+  recog.onend=()=>{if(listening&&!liveMode){listening=false;$('mic').classList.remove('listening');}};
+  listening=true;$('mic').classList.add('listening');setStatus('🎤 Sun raha hoon... bolein');
+  try{recog.start()}catch(e){window.onVoiceError(e)}
+}
+function toggleMic(){
+  if(listening){liveMode=false;listening=false;$('mic').classList.remove('listening');setStatus('');
+    if(recog)try{recog.stop()}catch(e){} return;}
+  startMic();
+}
+// Live conversation: mic button long-press toggles continuous talk mode
+let pressTimer=null;
+$('mic').addEventListener('touchstart',()=>{pressTimer=setTimeout(()=>{liveMode=true;setStatus('📞 Live baat mode ON — bolein, jawab ke baad main phir sununga. Band karne ke liye 🎤 dabayein.');if(!listening)startMic();},650);});
+$('mic').addEventListener('touchend',()=>clearTimeout(pressTimer));
+
+/* ---------- Notes & reminders ---------- */
+function addReminder(text,mins){
+  const r={text:text,at:Date.now()+mins*60000};reminders.push(r);store.set('reminders',reminders);armReminder(r);renderSaved();
+  if('Notification' in window&&Notification.permission==='default')Notification.requestPermission();
+}
+function armReminder(r){
+  const wait=r.at-Date.now();if(wait<0||wait>2147483647)return;
+  setTimeout(()=>{
+    reminders=reminders.filter(x=>x!==r);store.set('reminders',reminders);renderSaved();
+    addMsg('⏰ Reminder: '+r.text,'ai');speak('Reminder: '+r.text);
+    if(window.Android&&Android.showNotification){try{Android.showNotification('Zama AI Reminder',r.text)}catch(e){}}
+    else if('Notification' in window&&Notification.permission==='granted')new Notification('Zama AI Reminder',{body:r.text});
+  },wait);
+}
+reminders=reminders.filter(r=>r.at>Date.now());reminders.forEach(armReminder);
+function addNoteUI(){const v=$('noteText').value.trim();if(!v)return;notes.unshift({text:v,at:Date.now()});store.set('notes',notes);$('noteText').value='';renderSaved();}
+function addRemUI(){const v=$('remText').value.trim(),m=parseFloat($('remMin').value);if(!v||!(m>0))return;addReminder(v,m);$('remText').value='';alert('⏰ Reminder lag gaya: '+m+' minute baad. App khuli rakhein.');}
+function renderSaved(){
+  let h='';
+  notes.forEach((n,i)=>h+='<div class="item"><div>📝 '+esc(n.text)+'<div class="small">'+new Date(n.at).toLocaleString()+'</div></div><button class="del" onclick="delNote('+i+')">✕</button></div>');
+  reminders.filter(r=>r.at>Date.now()).forEach(r=>h+='<div class="item"><div>⏰ '+esc(r.text)+'<div class="small">'+new Date(r.at).toLocaleString()+'</div></div></div>');
+  $('savedList').innerHTML=h||'<div class="note">Abhi kuch save nahi hai.</div>';
+}
+function delNote(i){notes.splice(i,1);store.set('notes',notes);renderSaved();}
+
+/* ---------- Panels / settings ---------- */
+function openPanel(id){closePanels();$(id).classList.add('open');renderSaved();
+  $('mode').value=settings.mode;$('voiceOut').value=settings.voiceOut;$('lang').value=settings.lang;
+  $('apiKey').value=settings.apiKey||'';$('apiUrl').value=settings.apiUrl;$('apiModel').value=settings.apiModel;}
+function closePanels(){document.querySelectorAll('.panel').forEach(p=>p.classList.remove('open'));}
+document.querySelectorAll('.panel').forEach(p=>p.addEventListener('click',e=>{if(e.target===p)closePanels();}));
+function saveSettings(){
+  settings={mode:$('mode').value,voiceOut:$('voiceOut').value,lang:$('lang').value,
+    apiKey:$('apiKey').value.trim(),apiUrl:$('apiUrl').value.trim()||settings.apiUrl,apiModel:$('apiModel').value.trim()||settings.apiModel};
+  store.set('settings',settings);closePanels();modeLine();
+  addMsg('✅ Settings save ho gayin. Mode: '+settings.mode,'ai');
+}
+function clearChat(){$('chat').innerHTML='';history=[];store.set('history',[]);closePanels();welcome();}
+function modeLine(){$('modeLine').textContent={auto:'Auto: Online Free + Offline',offline:'Sirf Offline mode',online:'Online Free mode',key:'Apni API key mode'}[settings.mode]+' • Voice • Notes • Reminder';}
+window.handleBack=()=>{const open=document.querySelector('.panel.open');if(open){closePanels();return true;}return false;};
+
+function welcome(){
+  addMsg('Assalam-o-Alaikum! Main Zama AI Assistant hoon 🤖\n\nLikh kar ya 🎤 dabaa kar bol kar baat karein. 🎤 ko der tak dabane se live baat mode chalega.\n\nOffline: hisaab, notes, reminder, poster, joke.\nOnline: aam sawalon ke jawab aur tasveer.\n\n"Tum kya kar sakte ho?" likh kar poori list dekhein.','ai');
+}
+modeLine();renderSaved();
+if(history.length){history.forEach(h=>addMsg(h.t,h.r==='u'?'me':'ai'));}else welcome();
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
