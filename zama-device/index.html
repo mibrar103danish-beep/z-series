@@ -1,0 +1,19 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zama Device Control — Pairing Invitation</title>
+<style>body{margin:0;font-family:system-ui;background:#020617;color:#e8f2ff;text-align:center;padding:32px 18px}
+.card{max-width:520px;margin:auto;background:#0a1c3f;border:1px solid #2563eb;border-radius:22px;padding:26px}
+a.btn{display:block;background:linear-gradient(90deg,#0284c7,#2563eb);color:#fff;text-decoration:none;font-weight:800;padding:15px;border-radius:14px;margin:14px 0}
+.gold{background:linear-gradient(90deg,#b45309,#f59e0b)!important;color:#111!important}.small{color:#a9c8e8;line-height:1.6}</style></head><body>
+<div class="card"><h1>🛡️ Zama Device Control</h1><p class="small" id="msg">Opening pairing consent in the app…</p>
+<a class="btn" id="openApp" href="#">Open in App & Review Consent</a>
+<h3>App not installed?</h3><p class="small">Install Zama Device Control on this phone, then open the invitation link again. Nothing connects without your approval.</p>
+<a class="btn gold" href="https://muse.ai/files/1426397473896428/1207015668564427/6rw3g66ifohhlkkk06wj46kw/Zama-Device-Control-v1.0.0.apk">Download Zama Device Control APK</a>
+<p class="small">Owner & Founder — M. IBRAR DANISH<br>For phones you own and have authorized only. Camera, microphone and screen never start silently.</p></div>
+<script>
+var q=location.search||'';
+var deep='zamadevice://pair'+q;
+document.getElementById('openApp').href=deep;
+if(q.indexOf('token=')>-1){setTimeout(function(){location.href=deep;},600);
+ setTimeout(function(){document.getElementById('msg').textContent='If the app did not open, install it below, then tap Open in App.';},2200);}
+else document.getElementById('msg').textContent='This page opens a Zama Device Control pairing invitation.';
+</script></body></html>
